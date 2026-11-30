@@ -18274,6 +18274,18 @@
   },
   {
     "date": "2026-11-29",
+    "name": "$55 The Sunday Fast PKO",
+    "type": "PKO",
+    "site": "PartyPoker",
+    "buyin": 55.0,
+    "rebuys": 0,
+    "totalInvested": 55.0,
+    "winnings": 0.0,
+    "profit": -55.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-11-29",
     "name": "$82.50 Chip Sunday Deepstack",
     "type": "Standard",
     "site": "WPT Gold",
