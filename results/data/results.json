@@ -18070,6 +18070,18 @@
   },
   {
     "date": "2026-11-29",
+    "name": "$11 Mystery Bounty",
+    "type": "Mystery",
+    "site": "888poker",
+    "buyin": 11.0,
+    "rebuys": 0,
+    "totalInvested": 11.0,
+    "winnings": 0.0,
+    "profit": -11.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-11-29",
     "name": "$110 Chip Sunday Blame Canada Mystery Bounty",
     "type": "Mystery",
     "site": "WPT Gold",
