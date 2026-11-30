@@ -3514,7 +3514,7 @@
   },
   {
     "date": "2026-07-28",
-    "name": "$50 Ontario Millions - Day 1",
+    "name": "$50 Ontario Millions - Day 2",
     "site": "GGPoker",
     "type": "Satellite",
     "buyin": 50,
@@ -4042,7 +4042,7 @@
   },
   {
     "date": "2026-07-30",
-    "name": "$50 Ontario Millions - Day 1",
+    "name": "$50 Ontario Millions - Day 2",
     "site": "GGPoker",
     "type": "Satellite",
     "buyin": 50,
@@ -4918,7 +4918,7 @@
   },
   {
     "date": "2026-08-06",
-    "name": "$50 Ontario Millions - Day 1",
+    "name": "$50 Ontario Millions - Day 2",
     "site": "GGPoker",
     "type": "Satellite",
     "buyin": 50,
@@ -6970,7 +6970,7 @@
   },
   {
     "date": "2026-08-15",
-    "name": "$50 Ontario Millions - Day 1",
+    "name": "$50 Ontario Millions - Day 2",
     "site": "GGPoker",
     "type": "Satellite",
     "buyin": 50,
@@ -9190,7 +9190,7 @@
   },
   {
     "date": "2026-09-08",
-    "name": "$50 Ontario Millions - Day 1",
+    "name": "$50 Ontario Millions - Day 2",
     "site": "GGPoker",
     "type": "Satellite",
     "buyin": 50,
@@ -9622,7 +9622,7 @@
   },
   {
     "date": "2026-09-10",
-    "name": "$50 Ontario Millions - Day 1",
+    "name": "$50 Ontario Millions - Day 2",
     "site": "GGPoker",
     "type": "Satellite",
     "buyin": 50,
@@ -12514,7 +12514,7 @@
   },
   {
     "date": "2026-11-08",
-    "name": "$50 Ontario Millions - Day 1",
+    "name": "$50 Ontario Millions - Day 2",
     "type": "Satellite",
     "site": "GGPoker",
     "buyin": 50.0,
@@ -12526,7 +12526,7 @@
   },
   {
     "date": "2026-11-08",
-    "name": "$50 Ontario Millions - Day 1",
+    "name": "$50 Ontario Millions - Day 2",
     "type": "Satellite",
     "site": "GGPoker",
     "buyin": 50.0,
@@ -12886,7 +12886,7 @@
   },
   {
     "date": "2026-11-10",
-    "name": "$50 Ontario Millions - Day 1",
+    "name": "$50 Ontario Millions - Day 2",
     "type": "Satellite",
     "site": "GGPoker",
     "buyin": 50.0,
@@ -18074,10 +18074,10 @@
     "type": "Mystery",
     "site": "888poker",
     "buyin": 11.0,
-    "rebuys": 0,
-    "totalInvested": 11.0,
+    "rebuys": 1,
+    "totalInvested": 22.0,
     "winnings": 0.0,
-    "profit": -11.0,
+    "profit": -22.0,
     "onlyBounty": false
   },
   {
@@ -18134,10 +18134,22 @@
     "type": "Standard",
     "site": "PokerStars",
     "buyin": 30.0,
-    "rebuys": 1,
-    "totalInvested": 60.0,
+    "rebuys": 3,
+    "totalInvested": 120.0,
     "winnings": 0.0,
-    "profit": -60.0,
+    "profit": -120.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-11-29",
+    "name": "$33 The Super Sunday PKO",
+    "type": "PKO",
+    "site": "PartyPoker",
+    "buyin": 33.0,
+    "rebuys": 0,
+    "totalInvested": 33.0,
+    "winnings": 0.0,
+    "profit": -33.0,
     "onlyBounty": false
   },
   {
@@ -18150,6 +18162,18 @@
     "totalInvested": 82.5,
     "winnings": 0.0,
     "profit": -82.5,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-11-29",
+    "name": "$50 Ontario Millions - Day 2",
+    "type": "Standard",
+    "site": "GGPoker",
+    "buyin": 0.0,
+    "rebuys": 0,
+    "totalInvested": 0.0,
+    "winnings": 0.0,
+    "profit": 0.0,
     "onlyBounty": false
   },
   {
