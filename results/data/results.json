@@ -18106,6 +18106,18 @@
   },
   {
     "date": "2026-11-29",
+    "name": "$163.50 Chip Sunday Brawl PKO",
+    "type": "PKO",
+    "site": "WPT Gold",
+    "buyin": 163.5,
+    "rebuys": 0,
+    "totalInvested": 163.5,
+    "winnings": 0.0,
+    "profit": -163.5,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-11-29",
     "name": "$22 Sat to $163.50 Chip Sunday Brawl PKO",
     "type": "Satellite",
     "site": "WPT Gold",
@@ -18174,6 +18186,18 @@
     "totalInvested": 0.0,
     "winnings": 0.0,
     "profit": 0.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-11-29",
+    "name": "$52.50 Bounty Hunters Special",
+    "type": "PKO",
+    "site": "GGPoker",
+    "buyin": 52.5,
+    "rebuys": 0,
+    "totalInvested": 52.5,
+    "winnings": 0.0,
+    "profit": -52.5,
     "onlyBounty": false
   },
   {
