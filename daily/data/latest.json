@@ -1,48 +1,48 @@
 {
-  "generated_at": "2026-11-30T01:56:38",
+  "generated_at": "2026-11-30T01:56:40",
   "session": {
-    "date": "2026-11-25",
-    "pretty": "Wednesday, November 25",
-    "url": "daily/2026-11-25.html",
-    "total": 378.35,
-    "cad": 2793.55,
-    "usd": -1789.04,
-    "hours": 6.25,
+    "date": "2026-11-29",
+    "pretty": "Sunday, November 29",
+    "url": "daily/2026-11-29.html",
+    "total": 1474.44,
+    "cad": 2886.05,
+    "usd": -1045.64,
+    "hours": 4.75,
     "sites": [
       {
-        "name": "GGPoker",
-        "value": 3849.62,
+        "name": "888poker",
+        "value": 3786.1,
         "cur": "CAD"
       },
       {
         "name": "WPT Gold",
-        "value": -1525.04,
+        "value": -990.64,
         "cur": "USD"
       },
       {
         "name": "PartyPoker",
-        "value": -504.25,
+        "value": -326.83,
         "cur": "CAD"
       },
       {
-        "name": "888poker",
-        "value": -407.0,
+        "name": "PokerStars",
+        "value": -315.0,
+        "cur": "CAD"
+      },
+      {
+        "name": "GGPoker",
+        "value": -258.22,
         "cur": "CAD"
       },
       {
         "name": "CoinPoker",
-        "value": -264.0,
+        "value": -55.0,
         "cur": "USD"
-      },
-      {
-        "name": "PokerStars",
-        "value": -144.82,
-        "cur": "CAD"
       }
     ],
     "photos": [
       {
-        "src": "daily/media/2026-11-25/29.jpg",
+        "src": "daily/media/2026-11-29/30.jpg",
         "caption": ""
       }
     ],
