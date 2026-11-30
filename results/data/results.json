@@ -18086,10 +18086,10 @@
     "type": "Mystery",
     "site": "WPT Gold",
     "buyin": 110.0,
-    "rebuys": 0,
-    "totalInvested": 110.0,
+    "rebuys": 1,
+    "totalInvested": 220.0,
     "winnings": 0.0,
-    "profit": -110.0,
+    "profit": -220.0,
     "onlyBounty": false
   },
   {
@@ -18110,10 +18110,10 @@
     "type": "PKO",
     "site": "WPT Gold",
     "buyin": 163.5,
-    "rebuys": 0,
-    "totalInvested": 163.5,
+    "rebuys": 1,
+    "totalInvested": 327.0,
     "winnings": 0.0,
-    "profit": -163.5,
+    "profit": -327.0,
     "onlyBounty": false
   },
   {
@@ -18126,6 +18126,18 @@
     "totalInvested": 21.0,
     "winnings": 0.0,
     "profit": -21.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-11-29",
+    "name": "$22 Mystery Bounty",
+    "type": "Mystery",
+    "site": "888poker",
+    "buyin": 22.0,
+    "rebuys": 0,
+    "totalInvested": 22.0,
+    "winnings": 0.0,
+    "profit": -22.0,
     "onlyBounty": false
   },
   {
@@ -18170,10 +18182,10 @@
     "type": "Mystery",
     "site": "WPT Gold",
     "buyin": 33.0,
-    "rebuys": 0,
-    "totalInvested": 33.0,
+    "rebuys": 1,
+    "totalInvested": 66.0,
     "winnings": 0.0,
-    "profit": -33.0,
+    "profit": -66.0,
     "onlyBounty": false
   },
   {
