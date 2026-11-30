@@ -18038,10 +18038,10 @@
     "type": "PKO",
     "site": "GGPoker",
     "buyin": 105.0,
-    "rebuys": 0,
-    "totalInvested": 105.0,
+    "rebuys": 1,
+    "totalInvested": 210.0,
     "winnings": 0.0,
-    "profit": -105.0,
+    "profit": -210.0,
     "onlyBounty": false
   },
   {
@@ -18066,6 +18066,18 @@
     "totalInvested": 109.0,
     "winnings": 0.0,
     "profit": -109.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-11-29",
+    "name": "$110 Chip Sunday Blame Canada Mystery Bounty",
+    "type": "Mystery",
+    "site": "WPT Gold",
+    "buyin": 110.0,
+    "rebuys": 0,
+    "totalInvested": 110.0,
+    "winnings": 0.0,
+    "profit": -110.0,
     "onlyBounty": false
   },
   {
@@ -18158,10 +18170,10 @@
     "type": "Standard",
     "site": "WPT Gold",
     "buyin": 82.5,
-    "rebuys": 0,
-    "totalInvested": 82.5,
+    "rebuys": 1,
+    "totalInvested": 165.0,
     "winnings": 0.0,
-    "profit": -82.5,
+    "profit": -165.0,
     "onlyBounty": false
   }
 ]
