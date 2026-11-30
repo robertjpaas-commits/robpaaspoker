@@ -18307,5 +18307,17 @@
     "winnings": 0.0,
     "profit": -165.0,
     "onlyBounty": false
+  },
+  {
+    "date": "2026-11-29",
+    "name": "Balance adjustment",
+    "type": "",
+    "site": "GGPoker",
+    "buyin": 0.8,
+    "rebuys": 0,
+    "totalInvested": 0.8,
+    "winnings": 0.0,
+    "profit": -0.8,
+    "onlyBounty": false
   }
 ]
