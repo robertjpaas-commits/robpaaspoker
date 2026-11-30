@@ -18130,6 +18130,18 @@
   },
   {
     "date": "2026-11-29",
+    "name": "$218 Gold Millions ticket expired",
+    "type": "",
+    "site": "WPT Gold",
+    "buyin": 218.0,
+    "rebuys": 0,
+    "totalInvested": 218.0,
+    "winnings": 0.0,
+    "profit": -218.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-11-29",
     "name": "$22 Mystery Bounty",
     "type": "Mystery",
     "site": "888poker",
