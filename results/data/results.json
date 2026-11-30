@@ -18118,6 +18118,18 @@
   },
   {
     "date": "2026-11-29",
+    "name": "$21 Speed Racer Bounty [10 BB]",
+    "type": "PKO",
+    "site": "GGPoker",
+    "buyin": 21.0,
+    "rebuys": 0,
+    "totalInvested": 21.0,
+    "winnings": 0.0,
+    "profit": -21.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-11-29",
     "name": "$22 Sat to $163.50 Chip Sunday Brawl PKO",
     "type": "Satellite",
     "site": "WPT Gold",
