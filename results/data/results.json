@@ -18364,8 +18364,8 @@
     "buyin": 109.0,
     "rebuys": 0,
     "totalInvested": 109.0,
-    "winnings": 0.0,
-    "profit": -109.0,
+    "winnings": 510.41,
+    "profit": 401.41,
     "onlyBounty": false
   },
   {
@@ -18589,6 +18589,18 @@
     "name": "$55 Fifty Stack",
     "type": "Standard",
     "site": "GGPoker",
+    "buyin": 55.0,
+    "rebuys": 0,
+    "totalInvested": 55.0,
+    "winnings": 0.0,
+    "profit": -55.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-11-30",
+    "name": "$55 Mystery Bounty",
+    "type": "Mystery",
+    "site": "888poker",
     "buyin": 55.0,
     "rebuys": 0,
     "totalInvested": 55.0,
