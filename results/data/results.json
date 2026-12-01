@@ -18346,6 +18346,18 @@
   },
   {
     "date": "2026-11-30",
+    "name": "$105 Monday Heater",
+    "type": "PKO",
+    "site": "GGPoker",
+    "buyin": 105.0,
+    "rebuys": 0,
+    "totalInvested": 105.0,
+    "winnings": 0.0,
+    "profit": -105.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-11-30",
     "name": "$109 Super PKO",
     "type": "PKO",
     "site": "PartyPoker",
@@ -18398,10 +18410,10 @@
     "type": "PKO",
     "site": "WPT Gold",
     "buyin": 163.5,
-    "rebuys": 0,
-    "totalInvested": 163.5,
+    "rebuys": 1,
+    "totalInvested": 327.0,
     "winnings": 0.0,
-    "profit": -163.5,
+    "profit": -327.0,
     "onlyBounty": false
   },
   {
@@ -18457,6 +18469,18 @@
     "name": "$25 Big Starter",
     "type": "Standard",
     "site": "PokerStars",
+    "buyin": 25.0,
+    "rebuys": 0,
+    "totalInvested": 25.0,
+    "winnings": 0.0,
+    "profit": -25.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-11-30",
+    "name": "$25 Monday Heater",
+    "type": "PKO",
+    "site": "GGPoker",
     "buyin": 25.0,
     "rebuys": 0,
     "totalInvested": 25.0,
@@ -18522,6 +18546,18 @@
     "totalInvested": 52.5,
     "winnings": 0.0,
     "profit": -52.5,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-11-30",
+    "name": "$55 Chip 6-Max Bounty",
+    "type": "Bounty",
+    "site": "WPT Gold",
+    "buyin": 55.0,
+    "rebuys": 0,
+    "totalInvested": 55.0,
+    "winnings": 0.0,
+    "profit": -55.0,
     "onlyBounty": false
   },
   {
