@@ -18554,10 +18554,10 @@
     "type": "Standard",
     "site": "GGPoker",
     "buyin": 50.0,
-    "rebuys": 0,
-    "totalInvested": 50.0,
+    "rebuys": 1,
+    "totalInvested": 100.0,
     "winnings": 0.0,
-    "profit": -50.0,
+    "profit": -100.0,
     "onlyBounty": false
   },
   {
@@ -18616,8 +18616,8 @@
     "buyin": 55.0,
     "rebuys": 0,
     "totalInvested": 55.0,
-    "winnings": 0.0,
-    "profit": -55.0,
+    "winnings": 1198.33,
+    "profit": 1143.33,
     "onlyBounty": false
   },
   {
