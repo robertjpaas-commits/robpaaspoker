@@ -18406,6 +18406,18 @@
   },
   {
     "date": "2026-11-30",
+    "name": "$15 Turbo",
+    "type": "Standard",
+    "site": "CoinPoker",
+    "buyin": 15.0,
+    "rebuys": 0,
+    "totalInvested": 15.0,
+    "winnings": 0.0,
+    "profit": -15.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-11-30",
     "name": "$163.50 Chip Daily Brawl PKO",
     "type": "PKO",
     "site": "WPT Gold",
@@ -18619,6 +18631,18 @@
     "winnings": 18.75,
     "profit": -36.25,
     "onlyBounty": true
+  },
+  {
+    "date": "2026-11-30",
+    "name": "$82.50 Chip Nightly Saver",
+    "type": "Standard",
+    "site": "WPT Gold",
+    "buyin": 82.5,
+    "rebuys": 0,
+    "totalInvested": 82.5,
+    "winnings": 0.0,
+    "profit": -82.5,
+    "onlyBounty": false
   },
   {
     "date": "2026-11-30",
