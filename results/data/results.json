@@ -18590,10 +18590,10 @@
     "type": "Standard",
     "site": "GGPoker",
     "buyin": 25.0,
-    "rebuys": 1,
-    "totalInvested": 50.0,
+    "rebuys": 2,
+    "totalInvested": 75.0,
     "winnings": 51.66,
-    "profit": 1.66,
+    "profit": -23.34,
     "onlyBounty": false
   },
   {
@@ -18686,10 +18686,22 @@
     "type": "Standard",
     "site": "GGPoker",
     "buyin": 50.0,
-    "rebuys": 5,
-    "totalInvested": 300.0,
+    "rebuys": 2,
+    "totalInvested": 150.0,
     "winnings": 0.0,
-    "profit": -300.0,
+    "profit": -150.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-11-30",
+    "name": "$50 Ontario Millions - Day 1",
+    "type": "Satellite",
+    "site": "GGPoker",
+    "buyin": 50.0,
+    "rebuys": 0,
+    "totalInvested": 50.0,
+    "winnings": 0.0,
+    "profit": -50.0,
     "onlyBounty": false
   },
   {
@@ -18702,18 +18714,6 @@
     "totalInvested": 100.0,
     "winnings": 0.0,
     "profit": -100.0,
-    "onlyBounty": false
-  },
-  {
-    "date": "2026-11-30",
-    "name": "$50 Ontario Millions - Day 1",
-    "type": "Satellite",
-    "site": "GGPoker",
-    "buyin": 50.0,
-    "rebuys": 2,
-    "totalInvested": 150.0,
-    "winnings": 0.0,
-    "profit": -150.0,
     "onlyBounty": false
   },
   {
