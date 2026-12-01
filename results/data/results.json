@@ -18502,6 +18502,18 @@
   },
   {
     "date": "2026-11-30",
+    "name": "$50 Ontario Millions - Day 1",
+    "type": "Standard",
+    "site": "GGPoker",
+    "buyin": 50.0,
+    "rebuys": 0,
+    "totalInvested": 50.0,
+    "winnings": 0.0,
+    "profit": -50.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-11-30",
     "name": "$52.50 Bounty Hunters Special",
     "type": "PKO",
     "site": "GGPoker",
