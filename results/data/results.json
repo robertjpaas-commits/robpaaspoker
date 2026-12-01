@@ -18386,10 +18386,10 @@
     "type": "Standard",
     "site": "WPT Gold",
     "buyin": 110.0,
-    "rebuys": 0,
-    "totalInvested": 110.0,
+    "rebuys": 1,
+    "totalInvested": 220.0,
     "winnings": 0.0,
-    "profit": -110.0,
+    "profit": -220.0,
     "onlyBounty": false
   },
   {
@@ -18418,8 +18418,8 @@
   },
   {
     "date": "2026-11-30",
-    "name": "$218 Chip Daily Brawl PKO",
-    "type": "PKO",
+    "name": "$22 Sat to $218 Chip Daily Brawl PKO",
+    "type": "Satellite",
     "site": "WPT Gold",
     "buyin": 22.0,
     "rebuys": 1,
@@ -18450,6 +18450,18 @@
     "totalInvested": 30.0,
     "winnings": 0.0,
     "profit": -30.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-11-30",
+    "name": "$33 Chip Daily Mystery Bounty",
+    "type": "Bounty",
+    "site": "WPT Gold",
+    "buyin": 33.0,
+    "rebuys": 0,
+    "totalInvested": 33.0,
+    "winnings": 0.0,
+    "profit": -33.0,
     "onlyBounty": false
   },
   {
