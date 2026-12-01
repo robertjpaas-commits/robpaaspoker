@@ -18556,8 +18556,8 @@
     "buyin": 30.0,
     "rebuys": 0,
     "totalInvested": 30.0,
-    "winnings": 0.0,
-    "profit": -30.0,
+    "winnings": 623.5,
+    "profit": 593.5,
     "onlyBounty": false
   },
   {
@@ -18702,6 +18702,18 @@
     "totalInvested": 82.5,
     "winnings": 0.0,
     "profit": -82.5,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-11-30",
+    "name": "$84 Midnight Madness [Bounty Hyper]",
+    "type": "PKO",
+    "site": "GGPoker",
+    "buyin": 84.0,
+    "rebuys": 0,
+    "totalInvested": 84.0,
+    "winnings": 0.0,
+    "profit": -84.0,
     "onlyBounty": false
   },
   {
