@@ -18422,10 +18422,10 @@
     "type": "PKO",
     "site": "PokerStars",
     "buyin": 200.0,
-    "rebuys": 0,
-    "totalInvested": 200.0,
+    "rebuys": 1,
+    "totalInvested": 400.0,
     "winnings": 0.0,
-    "profit": -200.0,
+    "profit": -400.0,
     "onlyBounty": false
   },
   {
