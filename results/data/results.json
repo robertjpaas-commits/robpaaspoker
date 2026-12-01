@@ -18442,6 +18442,18 @@
   },
   {
     "date": "2026-11-30",
+    "name": "$110 Chip Hyper",
+    "type": "Standard",
+    "site": "WPT Gold",
+    "buyin": 110.0,
+    "rebuys": 0,
+    "totalInvested": 110.0,
+    "winnings": 0.0,
+    "profit": -110.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-11-30",
     "name": "$15 Turbo",
     "type": "Standard",
     "site": "CoinPoker",
