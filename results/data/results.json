@@ -18386,10 +18386,10 @@
     "type": "PKO",
     "site": "WPT Gold",
     "buyin": 110.0,
-    "rebuys": 0,
-    "totalInvested": 110.0,
+    "rebuys": 1,
+    "totalInvested": 220.0,
     "winnings": 0.0,
-    "profit": -110.0,
+    "profit": -220.0,
     "onlyBounty": false
   },
   {
@@ -18688,8 +18688,8 @@
     "buyin": 77.0,
     "rebuys": 0,
     "totalInvested": 77.0,
-    "winnings": 0.0,
-    "profit": -77.0,
+    "winnings": 215.7,
+    "profit": 138.7,
     "onlyBounty": false
   },
   {
