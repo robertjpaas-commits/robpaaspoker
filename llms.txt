@@ -2,11 +2,11 @@
 
 > Rob Paas is a professional online tournament poker player and Twitch streamer based in London, Ontario, Canada. robpaaspoker.com tracks his 2026 "Road to $100K" profit goal day by day, and every tournament he has logged.
 
-Figures as of November 30, 2026, updated automatically after each session:
+Figures as of December 1, 2026, updated automatically after each session:
 
 - 2026 profit: +$117,631 toward a $100,000 goal (Canadian dollars, US-dollar rooms counted at 1.35), $26K ahead of pace
 - 155 days and 1,369.6 hours played, +$86 per hour
-- Tournaments logged in Canadian-dollar rooms: 1099, net +$25,434, ROI +21.7%, in the money 18% of buy-ins
+- Tournaments logged in Canadian-dollar rooms: 1099, net +$27,827, ROI +23.8%, in the money 18% of buy-ins
 - Tournaments logged in US-dollar rooms: 450, net +US$34,498, ROI +81.3%, in the money 17.2% of buy-ins
 
 ## Pages
