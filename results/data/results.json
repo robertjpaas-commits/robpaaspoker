@@ -18458,10 +18458,10 @@
     "type": "Standard",
     "site": "WPT Gold",
     "buyin": 110.0,
-    "rebuys": 0,
-    "totalInvested": 110.0,
+    "rebuys": 1,
+    "totalInvested": 220.0,
     "winnings": 0.0,
-    "profit": -110.0,
+    "profit": -220.0,
     "onlyBounty": false
   },
   {
@@ -18686,10 +18686,10 @@
     "type": "Standard",
     "site": "GGPoker",
     "buyin": 50.0,
-    "rebuys": 4,
-    "totalInvested": 250.0,
+    "rebuys": 5,
+    "totalInvested": 300.0,
     "winnings": 0.0,
-    "profit": -250.0,
+    "profit": -300.0,
     "onlyBounty": false
   },
   {
