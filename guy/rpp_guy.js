@@ -193,14 +193,15 @@
   // bottom bar, and the platforms over it (2026-12-02, by request: a couple to
   // jump onto, for the robpaaspoker.com/guy/play game). h: height of the top
   // above the floor. jumpH: how high a jump goes. Same night, his ask ("far
-  // too large"): six small ones, each about 1.5 guys long (200 px), spread
-  // evenly with a platform-sized gap between, all low, and the jump a third of
-  // the first one's 260, just enough to get up. The overlay and the play page
-  // both use this, so the two stay the same room.
+  // too large"): six small ones spread evenly across, all low (60), and the
+  // jump a third of the first one's 260, just enough to get up. Then half as
+  // long (100 px: about 1.5 first-month guys, who are 44 tall and ~70 wide)
+  // and a third as thick (5 px). The overlay and the play page both use this,
+  // so the two stay the same room.
   const ARENA = { left: 980, right: 3660, ground: 2020, jumpH: 87,
-    platforms: [{ left: 1191, right: 1391, h: 60 }, { left: 1603, right: 1803, h: 60 },
-      { left: 2014, right: 2214, h: 60 }, { left: 2426, right: 2626, h: 60 },
-      { left: 2837, right: 3037, h: 60 }, { left: 3249, right: 3449, h: 60 }] };
+    platforms: [{ left: 1241, right: 1341, h: 60 }, { left: 1653, right: 1753, h: 60 },
+      { left: 2064, right: 2164, h: 60 }, { left: 2476, right: 2576, h: 60 },
+      { left: 2887, right: 2987, h: 60 }, { left: 3299, right: 3399, h: 60 }] };
   // A pose's numbers, in the order a snapshot sends them.
   const NET_P = ['lean', 'tA', 'kA', 'tB', 'kB', 'uA', 'fA', 'uB', 'fB'];
   // Remote guys are drawn this far behind their newest update, between two.
@@ -343,8 +344,8 @@
   .rpp-sp .tag .npc { font-size:.62em; letter-spacing:.2em; opacity:.8; line-height:1; }
   .rpp-sp.bench .tag .npc { display:none; }
   /* The platforms (ARENA). */
-  .rpp-plat { position:absolute; height:14px; border-radius:3px; pointer-events:none;
-    background:linear-gradient(#E8CC7A, #C9A84C 45%, #7A5E28); box-shadow:0 6px 14px rgba(0,0,0,.65); }
+  .rpp-plat { position:absolute; height:5px; border-radius:2px; pointer-events:none;
+    background:linear-gradient(#E8CC7A, #C9A84C 45%, #7A5E28); box-shadow:0 2px 6px rgba(0,0,0,.65); }
   `;
     document.head.appendChild(s);
   }
@@ -1152,6 +1153,10 @@
   // A player's guy (extra.ctrl): s.input {l, r, jump, atk}; jump and atk are
   // presses, used up here. The move goes once every moveEvery ms, counted
   // from the press (2026-12-02, by request: Shift, once every 5 s).
+  // Momentum (same night, his ask: "run, jump, and karate kick someone"):
+  // s.mvx is their sideways speed. It builds up while a key is held, carries
+  // on through a jump with no key held (keys only steer in the air) and
+  // through a move (_carry), and only the ground's friction stops it.
   Stage.prototype._drive = function (s, t, dt, lo, hi, G) {
     const I = s.input || (s.input = {}), D = s.big, mv = s.fig.look.move;
     const want = (I.r ? 1 : 0) - (I.l ? 1 : 0);
@@ -1162,9 +1167,15 @@
       if (t >= s.moveAt && MOVE[mv]) { s.moveAt = t + this.moveEvery; this.play(s.key, mv); }
     }
     const speed = (this.area.runSpeed || 330) * this.scale;
-    if (want) { s.dir = want; s.x += want * speed * dt; s.phase += dt * speed / D * Math.PI * 2 * 0.5; }
-    s.x = clamp(s.x, lo, hi);
-    s.act += ((want ? 1 : 0) - s.act) * Math.min(1, dt * 10);
+    if (want) s.dir = want;
+    const rate = want ? (onFeet ? 12 : 4) : (onFeet ? 9 : 0.3);
+    s.mvx = (s.mvx || 0) + (want * speed - (s.mvx || 0)) * Math.min(1, dt * rate);
+    if (Math.abs(s.mvx) < 2 && !want) s.mvx = 0;
+    s.x += s.mvx * dt;
+    if (s.x <= lo || s.x >= hi) { s.x = clamp(s.x, lo, hi); s.mvx = 0; }
+    const run = Math.min(1, Math.abs(s.mvx) / speed);
+    s.phase += dt * Math.abs(s.mvx) / D * Math.PI * 2 * 0.5;
+    s.act += ((onFeet ? run : want ? 1 : run) - s.act) * Math.min(1, dt * 10);
     const inAir = this._fall(s, dt, G);
     let P = mix(idlePose(t, false), runPose(s.phase), s.act);
     if (inAir) P = mix(P, JUMP, 0.85);
@@ -1207,6 +1218,16 @@
         continue;
       }
       let P, lift = 0, flow = s.act, face = 1;
+      // Knocked about, dropped in or landing hard: their run is gone.
+      if (s.mvx && (s.drop || s.fly || s.ball || s.down || s.climb || s.wallGo || s.landT && t - s.landT < 450)) s.mvx = 0;
+      // A player's jump calls off the wall cannonball (same night, his ask):
+      // on the way to the wall they jump instead; on the wall they let go and
+      // drop. Once they've kicked off into the ball it's too late. The move
+      // still waits its 5 s.
+      if (s.ctrl && s.input && s.input.jump && (s.wallGo || (s.climb && s.climb.slip == null))) {
+        if (s.climb) { s.air = s.climb.h; s.climb = null; s.vy = 0; s.input.jump = false; }
+        else { s.wallGo = false; s.wallSide = null; }
+      }
       if (s.drop) {
         // Falling in from the top, arms up; landing knocks over anyone under them.
         const Dr = s.drop;
@@ -1327,6 +1348,13 @@
           const o = movePose(s.move.name, Math.min(k, 0.999), idlePose(t, false), t);
           P = o.P; lift = o.lift * D; rot = o.rot * s.dir; flow = 0.6 + o.vx / 10; face = o.face || 1;
           s.x = clamp(s.x + s.dir * o.vx * D * dt, lo, hi);
+          // A player's run carries into the move: slides on, slowing on the
+          // ground, hardly at all in the air.
+          if (s.ctrl && s.mvx) {
+            s.mvx *= Math.max(0, 1 - dt * (this._airborne(s) ? 0.3 : 2.5));
+            s.x += s.mvx * dt;
+            if (s.x <= lo || s.x >= hi) { s.x = clamp(s.x, lo, hi); s.mvx = 0; }
+          }
           // Used in the air or slid off a platform: still falling.
           this._fall(s, dt, G);
           s.fxKind = o.fx;
@@ -1451,9 +1479,9 @@
         lift = s.act * Math.abs(Math.sin(s.phase)) * D * 0.05;
         // Jumps are real now (2026-12-02, platforms): up, gravity, land on
         // the floor or a platform; walking off one, they fall. Every 3-10 s a
-        // hop, and under a platform mostly a full jump up onto it.
+        // hop, and under a platform mostly a full jump up onto it. Not for a player on the way to the wall: their Space calls it off (it must find them on their feet).
         const inAir = this._fall(s, dt, G);
-        if (!inAir && t > s.jumpAt) {
+        if (!inAir && t > s.jumpAt && !s.ctrl) {
           this._jump(s, this._under(s) && rand() < 0.7);
           s.jumpAt = t + 3000 + rand() * 7000;
         }
