@@ -1449,11 +1449,14 @@
         }
         // Knocked about on the way to the wall: still that wall.
         if (s.wallGo && s.wallSide) s.dir = s.wallSide;
-        // wallGo: off to a wall to climb it, a bit quicker and no stops.
+        // wallGo: off to a wall to climb it, a bit quicker and no stops. A
+        // player's guy goes at 1.5x their own run (same night, his ask: it was
+        // the computer's walk x 2.2, a third of that).
+        const wallPace = s.ctrl ? 1.5 * (A.runSpeed || 330) * this.scale / s.speed : 2.2;
         const keen = s.chase || s.wallGo || flee;
         const moving = (s.chase || s.wallGo) ? true : t > s.pauseUntil;
         if (moving) {
-          s.x += s.dir * s.speed * (s.wallGo ? 2.2 : pace) * dt;
+          s.x += s.dir * s.speed * (s.wallGo ? wallPace : pace) * dt;
           // About 40% of the time walking, the rest standing (2026-12-02, by
           // request: half the walking; was a stop every ~8 s for 1-3.5 s).
           // A stop is 3-9 s now, so a wave only lasts the first 1.5-3 s of it.
@@ -1462,7 +1465,7 @@
             s.wave = rand() < 0.4; s.waveUntil = t + 1500 + rand() * 1500;
           }
           if (!keen && rand() < dt * 0.04) s.dir *= -1;
-          s.phase += dt * s.speed * (s.wallGo ? 2.2 : pace) / D * Math.PI * 2;
+          s.phase += dt * s.speed * (s.wallGo ? wallPace : pace) / D * Math.PI * 2;
         }
         if (s.wallGo && (s.x <= lo || s.x >= hi)) {
           // At the wall: up it, about halfway (40-60% of the area's height),
