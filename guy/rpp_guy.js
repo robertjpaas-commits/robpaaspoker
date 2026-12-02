@@ -796,6 +796,8 @@
     // the figure whose hit took the last of it (null if they did it themselves).
     this.onHurt = opts && opts.onHurt;
     this.onDie = opts && opts.onDie;
+    // fight: everyone goes after someone (see the running part of tick).
+    this.fight = !!(opts && opts.fight);
     this.figs = new Map();
     this.last = performance.now();
   }
@@ -859,7 +861,7 @@
       // Off to the nearer wall; tick starts the climb when they reach it.
       const A = this.area;
       s.wallGo = true; s.move = null; s.jumpT = -1; s.pauseUntil = 0;
-      s.dir = (s.x + s.bw / 2) < (A.left + A.right) / 2 ? -1 : 1;
+      s.dir = s.wallSide = (s.x + s.bw / 2) < (A.left + A.right) / 2 ? -1 : 1;
       return;
     }
     s.move = { name, t0: Date.now(), hit: new Set() };
@@ -949,6 +951,20 @@
         s.dying = true; s.landT = 0; s.rot = 90 * s.dir; s.down = { t0: t };
       }
     }
+  };
+  // Fight mode: who s is after. Mostly the nearest, now and then anyone, and
+  // a new pick every 5-12 s or when that one goes (bench, KO, gone).
+  Stage.prototype._foe = function (s, t) {
+    const ok = b => b && b !== s && !b.bench && !b.dying && !b.ball && !b.climb && !(b.drop && b.air > 0);
+    let f = s.foe && this.figs.get(s.foe);
+    if (!ok(f) || t > (s.foeUntil || 0)) {
+      const cx = s.x + s.bw / 2;
+      const all = [...this.figs.values()].filter(ok)
+        .sort((a, b) => Math.abs(a.x + a.bw / 2 - cx) - Math.abs(b.x + b.bw / 2 - cx));
+      f = !all.length ? null : rand() < 0.65 ? all[0] : all[Math.floor(rand() * all.length)];
+      s.foe = f ? f.key : null; s.foeUntil = t + 5000 + rand() * 7000;
+    }
+    return f;
   };
   Stage.prototype._top = function (s) { return s.drawTop || 0; };
   // The closest other figure standing on the ground, within range px.
@@ -1140,11 +1156,18 @@
         // into a guy on their feet they can hit; then they turn to them and
         // use it (2026-12-02, by request: no chasing, never at nobody).
         // Fetal position hits no one, so it goes off as soon as it loads.
+        // Fight mode (opts.fight, the overlay; 2026-12-02, by request: "always
+        // running towards each other"): each one has a foe (_foe), closes to
+        // sparring range and bobs in and out facing them while the move
+        // reloads, then rushes in and lets it go. Fetal runs into the crowd
+        // first; the cannonball still heads for a wall.
         const mv = s.fig.look.move;
         s.chase = false;
+        const foe = this.fight ? this._foe(s, t) : null;
         if (mv !== 'none' && MOVE[mv] && t > s.moveAt && s.jumpT < 0 && !s.wallGo) {
           const M = MOVE[mv];
-          if (M.calm) this.play(s.key, mv);
+          if (M.wall || (M.calm && (!foe || this._nearest(s, BLAST * D * 0.5)))) this.play(s.key, mv);
+          else if (M.calm) s.chase = true;
           else {
             const tg = this._nearest(s, M.go * D + (s.bw / 2) * 0.2);
             if (tg) {
@@ -1153,14 +1176,40 @@
               // walk out of reach during the wind-up.
               tg.pauseUntil = Math.max(tg.pauseUntil, t + M.ms * M.hit[1] + 150); tg.wave = false;
               this.play(s.key, mv);
-            }
+            } else if (foe) s.chase = true;
           }
         }
+        // Toward the foe (rushing when the move is loaded); in range, face
+        // them and step in and out.
+        let pace = 1, spar = false;
+        if (foe && !s.move && !s.wallGo && !s.climb) {
+          const d = (foe.x + foe.bw / 2) - (s.x + s.bw / 2), ad = Math.abs(d);
+          const want = (s.gap || (s.gap = 1.9 + rand() * 0.8)) * Math.max(D, foe.big);
+          s.dir = d >= 0 ? 1 : -1;
+          if (s.chase) pace = 2.2;
+          else if (ad > want * 1.25) { s.chase = true; pace = 1.5; }
+          else {
+            spar = true;
+            // In and out on a slow wave; backing off when crowded.
+            pace = ad < want * 0.6 ? -0.8 : 0.55 * Math.sin(t / 420 + s.phase0);
+            // Room from the others while squaring off, so the bar doesn't
+            // turn into one heap of names.
+            for (const b of list) {
+              if (b === s || b === foe || b.bench || b.fly || b.climb || b.ball) continue;
+              const e = (s.x + s.bw / 2) - (b.x + b.bw / 2);
+              if (Math.abs(e) < 1.6 * Math.max(D, b.big)) s.x = clamp(s.x + Math.sign(e || 1) * s.speed * 0.7 * dt, lo, hi);
+            }
+          }
+          s.wave = false;
+        }
+        if (s.phase0 == null) s.phase0 = rand() * 6.28;
+        // Knocked about on the way to the wall: still that wall.
+        if (s.wallGo && s.wallSide) s.dir = s.wallSide;
         // wallGo: off to a wall to climb it, a bit quicker and no stops.
-        const keen = s.chase || s.wallGo;
-        const moving = keen || t > s.pauseUntil;
+        const keen = s.chase || s.wallGo || spar;
+        const moving = (s.chase || s.wallGo) ? true : t > s.pauseUntil;
         if (moving) {
-          s.x += s.dir * s.speed * (s.chase ? 2.2 : s.wallGo ? 1.6 : 1) * dt;
+          s.x += s.dir * s.speed * (s.wallGo ? 1.6 : pace) * dt;
           // About 40% of the time walking, the rest standing (2026-12-02, by
           // request: half the walking; was a stop every ~8 s for 1-3.5 s).
           // A stop is 3-9 s now, so a wave only lasts the first 1.5-3 s of it.
@@ -1169,7 +1218,7 @@
             s.wave = rand() < 0.4; s.waveUntil = t + 1500 + rand() * 1500;
           }
           if (!keen && rand() < dt * 0.04) s.dir *= -1;
-          s.phase += dt * s.speed * (s.wallGo ? 1.6 : 1) / D * Math.PI * 2;
+          s.phase += dt * s.speed * Math.abs(s.wallGo ? 1.6 : pace) / D * Math.PI * 2;
         }
         if (s.wallGo && (s.x <= lo || s.x >= hi)) {
           // At the wall: up it, about halfway (40-60% of the area's height),
@@ -1181,9 +1230,11 @@
         }
         if (s.x < lo) { s.x = lo; s.dir = 1; }
         if (s.x > hi) { s.x = hi; s.dir = -1; }
-        s.act += ((moving ? 1 : 0) - s.act) * Math.min(1, dt * 8);
+        s.act += ((moving ? (spar ? 0.45 : 1) : 0) - s.act) * Math.min(1, dt * 8);
         P = mix(idlePose(t, s.wave && t < (s.waveUntil || 0)), runPose(s.phase), s.act);
         lift = s.act * Math.abs(Math.sin(s.phase)) * D * 0.05;
+        // Sparring: light on their feet.
+        if (spar) lift += Math.abs(Math.sin(t / 170 + s.phase0)) * D * 0.06;
         if (t > s.jumpAt && s.jumpT < 0) s.jumpT = t;
         if (s.jumpT >= 0) {
           const j = (t - s.jumpT) / 900;
