@@ -18,7 +18,7 @@
  * checks looks against the same lists: keep the keys in step.
  *
  * Stage runs figures in an area: running, stopping, waving, jumping, each
- * one's move loaded every 40 s or so (used when they next run into someone,
+ * one's move loaded every 2 minutes or so (used when they next run into someone,
  * who stops for it; a sub who never picked a move gets one from their name,
  * see nameMove), and anyone a move connects with goes
  * flying (farther the bigger the hitter is than them), lands, lies dazed and
@@ -982,7 +982,7 @@
       if (!P) {
         // Running along the ground: the odd stop (sometimes with a wave), the
         // odd jump with arms up, a turn at either end, and the move now and then.
-        // The move loads every 40 s or so and stays loaded until they run
+        // The move loads every 2 minutes or so and stays loaded until they run
         // into a guy on their feet they can hit; then they turn to them and
         // use it (2026-12-02, by request: no chasing, never at nobody).
         // Fetal position hits no one, so it goes off as soon as it loads.
