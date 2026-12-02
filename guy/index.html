@@ -116,20 +116,33 @@
     [hidden] { display: none !important; }
 
     /* The leaderboard (2026-12-02, by request): kills and deaths on stream,
-       from the guys Worker's /stats.json (the overlay sends them). */
-    .board { margin: 0 0 48px; background: var(--surface-1); border: 1px solid var(--hairline); border-radius: 4px; padding: 32px; }
-    .board h2 { margin: 0; font-family: var(--font-display); font-size: 28px; font-weight: 600; line-height: 1.1; color: var(--ink); }
-    .board-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; margin-top: 20px; }
-    .board h3 { margin: 0 0 4px; font: 600 11px var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-subtle); }
+       from the guys Worker's /stats.json (the overlay sends them). On top of
+       the page, set like a scoreboard (his ask): centred title, two sides
+       split by a hairline, condensed tabular counts, the leader in gold. */
+    .board { margin: 8px 0 24px; background: var(--surface-1); border: 1px solid var(--hairline); border-radius: 4px; padding: 28px 32px 24px; }
+    .board-head { text-align: center; }
+    .board-head .guy-label { display: inline-block; }
+    .board h2 { margin: 8px 0 0; font-family: var(--font-display); font-size: 40px; font-weight: 600; line-height: 1.05;
+      letter-spacing: -0.01em; color: var(--ink); }
+    .board-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-top: 24px; border-top: 1px solid var(--hairline-strong); }
+    .board-side { padding: 16px 32px 0; }
+    .board-side + .board-side { border-left: 1px solid var(--hairline-strong); }
+    .board h3 { margin: 0; text-align: center; font: 600 13px var(--font-body); letter-spacing: .16em; text-transform: uppercase; color: var(--ink); }
+    .board-cap { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 12px; margin-top: 14px; padding-bottom: 8px;
+      border-bottom: 1px solid var(--hairline-strong); font: 500 11px var(--font-body); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-subtle); }
+    .board-cap span:last-child { text-align: right; }
     .board ol { list-style: none; margin: 0; padding: 0; }
-    .board li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 12px; align-items: baseline;
-      padding: 10px 0; border-top: 1px solid var(--hairline); }
-    .board li:first-child { border-top: 0; }
-    .board .rk { font-family: var(--font-figure); font-size: 16px; color: var(--ink-faint); }
-    .board .nm { font-size: 15px; font-weight: 500; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .board .ct { font-family: var(--font-figure); font-size: 22px; font-weight: 600; color: var(--ink); }
+    .board li { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 12px; align-items: center;
+      padding: 8px 0; border-bottom: 1px solid var(--hairline); }
+    .board li:last-child { border-bottom: 0; }
+    .board .rk { font-family: var(--font-figure); font-size: 20px; font-weight: 600; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+    .board .nm { font-size: 16px; font-weight: 500; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .board .ct { font-family: var(--font-figure); font-size: 30px; font-weight: 600; line-height: 1; color: var(--ink);
+      text-align: right; font-variant-numeric: tabular-nums; }
+    .board li.top .rk, .board li.top .ct { color: var(--gold); }
+    .board li.top .ct { font-size: 40px; }
     .board li.you .nm { color: var(--gold); }
-    .board li.empty { display: block; padding: 10px 0 0; font-size: 14px; color: var(--ink-subtle); }
+    .board li.empty { display: block; padding: 18px 0 6px; text-align: center; font-size: 14px; color: var(--ink-subtle); }
     @media (max-width: 760px) {
       .signing .panel-body { grid-template-columns: 1fr; gap: 24px; }
       .panel-body { padding: 24px 20px; }
@@ -138,8 +151,11 @@
       .row { grid-template-columns: 1fr; gap: 8px; }
       .row-note { grid-column: 1; margin: 0; }
       .tabs { gap: 20px; }
-      .board { padding: 24px 20px; }
-      .board-cols { grid-template-columns: 1fr; gap: 28px; }
+      .board { padding: 24px 20px 20px; }
+      .board h2 { font-size: 34px; }
+      .board-cols { grid-template-columns: 1fr; }
+      .board-side { padding: 16px 0 0; }
+      .board-side + .board-side { border-left: 0; border-top: 1px solid var(--hairline-strong); margin-top: 16px; }
     }
   </style>
 </head>
@@ -158,6 +174,25 @@
         <a class="social-icon discord" href="https://discord.gg/Pz7nrhqhHF" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/discord/FFFFFF" alt="Discord" loading="lazy"></a>
       </nav>
     </header>
+
+    <section class="board" id="board" aria-labelledby="board-title">
+      <div class="board-head">
+        <p class="guy-label"><span class="suit">&spades;</span> On stream</p>
+        <h2 id="board-title">Leaderboard</h2>
+      </div>
+      <div class="board-cols">
+        <div class="board-side">
+          <h3>Most kills</h3>
+          <div class="board-cap" aria-hidden="true"><span>#</span><span>Guy</span><span>Kills</span></div>
+          <ol id="board-k"><li class="empty">None yet.</li></ol>
+        </div>
+        <div class="board-side">
+          <h3>Most deaths</h3>
+          <div class="board-cap" aria-hidden="true"><span>#</span><span>Guy</span><span>Deaths</span></div>
+          <ol id="board-d"><li class="empty">None yet.</li></ol>
+        </div>
+      </div>
+    </section>
 
     <main class="guy-panel signing" id="panel">
       <div class="stage" id="stage" aria-label="Guys on the stream bar"></div>
@@ -257,14 +292,6 @@
         </div>
       </div>
     </main>
-
-    <section class="board" id="board" aria-labelledby="board-title">
-      <h2 id="board-title">Leaderboard</h2>
-      <div class="board-cols">
-        <div><h3>Most kills</h3><ol id="board-k"><li class="empty">None yet.</li></ol></div>
-        <div><h3>Most deaths</h3><ol id="board-d"><li class="empty">None yet.</li></ol></div>
-      </div>
-    </section>
 
   </div>
 
@@ -660,7 +687,7 @@
         rows.forEach(function (r, i) {
           if (r[field] !== last) { rank = i + 1; last = r[field]; }
           var li = document.createElement("li");
-          if (r.login === you) li.className = "you";
+          li.className = (rank === 1 ? "top" : "") + (r.login === you ? " you" : "");
           [["rk", String(rank)], ["nm", r.name || r.login], ["ct", String(r[field])]].forEach(function (c) {
             var sp = document.createElement("span"); sp.className = c[0]; sp.textContent = c[1]; li.appendChild(sp);
           });
