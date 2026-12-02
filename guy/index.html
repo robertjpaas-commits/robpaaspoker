@@ -149,11 +149,12 @@
           </div>
         </div>
         <div>
-          <div class="group"><div class="group-title">Colour</div><div class="chips" id="g-color"></div></div>
+          <div class="group"><div class="group-title">Body colour</div><div class="chips" id="g-color"></div></div>
+          <div class="group"><div class="group-title">Name colour</div><div class="chips" id="g-text"></div></div>
           <div class="group"><div class="group-title">Hat</div><div class="chips" id="g-hat"></div></div>
           <div class="group"><div class="group-title">Top</div><div class="chips" id="g-top"></div></div>
           <div class="group" id="outfit-group"><div class="group-title">Hat and top colour</div><div class="chips" id="g-outfit"></div></div>
-          <div class="group"><div class="group-title">Move, about every 2 minutes on stream. Anyone it hits goes flying.</div><div class="chips" id="g-move"></div></div>
+          <div class="group"><div class="group-title">Move, about every 40 seconds on stream. Anyone it hits goes flying.</div><div class="chips" id="g-move"></div></div>
           <div class="save-row">
             <button class="primary" type="button" id="save">Save</button>
             <p class="note" id="save-note"></p>
@@ -169,7 +170,7 @@
     </nav>
   </div>
 
-  <script src="rpp_guy.js?v=1"></script>
+  <script src="rpp_guy.js?v=2"></script>
   <script>
     (function () {
       var API = "https://guys.robpaaspoker.com";
@@ -285,7 +286,7 @@
           : "On stream it grows every month you stay subbed.";
         buildChoices();
         var box = $("stage");
-        stage = new G.Stage(box, { left: 0, right: box.clientWidth, ground: box.clientHeight - 14, W: box.clientWidth, H: box.clientHeight },
+        stage = new G.Stage(box, { left: 0, right: box.clientWidth, ground: box.clientHeight - 34, W: box.clientWidth, H: box.clientHeight },
           { place: "bar", moveEvery: 7000, scale: HEAD / 88 });
         var d1 = stage.add("d1", { dummy: true }, HEAD * 0.8, null);
         var d2 = stage.add("d2", { dummy: true }, HEAD * 0.8, null);
@@ -335,9 +336,11 @@
       }
 
       function buildChoices() {
-        ["color", "hat", "top", "outfit", "move"].forEach(function (g) { $("g-" + g).textContent = ""; });
+        ["color", "text", "hat", "top", "outfit", "move"].forEach(function (g) { $("g-" + g).textContent = ""; });
         chip("color", "", "Gold (the default)", "");
         Object.keys(G.COLORS).forEach(function (k) { chip("color", k, G.COLORS[k][0], G.COLORS[k][1]); });
+        chip("text", "", "White (the default)", "#FFFFFF");
+        Object.keys(G.COLORS).forEach(function (k) { if (k !== "white") chip("text", k, G.COLORS[k][0], G.COLORS[k][1]); });
         Object.keys(G.HATS).forEach(function (k) { chip("hat", k, G.HATS[k]); });
         Object.keys(G.TOPS).forEach(function (k) { chip("top", k, G.TOPS[k]); });
         Object.keys(G.COLORS).forEach(function (k) { chip("outfit", k, G.COLORS[k][0], G.COLORS[k][1]); });

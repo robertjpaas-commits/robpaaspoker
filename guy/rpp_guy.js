@@ -31,6 +31,7 @@
     orange: ['Orange', '#F08A24'], yellow: ['Yellow', '#F2D03B'], green: ['Green', '#4CC26A'],
     teal: ['Teal', '#2EC4B6'], blue: ['Blue', '#4A90E2'], purple: ['Purple', '#9B5DE5'],
     pink: ['Pink', '#F15BB5'], silver: ['Silver', '#A8B0B8'], black: ['Black', '#262626'],
+    white: ['White', '#FFFFFF'],
   };
   const HATS = { none: 'No hat', cap: 'Cap', cowboy: 'Cowboy hat', tophat: 'Top hat', beanie: 'Beanie',
     party: 'Party hat', wizard: 'Wizard hat', headband: 'Headband', viking: 'Viking helmet' };
@@ -44,7 +45,7 @@
     l = l || {};
     return { color: COLORS[l.color] ? l.color : '', hat: HATS[l.hat] ? l.hat : 'none',
       top: TOPS[l.top] ? l.top : 'none', outfit: COLORS[l.outfit] ? l.outfit : 'red',
-      move: MOVES[l.move] ? l.move : 'none' };
+      move: MOVES[l.move] ? l.move : 'none', text: COLORS[l.text] ? l.text : '' };
   }
   function shade(hex, f) {
     const n = parseInt(hex.slice(1), 16);
@@ -88,16 +89,17 @@
   // ms: how long; hit: the part of it that connects; reach: where, in the
   // mover's head diameters ahead of their middle; power: how hard.
   const MOVE = {
-    kick:       { ms: 1150, hit: [0.26, 0.6],  reach: [0.1, 1.15], power: 1 },
-    doublejump: { ms: 1400, hit: [0.3, 0.75],  reach: [-0.5, 0.7], power: 0.8 },
-    punch:      { ms: 1700, hit: [0.46, 0.68], reach: [0.1, 1.35], power: 1.5 },
-    slide:      { ms: 1500, hit: [0.05, 0.85], reach: [0, 1.05],   power: 1.1 },
+    kick:       { ms: 1150, hit: [0.26, 0.6],  reach: [0.1, 1.15], power: 1,   go: 0.7 },
+    doublejump: { ms: 1400, hit: [0.3, 0.75],  reach: [-0.5, 0.7], power: 0.8, go: 1 },
+    punch:      { ms: 1700, hit: [0.46, 0.68], reach: [0.1, 1.35], power: 1.5, go: 1.8 },
+    slide:      { ms: 1500, hit: [0.05, 0.85], reach: [0, 1.05],   power: 1.1, go: 2.2 },
   };
   const CHAMBER = { lean: -0.1, tA: 1.5, kA: 2.2, tB: -0.05, kB: 0.15, uA: 0.9, fA: 2.4, uB: 0.5, fB: 2.0 };
   const KICK = { lean: -0.45, tA: 1.75, kA: 0, tB: -0.15, kB: 0.05, uA: 0.6, fA: 1.9, uB: -0.9, fB: -0.4 };
   const TUCK = { lean: 0.3, tA: 1.6, kA: 2.4, tB: 1.4, kB: 2.3, uA: 1.0, fA: 2.0, uB: 1.0, fB: 2.0 };
   const WIND = { lean: -0.35, tA: 0.5, kA: 0.7, tB: -0.5, kB: 0.2, uA: -1.9, fA: -0.6, uB: 1.3, fB: 1.7 };
   const PUNCH = { lean: 0.55, tA: 1.0, kA: 0.9, tB: -0.9, kB: 0.05, uA: 1.62, fA: 1.58, uB: -0.8, fB: -0.2 };
+  const LAND = { lean: 0.3, tA: 1.05, kA: 1.95, tB: 0.45, kB: 1.7, uA: 1.3, fA: 1.0, uB: -1.1, fB: -0.6 };
   const SLIDE = { lean: -0.55, tA: 1.45, kA: 0.05, tB: 0.35, kB: 1.9, uA: 2.5, fA: 2.7, uB: -1.2, fB: -1.5 };
 
   // The pose at k (0-1) through a move: P, lift (head diameters off the
@@ -152,9 +154,8 @@
   .rpp-sp .av.letter { display:flex; align-items:center; justify-content:center; color:#E8CC7A;
     font-family:'Cormorant Garamond',serif; font-weight:700; }
   .rpp-sp .hat { z-index:2; }
-  .rpp-sp .tag { position:absolute; left:50%; transform:translateX(-50%); z-index:3; padding:2px 10px;
-    background:rgba(8,8,8,.85); border:1px solid #7A5E28; color:#E8E2D6; font-weight:600;
-    letter-spacing:.02em; white-space:nowrap; line-height:1.3; }
+  .rpp-sp .tag { position:absolute; left:50%; top:0; transform:translateX(-50%); z-index:3;
+    color:#FFFFFF; font-weight:700; letter-spacing:.02em; white-space:nowrap; line-height:1.1; }
   .rpp-sp .badge { position:absolute; left:50%; transform:translateX(-50%); z-index:3; line-height:1;
     filter:drop-shadow(0 3px 6px rgba(0,0,0,.7)); }
   .rpp-sp.vip { z-index:1000; }
@@ -308,13 +309,23 @@
       b.style.top = -Math.round(big * 0.42 + up) + 'px';
       fig.appendChild(b);
     }
+    // The name sits under the feet, in the colour they picked (white unless
+    // they did) with a black outline, no box (by request, 2026-12-02).
     const fs = Math.min(36, Math.max(18, Math.round(size * 0.27)));
-    const lift = Math.round((vip ? big * 0.46 : 8) + up);
+    const lift = Math.round((vip ? big * 0.46 : 0) + up + 8);
+    let tag = null, tagAt = -1;
     if (!person.dummy && person.name) {
-      const tag = div('tag');
+      tag = div('tag');
       tag.style.fontSize = fs + 'px';
-      tag.style.bottom = `calc(100% + ${lift}px)`;
-      tag.textContent = short(person.name, 10);
+      tag.style.color = look.text ? COLORS[look.text][1] : '#FFFFFF';
+      const o = Math.max(2, Math.round(fs / 10)), sh = [];
+      for (let a = 0; a < 16; a++) {
+        const r = a * Math.PI / 8;
+        sh.push(`${(Math.cos(r) * o).toFixed(1)}px ${(Math.sin(r) * o).toFixed(1)}px 0 #000`);
+      }
+      sh.push(`0 0 ${o * 2}px rgba(0,0,0,.7)`);
+      tag.style.textShadow = sh.join(',');
+      tag.textContent = short(person.name, 16);
       el.appendChild(tag);
     }
 
@@ -323,7 +334,7 @@
     const fig_ = {
       el, big, bw, sw, look,
       h: big * (BODY.neck + LEGS),
-      top: lift + fs * 1.3 + 8,
+      top: lift,
       pts: null,
       // Draws the body in pose Q facing dir; flow 0-1 is how much a cape
       // streams. Returns how far below the top of the head the lower foot is.
@@ -395,6 +406,12 @@
         return Math.max(fA.y, fB.y) + sw / 2;
       },
       rotate(deg) { fig.style.transform = deg ? `rotate(${deg.toFixed(1)}deg)` : ''; },
+      // Where the name goes, in px below the top of the head.
+      nameAt(px) {
+        if (!tag) return;
+        const v = Math.round(px);
+        if (v !== tagAt) { tagAt = v; tag.style.top = v + 'px'; }
+      },
     };
     return fig_;
   }
@@ -417,13 +434,19 @@
     const s = Object.assign({ key, fig: g, big: g.big, bw: g.bw,
       x: A.left + 20 + rand() * Math.max(1, A.right - A.left - g.bw - 40),
       y: A.top || 0, dir: rand() < 0.5 ? -1 : 1,
-      speed: (90 + rand() * 110) * Math.sqrt(size / 88) * this.scale,
+      speed: (60 + rand() * 70) * Math.sqrt(size / 88) * this.scale,
       vx: (rand() < 0.5 ? -1 : 1) * (120 + rand() * 120) * this.scale,
       vy: (rand() < 0.5 ? -1 : 1) * (100 + rand() * 120) * this.scale,
       phase: rand() * Math.PI * 2, act: 1, wave: false, pauseUntil: 0,
-      jumpAt: t + 2000 + rand() * 10000, jumpT: -1, rot: 0, air: 0,
+      jumpAt: t + 1500 + rand() * 6000, jumpT: -1, rot: 0, air: 0,
       move: null, moveAt: t + rand() * this.moveEvery, fly: null, down: null, fx: {} }, extra || {});
     if (this.place === 'screen') s.y = (A.top || 0) + 200 * this.scale + rand() * Math.max(1, A.H - 600 * this.scale);
+    // extra.drop: ms from now until they fall in from above the top edge.
+    else if (s.drop != null) {
+      s.drop = { at: t + (+s.drop || 0), vy: 0 };
+      s.air = A.ground + 80 * this.scale + 60;
+      g.el.style.visibility = 'hidden';
+    }
     g.draw(idlePose(0, false), s.dir, t, 0);
     g.el.classList.add('pop');
     this.layer.appendChild(g.el);
@@ -476,13 +499,25 @@
     const ratio = clamp(by.big / s.big, 0.35, 4), sc = this.scale;
     const dir = by.move && by.move.name === 'doublejump'
       ? ((s.x + s.bw / 2) >= (by.x + by.bw / 2) ? 1 : -1) : by.dir;
-    s.fly = { vx: dir * (380 + 160 * rand()) * power * ratio * sc,
+    // They turn to face the hitter and go backwards, flipping head over heels.
+    s.dir = -dir;
+    s.fly = { vx: dir * (460 + 180 * rand()) * power * ratio * sc,
       vy: (900 + 250 * rand()) * power * Math.sqrt(ratio) * sc, vr: dir * (540 + 360 * rand()) };
     s.move = null; s.down = null; s.jumpT = -1; s.air = Math.max(s.air, 1);
     const g = s.fig;
     this.burst('pop', s.x + s.bw / 2, this._top(s) + g.big * 0.9, by.big * 1.2, dir);
   };
   Stage.prototype._top = function (s) { return s.drawTop || 0; };
+  // The closest other figure standing on the ground, within range px.
+  Stage.prototype._nearest = function (s, range) {
+    let best = null, bd = range;
+    for (const b of this.figs.values()) {
+      if (b === s || b.fly || b.drop || b.down) continue;
+      const d = Math.abs((b.x + b.bw / 2) - (s.x + s.bw / 2));
+      if (d < bd) { bd = d; best = b; }
+    }
+    return best;
+  };
 
   Stage.prototype.tick = function () {
     const now = performance.now(), dt = Math.min(0.1, (now - this.last) / 1000);
@@ -498,16 +533,42 @@
         if (s.x < 0) { s.x = 0; s.vx = Math.abs(s.vx); }
         if (s.x > A.W - s.bw) { s.x = A.W - s.bw; s.vx = -Math.abs(s.vx); }
         if (s.y < g.top) { s.y = g.top; s.vy = Math.abs(s.vy); }
-        if (s.y > A.H - g.h) { s.y = A.H - g.h; s.vy = -Math.abs(s.vy); }
+        if (s.y > A.H - g.h - g.big * 0.5) { s.y = A.H - g.h - g.big * 0.5; s.vy = -Math.abs(s.vy); }
         s.phase += dt * 11;
-        g.draw(flyPose(s.phase), s.vx < 0 ? -1 : 1, t, 0.8);
+        g.nameAt(g.draw(flyPose(s.phase), s.vx < 0 ? -1 : 1, t, 0.8) + 2);
         g.rotate(0);
         s.drawTop = s.y;
         g.el.style.transform = `translate(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px)`;
         continue;
       }
       let P, lift = 0, flow = s.act;
-      if (s.fly) {
+      if (s.drop) {
+        // Falling in from the top, arms up; landing knocks over anyone under them.
+        const Dr = s.drop;
+        if (t >= Dr.at) {
+          g.el.style.visibility = '';
+          Dr.vy -= G * dt; s.air += Dr.vy * dt;
+          if (s.air <= 0) {
+            s.air = 0; s.drop = null; s.landT = t; s.pauseUntil = t + 700; s.act = 0;
+            this.burst('dust', s.x + s.bw / 2, A.ground, D * 1.4, 1);
+            this.burst('dust', s.x + s.bw / 2, A.ground, D * 1.4, -1);
+            for (const b of list) {
+              if (b === s || b.fly || b.drop) continue;
+              if (Math.abs((b.x + b.bw / 2) - (s.x + s.bw / 2)) < (D + b.big) * 0.45) {
+                s.move = { name: 'doublejump', hit: new Set() };
+                this.knock(b, s, 0.7);
+                s.move = null;
+              }
+            }
+          }
+        }
+        P = s.drop ? JUMP : mix(idlePose(t, false), LAND, 1); flow = 1;
+      }
+      if (P) { /* dropping */ }
+      else if (s.landT && t - s.landT < 450) {
+        // Crouched from the landing, then up.
+        P = mix(LAND, idlePose(t, false), ease((t - s.landT) / 450)); flow = 0;
+      } else if (s.fly) {
         // Knocked flying: tumbling, bouncing off the ends, then down.
         const F = s.fly;
         s.x += F.vx * dt; s.air += F.vy * dt; F.vy -= G * dt; s.rot += F.vr * dt;
@@ -517,7 +578,7 @@
           s.air = 0;
           if (Math.abs(F.vy) > 520 * this.scale) { F.vy = -F.vy * 0.35; F.vx *= 0.55; F.vr *= 0.5; }
           else {
-            s.fly = null; s.rot = F.vx > 0 ? -90 : 90; s.down = { t0: t };
+            s.fly = null; s.rot = F.vx > 0 ? 90 : -90; s.down = { t0: t };
             this.burst('dust', s.x + s.bw / 2, A.ground, D, 1);
             this.burst('dust', s.x + s.bw / 2, A.ground, D, -1);
           }
@@ -550,7 +611,7 @@
           s.fxKind = o.fx;
           if (hitting) {
             for (const b of list) {
-              if (b === s || b.fly || s.move.hit.has(b)) continue;
+              if (b === s || b.fly || b.drop || s.move.hit.has(b)) continue;
               const d = ((b.x + b.bw / 2) - (s.x + s.bw / 2)) * s.dir;
               if (d >= M.reach[0] * D - b.big * 0.25 && d <= M.reach[1] * D + b.big * 0.25) {
                 s.move.hit.add(b);
@@ -567,15 +628,26 @@
       if (!P) {
         // Running along the ground: the odd stop (sometimes with a wave), the
         // odd jump with arms up, a turn at either end, and the move now and then.
-        if (s.fig.look.move !== 'none' && t > s.moveAt && s.jumpT < 0) {
-          this.play(s.key, s.fig.look.move);
-          if (s.move) { s.tickAgain = true; }
+        // When the move is due they go after the nearest guy on their feet
+        // and do it once in range; alone, or after 6 s of chasing, anyway.
+        const mv = s.fig.look.move;
+        s.chase = false;
+        if (mv !== 'none' && MOVE[mv] && t > s.moveAt && s.jumpT < 0) {
+          if (!s.seekEnd) s.seekEnd = t + 6000;
+          const tg = this._nearest(s, 1100 * this.scale);
+          let go = !tg || t > s.seekEnd;
+          if (tg) {
+            const d = (tg.x + tg.bw / 2) - (s.x + s.bw / 2);
+            s.dir = d >= 0 ? 1 : -1;
+            if (Math.abs(d) <= MOVE[mv].go * D) go = true; else s.chase = true;
+          }
+          if (go) { s.seekEnd = 0; s.chase = false; this.play(s.key, mv); }
         }
-        const moving = t > s.pauseUntil;
+        const moving = s.chase || t > s.pauseUntil;
         if (moving) {
-          s.x += s.dir * s.speed * dt;
-          if (rand() < dt * 0.06) { s.pauseUntil = t + 1200 + rand() * 3000; s.wave = rand() < 0.4; }
-          if (rand() < dt * 0.03) s.dir *= -1;
+          s.x += s.dir * s.speed * (s.chase ? 2.2 : 1) * dt;
+          if (!s.chase && rand() < dt * 0.12) { s.pauseUntil = t + 1000 + rand() * 2500; s.wave = rand() < 0.4; }
+          if (!s.chase && rand() < dt * 0.04) s.dir *= -1;
           s.phase += dt * s.speed / D * Math.PI * 2;
         }
         if (s.x < lo) { s.x = lo; s.dir = 1; }
@@ -586,7 +658,7 @@
         if (t > s.jumpAt && s.jumpT < 0) s.jumpT = t;
         if (s.jumpT >= 0) {
           const j = (t - s.jumpT) / 900;
-          if (j >= 1) { s.jumpT = -1; s.jumpAt = t + 5000 + rand() * 15000; }
+          if (j >= 1) { s.jumpT = -1; s.jumpAt = t + 3000 + rand() * 7000; }
           else {
             P = mix(P, JUMP, Math.min(1, Math.sin(j * Math.PI) * 2.2));
             lift += Math.sin(j * Math.PI) * D * 1.3;
@@ -604,6 +676,8 @@
       y = stand * (1 - fr) + lie * fr;
       x = s.x;
       s.drawTop = y;
+      // Under the feet; lying down, on the ground.
+      g.nameAt(foot * (1 - fr) + (A.ground - y) * fr + 2);
       g.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
       this._fx(s, x, y, t);
     }
