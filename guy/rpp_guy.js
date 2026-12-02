@@ -276,6 +276,10 @@
   .rpp-sp.vip { z-index:1000; }
   .rpp-sp.vip .av { box-shadow:0 0 28px rgba(232,204,122,.75), 0 6px 18px rgba(0,0,0,.6); }
   .rpp-sp.pop { animation: rpp-sp-pop .9s ease-out; }
+  /* Waiting on the bench (the overlay's pen): grey, still, no name. */
+  .rpp-sp { transition: filter .9s ease, opacity .9s ease; }
+  .rpp-sp.bench { filter: grayscale(1) brightness(.7); opacity: .42; }
+  .rpp-sp.bench .tag, .rpp-sp.bench .badge { display: none; }
   @keyframes rpp-sp-pop { 0% { opacity:0; } 30% { opacity:1; } 100% { opacity:1; } }
   .rpp-fx { position:absolute; left:0; top:0; pointer-events:none; z-index:1100; }
   .rpp-fx.pop { animation: rpp-fx-pop .42s ease-out forwards; }
@@ -759,6 +763,8 @@
       jumpAt: t + 1500 + rand() * 6000, jumpT: -1, rot: 0, air: 0,
       move: null, moveAt: t + rand() * this.moveEvery, fly: null, down: null, fx: {} }, extra || {});
     if (this.place === 'screen') s.y = (A.top || 0) + 200 * this.scale + rand() * Math.max(1, A.H - 600 * this.scale);
+    // extra.bench: stands greyed out where it's put (s.x) until wake().
+    else if (s.bench) { s.drop = null; g.el.classList.add('bench'); }
     // extra.drop: ms from now until they fall in from above the top edge.
     else if (s.drop != null) {
       s.drop = { at: t + (+s.drop || 0), vy: 0 };
@@ -779,6 +785,16 @@
     this.figs.delete(key);
   };
   Stage.prototype.clear = function () { [...this.figs.keys()].forEach(k => this.remove(k)); };
+  // Off the bench: the colour comes back and they hop up into the pen.
+  Stage.prototype.wake = function (key) {
+    const s = this.figs.get(key);
+    if (!s || !s.bench) return;
+    const t = Date.now();
+    s.bench = false;
+    s.fig.el.classList.remove('bench');
+    s.jumpT = t; s.pauseUntil = 0; s.act = 0;
+    s.moveAt = t + this.moveEvery * (0.3 + rand() * 0.7);
+  };
   Stage.prototype.play = function (key, name) {
     const s = this.figs.get(key);
     if (!s || !MOVE[name] || s.fly || s.down || s.climb) return;
@@ -838,7 +854,7 @@
   Stage.prototype._nearest = function (s, range) {
     let best = null, bd = range;
     for (const b of this.figs.values()) {
-      if (b === s || b.fly || b.drop || b.down || b.climb) continue;
+      if (b === s || b.fly || b.drop || b.down || b.climb || b.bench) continue;
       const d = Math.abs((b.x + b.bw / 2) - (s.x + s.bw / 2));
       if (d < bd) { bd = d; best = b; }
     }
@@ -867,6 +883,14 @@
         g.el.style.transform = `translate(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px)`;
         continue;
       }
+      if (s.bench) {
+        // On the bench: standing where they were put, breathing, nothing else.
+        const foot = g.draw(idlePose(t, false), s.dir, t, 0);
+        g.rotate(0);
+        y = A.ground - foot; s.drawTop = y;
+        g.el.style.transform = `translate(${s.x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+        continue;
+      }
       let P, lift = 0, flow = s.act, face = 1;
       if (s.drop) {
         // Falling in from the top, arms up; landing knocks over anyone under them.
@@ -879,7 +903,7 @@
             this.burst('dust', s.x + s.bw / 2, A.ground, D * 1.4, 1);
             this.burst('dust', s.x + s.bw / 2, A.ground, D * 1.4, -1);
             for (const b of list) {
-              if (b === s || b.fly || b.drop || b.climb) continue;
+              if (b === s || b.fly || b.drop || b.climb || b.bench) continue;
               if (Math.abs((b.x + b.bw / 2) - (s.x + s.bw / 2)) < (D + b.big) * 0.45) {
                 s.move = { name: 'doublejump', hit: new Set() };
                 this.knock(b, s, 0.7);
@@ -965,7 +989,7 @@
           s.fxKind = o.fx;
           if (hitting) {
             for (const b of list) {
-              if (b === s || b.fly || b.drop || b.climb || s.move.hit.has(b)) continue;
+              if (b === s || b.fly || b.drop || b.climb || b.bench || s.move.hit.has(b)) continue;
               const d = ((b.x + b.bw / 2) - (s.x + s.bw / 2)) * s.dir;
               if (d >= M.reach[0] * D - b.big * 0.25 && d <= M.reach[1] * D + b.big * 0.25) {
                 s.move.hit.add(b);
