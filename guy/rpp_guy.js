@@ -8,13 +8,16 @@
  *    C:\StreamScripts\road-to-100k\guy\rpp_guy.js. Edit this one, then copy it
  *    over and push the site.
  *
- * A figure is a head (their Twitch picture, a photo they uploaded or a drawn
- * face) on a stick body. A look from the guys Worker (see sanitize) colours
- * the body and the name and adds a hat, a top, pants, shoes and a move. The Worker (C:\StreamScripts\guys-relay)
+ * A figure is a drawn face on a stick body. The face is built from parts
+ * (skin, eyes, brows, mouth, glasses, facial hair, cheeks, hair colour);
+ * Twitch pictures and uploaded photos were dropped by request (2026-12-02),
+ * and someone who never made a face gets one picked from their name. A look
+ * from the guys Worker (see sanitize) colours the body and the name and adds a
+ * hat, pants, shoes and a move. The Worker (C:\StreamScripts\guys-relay)
  * checks looks against the same lists: keep the keys in step.
  *
  * Stage runs figures in an area: running, stopping, waving, jumping, each
- * one's move every 40 s or so (run at the nearest guy to land it), and anyone a move connects with goes
+ * one's move loaded every 40 s or so (used when they next run into someone), and anyone a move connects with goes
  * flying (farther the bigger the hitter is than them), lands, lies dazed and
  * gets up.
  */
@@ -35,8 +38,20 @@
   };
   // Skin tones for a drawn face (any colour above works too).
   const SKINS = { peach: ['Peach', '#F5CBA7'], tan: ['Tan', '#D9A066'], brown: ['Brown', '#A0673A'], deep: ['Deep', '#5C3A21'] };
-  const HEADS = { twitch: 'Twitch picture', photo: 'Your photo', smile: 'Smile', grin: 'Grin', cool: 'Shades',
-    wink: 'Wink', angry: 'Angry', shocked: 'Shocked', sleepy: 'Sleepy', silly: 'Silly' };
+  // The face, in parts (2026-12-02). HAIR colours the brows and facial hair.
+  const HAIR = { black: ['Black', '#1E1A17'], brown: ['Brown', '#5A3A22'], blonde: ['Blonde', '#E2B85C'],
+    ginger: ['Ginger', '#C4622D'], grey: ['Grey', '#9A9A9A'], white: ['White', '#F2EFE8'] };
+  const EYES = { dots: 'Dots', wide: 'Wide', happy: 'Happy', sleepy: 'Sleepy', wink: 'Wink', hearts: 'Hearts', ko: 'Knocked out' };
+  const BROWS = { none: 'None', flat: 'Flat', raised: 'Raised', angry: 'Angry', worried: 'Worried', uni: 'Unibrow' };
+  const MOUTHS = { smile: 'Smile', grin: 'Grin', open: 'Shocked', flat: 'Flat', frown: 'Frown', tongue: 'Tongue out', smirk: 'Smirk' };
+  const GLASSES = { none: 'None', shades: 'Shades', glasses: 'Glasses', monocle: 'Monocle', patch: 'Eye patch' };
+  const BEARDS = { none: 'None', mustache: 'Mustache', handlebar: 'Handlebar', goatee: 'Goatee', beard: 'Beard' };
+  const CHEEKS = { none: 'None', blush: 'Blush', freckles: 'Freckles' };
+  // The whole faces offered before 2026-12-02 ("head"), as parts.
+  const FROM_HEAD = { smile: { eyes: 'dots', mouth: 'smile' }, grin: { eyes: 'dots', mouth: 'grin' },
+    cool: { eyes: 'dots', glasses: 'shades', mouth: 'smirk' }, wink: { eyes: 'wink', mouth: 'smile' },
+    angry: { eyes: 'dots', brows: 'angry', mouth: 'frown' }, shocked: { eyes: 'wide', brows: 'raised', mouth: 'open' },
+    sleepy: { eyes: 'sleepy', mouth: 'flat' }, silly: { eyes: 'dots', mouth: 'tongue' } };
   const HATS = { none: 'No hat', cap: 'Cap', cowboy: 'Cowboy hat', tophat: 'Top hat', beanie: 'Beanie',
     party: 'Party hat', wizard: 'Wizard hat', headband: 'Headband', viking: 'Viking helmet',
     santa: 'Santa hat', pirate: 'Pirate hat', chef: 'Chef hat', propeller: 'Propeller cap',
@@ -47,8 +62,11 @@
   const TOPS = { none: 'Nothing' };
   const PANTS = { none: 'Nothing', pants: 'Pants', shorts: 'Shorts' };
   const SHOES = { none: 'Nothing', sneakers: 'Sneakers', boots: 'Boots' };
+  // Double jump left the list by request (2026-12-02: too like the ground
+  // pound); old looks with it get the pound. MOVE still has it: a guy
+  // dropping in lands with it.
   const MOVES = { none: 'None', kick: 'Karate kick', spinkick: 'Spin kick', punch: 'Fire punch',
-    uppercut: 'Uppercut', doublejump: 'Double jump', pound: 'Ground pound', slide: 'Power slide' };
+    uppercut: 'Uppercut', pound: 'Ground pound', slide: 'Power slide', fetal: 'Fetal position' };
   // How far each hat reaches above the head, so the badge clears it.
   const HAT_UP = { none: 0, cap: 0.06, cowboy: 0.2, tophat: 0.55, beanie: 0.2, party: 0.65, wizard: 0.8,
     headband: 0, viking: 0.3, santa: 0.25, pirate: 0.15, chef: 0.6, propeller: 0.25, catears: 0.2,
@@ -58,21 +76,26 @@
     pirate: 0.2, chef: 0.24, propeller: 0.34, beret: 0.2, grad: 0.08 };
 
   // The Worker runs the same checks (keep them in step). "outfit" was the one
-  // hat-and-top colour before 2026-12-02: old looks get it for both. photo is
-  // the Worker's version stamp of their upload; only the Worker sets it.
+  // hat-and-top colour before 2026-12-02: old looks get it for both. auto: no
+  // face was ever made (a new account, an old Twitch-picture or photo head, or
+  // no look at all), so create() picks one from their name.
   function sanitize(l) {
     l = l || {};
     const col = (v, d) => COLORS[v] ? v : d;
+    const pick = (list, v, d) => list[v] ? v : d;
     const old = COLORS[l.outfit] ? l.outfit : 'red';
-    const ph = Number(l.photo);
+    const was = FROM_HEAD[l.head] || {};
     return { color: col(l.color, ''), text: col(l.text, ''),
-      head: HEADS[l.head] ? l.head : 'twitch', skin: SKINS[l.skin] || COLORS[l.skin] ? l.skin : 'peach',
-      photo: Number.isSafeInteger(ph) && ph > 0 ? ph : 0,
+      skin: SKINS[l.skin] || COLORS[l.skin] ? l.skin : 'peach',
+      eyes: pick(EYES, l.eyes, was.eyes || 'dots'), brows: pick(BROWS, l.brows, was.brows || 'none'),
+      mouth: pick(MOUTHS, l.mouth, was.mouth || 'smile'), glasses: pick(GLASSES, l.glasses, was.glasses || 'none'),
+      beard: pick(BEARDS, l.beard, 'none'), cheeks: pick(CHEEKS, l.cheeks, 'none'), hair: pick(HAIR, l.hair, 'brown'),
+      auto: !EYES[l.eyes] && !FROM_HEAD[l.head],
       hat: HATS[l.hat] ? l.hat : 'none', hatColor: col(l.hatColor, old),
       top: TOPS[l.top] ? l.top : 'none', topColor: col(l.topColor, old),
       pants: PANTS[l.pants] ? l.pants : 'none', pantsColor: col(l.pantsColor, 'blue'),
       shoes: SHOES[l.shoes] ? l.shoes : 'none', shoesColor: col(l.shoesColor, 'black'),
-      move: MOVES[l.move] ? l.move : 'none' };
+      move: MOVES[l.move] ? l.move : l.move === 'doublejump' ? 'pound' : 'none' };
   }
   function shade(hex, f) {
     const n = parseInt(hex.slice(1), 16);
@@ -123,6 +146,9 @@
     pound:      { ms: 1600, hit: [0.6, 0.76],  reach: [-1.7, 1.7], power: 1.15, go: 1, both: true },
     punch:      { ms: 1700, hit: [0.46, 0.68], reach: [0.1, 1.35], power: 1.5, go: 1.8 },
     slide:      { ms: 1500, hit: [0.05, 0.85], reach: [0, 1.05],   power: 1.1, go: 2.2 },
+    // Fetal position (2026-12-02, by request): sits hugging its knees and
+    // rocks for 5 s. calm: hits nobody, and doesn't go looking for anyone.
+    fetal:      { ms: 5000, hit: [2, 2],       reach: [0, 0],      power: 0,   go: 0, calm: true },
   };
   const CHAMBER = { lean: -0.1, tA: 1.5, kA: 2.2, tB: -0.05, kB: 0.15, uA: 0.9, fA: 2.4, uB: 0.5, fB: 2.0 };
   const KICK = { lean: -0.45, tA: 1.75, kA: 0, tB: -0.15, kB: 0.05, uA: 0.6, fA: 1.9, uB: -0.9, fB: -0.4 };
@@ -131,6 +157,7 @@
   const PUNCH = { lean: 0.55, tA: 1.0, kA: 0.9, tB: -0.9, kB: 0.05, uA: 1.62, fA: 1.58, uB: -0.8, fB: -0.2 };
   const UPPER = { lean: -0.15, tA: 0.3, kA: 0.1, tB: -0.3, kB: 0.6, uA: 2.8, fA: 2.95, uB: -0.6, fB: -0.2 };
   const LAND = { lean: 0.3, tA: 1.05, kA: 1.95, tB: 0.45, kB: 1.7, uA: 1.3, fA: 1.0, uB: -1.1, fB: -0.6 };
+  const FETAL = { lean: 0.6, tA: 1.9, kA: 1.0, tB: 1.75, kB: 0.9, uA: 1.3, fA: 0.3, uB: 1.15, fB: 0.4 };
   const SLIDE = { lean: -0.55, tA: 1.45, kA: 0.05, tB: 0.35, kB: 1.9, uA: 2.5, fA: 2.7, uB: -1.2, fB: -1.5 };
 
   // The pose at k (0-1) through a move: P, lift (head diameters off the
@@ -183,6 +210,11 @@
         o.face = Math.floor((k - 0.2) / 0.07) % 2 ? -1 : 1;
         o.lift = 0.08; o.fx = 'swish';
       } else o.P = mix(KICK, base, ease((k - 0.75) / 0.25));
+    } else if (name === 'fetal') {
+      // Down into a ball, rocking back and forth, then up again.
+      const rock = Math.sin(t / 280);
+      const R = Object.assign({}, FETAL, { lean: FETAL.lean + 0.2 * rock, tA: FETAL.tA + 0.08 * rock, tB: FETAL.tB + 0.08 * rock });
+      o.P = k < 0.08 ? mix(base, R, ease(k / 0.08)) : k < 0.92 ? R : mix(R, base, ease((k - 0.92) / 0.08));
     } else if (name === 'pound') {
       // Up high, a flip at the top, then a slam that knocks over both sides.
       if (k < 0.15) o.P = mix(base, LAND, ease(k / 0.15));
@@ -207,8 +239,6 @@
   .rpp-sp svg { position:absolute; left:0; top:0; overflow:visible; }
   .rpp-sp .av { position:absolute; top:0; z-index:1; box-sizing:border-box; border-radius:50%;
     background:#111 center/cover no-repeat; border:4px solid #C9A84C; box-shadow:0 6px 18px rgba(0,0,0,.6); }
-  .rpp-sp .av.letter { display:flex; align-items:center; justify-content:center; color:#E8CC7A;
-    font-family:'Cormorant Garamond',serif; font-weight:700; }
   .rpp-sp .hat { z-index:2; }
   .rpp-sp .tag { position:absolute; left:50%; top:0; transform:translateX(-50%); z-index:3;
     color:#FFFFFF; font-weight:700; letter-spacing:.02em; white-space:nowrap; line-height:1.1; }
@@ -311,31 +341,106 @@
     return [];
   }
 
-  // Drawn faces, in a 100 x 100 box on the head. c circle, e ellipse, p a
-  // line, f a filled shape; w = white with an outline, k = pink.
-  const FACES = {
-    smile: [['c', 37, 42, 5.5], ['c', 63, 42, 5.5], ['p', 'M32 60 Q50 76 68 60']],
-    grin: [['c', 37, 40, 5.5], ['c', 63, 40, 5.5], ['f', 'M28 56 Q50 90 72 56 Z'], ['fw', 'M31 58 L69 58 L66 65 L34 65 Z']],
-    cool: [['f', 'M19 35 H47 V43 Q46 56 33 56 Q20 56 19 43 Z'], ['f', 'M53 35 H81 V43 Q80 56 67 56 Q54 56 53 43 Z'],
-      ['p', 'M46 39 H54'], ['p', 'M38 69 Q52 75 64 64']],
-    wink: [['c', 37, 42, 5.5], ['p', 'M55 44 Q63 36 71 44'], ['p', 'M32 60 Q50 76 68 60']],
-    angry: [['p', 'M25 29 L46 38'], ['p', 'M75 29 L54 38'], ['c', 37, 46, 5], ['c', 63, 46, 5], ['p', 'M34 73 Q50 60 66 73']],
-    shocked: [['cw', 36, 41, 10], ['cw', 64, 41, 10], ['c', 36, 42, 4.5], ['c', 64, 42, 4.5], ['e', 50, 70, 8, 10]],
-    sleepy: [['p', 'M27 44 Q36 51 45 44'], ['p', 'M55 44 Q64 51 73 44'], ['p', 'M43 67 Q50 71 57 67']],
-    silly: [['c', 37, 40, 5.5], ['c', 63, 40, 5.5], ['fk', 'M45 63 Q44 82 53 82 Q62 82 61 63 Z'], ['p', 'M31 58 Q50 74 69 58']],
+  // Face parts, in a 100 x 100 box on the head. c dot, cw white eye, e ellipse,
+  // p ink line, f ink fill, fw white fill, fk pink fill, fr red fill, h hair
+  // line, hf hair fill, ring glasses lens, gold monocle ring, gl gold line,
+  // t thin ink line, blush pink cheek, fr = a heart.
+  const heart = (x, y) => `M${x} ${y + 7} C${x - 11} ${y - 1} ${x - 6} ${y - 10} ${x} ${y - 4} C${x + 6} ${y - 10} ${x + 11} ${y - 1} ${x} ${y + 7} Z`;
+  const PART = {
+    eyes: {
+      dots: [['c', 37, 45, 5.5], ['c', 63, 45, 5.5]],
+      wide: [['cw', 36, 44, 10], ['cw', 64, 44, 10], ['c', 37, 45, 4.5], ['c', 65, 45, 4.5]],
+      happy: [['p', 'M29 48 Q37 38 45 48'], ['p', 'M55 48 Q63 38 71 48']],
+      sleepy: [['p', 'M28 45 Q37 52 46 45'], ['p', 'M54 45 Q63 52 72 45']],
+      wink: [['c', 37, 45, 5.5], ['p', 'M55 47 Q63 39 71 47']],
+      hearts: [['fr', heart(37, 45)], ['fr', heart(63, 45)]],
+      ko: [['p', 'M31 39 L43 51 M43 39 L31 51'], ['p', 'M57 39 L69 51 M69 39 L57 51']],
+    },
+    brows: {
+      flat: [['h', 'M29 32 L45 32'], ['h', 'M55 32 L71 32']],
+      raised: [['h', 'M28 33 Q37 25 46 31'], ['h', 'M54 31 Q63 25 72 33']],
+      angry: [['h', 'M27 29 L46 37'], ['h', 'M73 29 L54 37']],
+      worried: [['h', 'M28 36 L45 29'], ['h', 'M72 36 L55 29']],
+      uni: [['h', 'M27 34 Q38 28 50 32 Q62 28 73 34']],
+    },
+    mouth: {
+      smile: [['p', 'M33 63 Q50 78 67 63']],
+      grin: [['f', 'M29 60 Q50 92 71 60 Z'], ['fw', 'M32 62 L68 62 L65 68 L35 68 Z']],
+      open: [['e', 50, 71, 8, 10]],
+      flat: [['p', 'M38 69 L62 69']],
+      frown: [['p', 'M35 75 Q50 62 65 75']],
+      tongue: [['fk', 'M44 67 Q43 86 52 86 Q61 86 60 67 Z'], ['p', 'M32 62 Q50 77 68 62']],
+      smirk: [['p', 'M38 70 Q56 74 67 62']],
+    },
+    glasses: {
+      shades: [['f', 'M19 37 H47 V45 Q46 58 33 58 Q20 58 19 45 Z'], ['f', 'M53 37 H81 V45 Q80 58 67 58 Q54 58 53 45 Z'], ['p', 'M46 41 H54']],
+      glasses: [['ring', 37, 45, 11], ['ring', 63, 45, 11], ['t', 'M48 44 Q50 41 52 44']],
+      monocle: [['gold', 63, 45, 11], ['gl', 'M73 50 Q84 72 74 94']],
+      patch: [['t', 'M3 28 L97 56'], ['e', 63, 45, 12, 10]],
+    },
+    beard: {
+      mustache: [['hf', 'M33 61 Q41 53 50 58 Q59 53 67 61 Q59 65 50 61 Q41 65 33 61 Z']],
+      handlebar: [['hf', 'M26 54 Q28 63 36 61 Q43 54 50 59 Q57 54 64 61 Q72 63 74 54 Q74 68 63 65 Q57 62 50 63 Q43 62 37 65 Q26 68 26 54 Z']],
+      goatee: [['hf', 'M42 81 Q43 92 50 94 Q57 92 58 81 Q50 85 42 81 Z']],
+      beard: [['hf', 'M6 44 Q6 94 50 99 Q94 94 94 44 Q90 63 78 61 Q66 59 63 71 Q57 81 50 81 Q43 81 37 71 Q34 59 22 61 Q10 63 6 44 Z'],
+        ['hf', 'M33 61 Q41 54 50 58 Q59 54 67 61 Q59 64 50 61 Q41 64 33 61 Z']],
+    },
+    cheeks: {
+      blush: [['blush', 23, 61, 7], ['blush', 77, 61, 7]],
+      freckles: [['fz', 22, 56], ['fz', 28, 60], ['fz', 21, 63], ['fz', 78, 56], ['fz', 72, 60], ['fz', 79, 63]],
+    },
   };
-  function faceSvg(name) {
+  // A face for someone who never made one: picked from their name, so it
+  // stays the same every stream.
+  function nameFace(name) {
+    let h = 2166136261;
+    for (const ch of String(name || '?').toLowerCase()) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+    const from = (list) => { const k = list[h % list.length]; h = Math.imul(h ^ 0x9e37, 2654435761) >>> 0; return k; };
+    return { eyes: from(['dots', 'dots', 'wide', 'happy', 'wink', 'sleepy']),
+      brows: from(['none', 'none', 'flat', 'raised', 'angry', 'worried']),
+      mouth: from(['smile', 'smile', 'grin', 'open', 'smirk', 'tongue', 'flat']),
+      glasses: from(['none', 'none', 'none', 'none', 'shades', 'glasses']),
+      beard: from(['none', 'none', 'none', 'none', 'mustache', 'goatee', 'beard']),
+      hair: from(['black', 'brown', 'brown', 'blonde', 'ginger']) };
+  }
+  // A random face and outfit: the page's "Mix it up" and a new account's start.
+  function randomLook() {
+    const any = o => { const k = Object.keys(o); return k[Math.floor(rand() * k.length)]; };
+    const some = (o, none) => rand() < none ? 'none' : any(Object.fromEntries(Object.entries(o).filter(([k]) => k !== 'none')));
+    const col = () => any(COLORS);
+    return { color: col(), text: '', skin: any(SKINS), eyes: any(EYES), brows: any(BROWS), mouth: any(MOUTHS),
+      glasses: some(GLASSES, 0.6), beard: some(BEARDS, 0.6), cheeks: some(CHEEKS, 0.6), hair: any(HAIR),
+      hat: some(HATS, 0.15), hatColor: col(), pants: some(PANTS, 0.3), pantsColor: col(),
+      shoes: some(SHOES, 0.2), shoesColor: col(), move: some(MOVES, 0) };
+  }
+  function faceSvg(look) {
     const sv = svgEl('svg', { viewBox: '0 0 100 100', width: '100%', height: '100%' });
     sv.style.position = 'absolute'; sv.style.left = '0'; sv.style.top = '0';
-    const ink = '#1B1B1B';
-    (FACES[name] || []).forEach(([t, a, b, c, d]) => {
+    const ink = '#1B1B1B', hair = (HAIR[look.hair] || HAIR.brown)[1], gold = '#C9A84C';
+    const draw = (parts) => (parts || []).forEach(([t, a, b, c, d]) => {
       let e;
       if (t === 'c' || t === 'cw') e = svgEl('circle', { cx: a, cy: b, r: c, fill: t === 'cw' ? '#FFFFFF' : ink, stroke: ink, 'stroke-width': t === 'cw' ? 3 : 0 });
       else if (t === 'e') e = svgEl('ellipse', { cx: a, cy: b, rx: c, ry: d, fill: ink });
-      else if (t === 'p') e = svgEl('path', { d: a, fill: 'none', stroke: ink, 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
-      else e = svgEl('path', { d: a, fill: t === 'fw' ? '#FFFFFF' : t === 'fk' ? '#F15BB5' : ink, stroke: ink, 'stroke-width': t === 'f' ? 0 : 3, 'stroke-linejoin': 'round' });
+      else if (t === 'ring' || t === 'gold') e = svgEl('circle', { cx: a, cy: b, r: c, fill: 'rgba(255,255,255,.14)', stroke: t === 'gold' ? gold : ink, 'stroke-width': 3.5 });
+      else if (t === 'blush') e = svgEl('circle', { cx: a, cy: b, r: c, fill: 'rgba(241,91,120,.45)' });
+      else if (t === 'fz') e = svgEl('circle', { cx: a, cy: b, r: 1.7, fill: 'rgba(110,60,30,.7)' });
+      else if (t === 'p' || t === 'h' || t === 't' || t === 'gl') e = svgEl('path', { d: a, fill: 'none',
+        stroke: t === 'h' ? hair : t === 'gl' ? gold : ink, 'stroke-width': t === 'h' ? 6 : t === 't' || t === 'gl' ? 2.5 : 5,
+        'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+      else e = svgEl('path', { d: a, stroke: ink, 'stroke-linejoin': 'round',
+        fill: t === 'fw' ? '#FFFFFF' : t === 'fk' ? '#F15BB5' : t === 'fr' ? '#E0483E' : t === 'hf' ? hair : ink,
+        'stroke-width': t === 'f' ? 0 : t === 'hf' ? 1.5 : 3 });
       sv.appendChild(e);
     });
+    // Lower layers first: a beard under the mouth, a mustache over it.
+    const under = look.beard === 'beard' || look.beard === 'goatee';
+    draw(PART.cheeks[look.cheeks]);
+    if (under) draw(PART.beard[look.beard]);
+    draw(PART.mouth[look.mouth]);
+    if (!under) draw(PART.beard[look.beard]);
+    draw(PART.eyes[look.eyes]);
+    draw(PART.brows[look.brows]);
+    draw(PART.glasses[look.glasses]);
     return sv;
   }
 
@@ -348,8 +453,10 @@
     const base = look.color ? COLORS[look.color][1]
       : person.kind === 'guest' ? '#7AB3E8' : person.kind === 'kick' ? '#53FC18'
       : person.dummy ? '#8C867B' : '#C9A84C';
-    const farC = shade(base, 0.62), line = isDark(base) ? 'rgba(255,255,255,.6)' : 'rgba(0,0,0,.8)';
-    const lineFor = c => isDark(c) ? 'rgba(255,255,255,.45)' : 'rgba(0,0,0,.75)';
+    // Outlines are always black, a black guy included (by request, 2026-12-02:
+    // the white one around black looked wrong).
+    const farC = shade(base, isDark(base) ? 1.6 : 0.62), line = 'rgba(0,0,0,.8)';
+    const lineFor = () => 'rgba(0,0,0,.75)';
     const oc = COLORS[look.topColor][1], ocFar = shade(oc, 0.72), ocDark = shade(oc, 0.6), ocLine = lineFor(oc);
     const hc = COLORS[look.hatColor][1], hcLine = lineFor(hc);
     const pc = COLORS[look.pantsColor][1], pcFar = shade(pc, 0.72), pcLine = lineFor(pc);
@@ -415,15 +522,11 @@
     av.style.width = av.style.height = big + 'px';
     av.style.left = Math.round((bw - big) / 2) + 'px';
     av.style.borderColor = base;
-    const photo = look.head === 'photo' && person.photo;
-    if (FACES[look.head] && !person.dummy) {
-      av.style.background = (SKINS[look.skin] || COLORS[look.skin])[1];
-      av.appendChild(faceSvg(look.head));
-    } else if (photo || person.img) av.style.backgroundImage = `url("${photo || person.img}")`;
-    else if (person.dummy) av.style.background = '#2A2722';
+    if (person.dummy) av.style.background = '#2A2722';
     else {
-      av.classList.add('letter'); av.style.fontSize = Math.round(big * 0.55) + 'px';
-      av.textContent = (String(person.name || '?')[0] || '?').toUpperCase();
+      if (look.auto) Object.assign(look, nameFace(person.login || person.name));
+      av.style.background = (SKINS[look.skin] || COLORS[look.skin])[1];
+      av.appendChild(faceSvg(look));
     }
     const cut = HAT_CUT[look.hat];
     if (cut) av.style.clipPath = `polygon(-60% ${Math.round(cut * big)}px, 160% ${Math.round(cut * big)}px, 160% 160%, -60% 160%)`;
@@ -454,7 +557,9 @@
     // The name sits a little under the feet, whole (no "…"), in the colour
     // they picked (white unless they did) with a black outline, no box (by
     // request, 2026-12-02).
-    const fs = Math.min(36, Math.max(18, Math.round(size * 0.27)));
+    // Capped at 26 (was 36, 2026-12-02 by request): a long-time sub's name grew
+    // with the guy and towered over the rest.
+    const fs = Math.min(26, Math.max(18, Math.round(size * 0.27)));
     const nameGap = Math.round(fs * 0.35);
     const lift = Math.round((vip ? big * 0.46 : 0) + up + 8);
     let tag = null, tagAt = -1;
@@ -794,20 +899,22 @@
       if (!P) {
         // Running along the ground: the odd stop (sometimes with a wave), the
         // odd jump with arms up, a turn at either end, and the move now and then.
-        // When the move is due they go after the nearest guy on their feet
-        // and do it once in range; alone, or after 6 s of chasing, anyway.
+        // The move loads every 40 s or so and stays loaded until they run
+        // into a guy on their feet they can hit; then they turn to them and
+        // use it (2026-12-02, by request: no chasing, never at nobody).
+        // Fetal position hits no one, so it goes off as soon as it loads.
         const mv = s.fig.look.move;
         s.chase = false;
         if (mv !== 'none' && MOVE[mv] && t > s.moveAt && s.jumpT < 0) {
-          if (!s.seekEnd) s.seekEnd = t + 6000;
-          const tg = this._nearest(s, 1100 * this.scale);
-          let go = !tg || t > s.seekEnd;
-          if (tg) {
-            const d = (tg.x + tg.bw / 2) - (s.x + s.bw / 2);
-            s.dir = d >= 0 ? 1 : -1;
-            if (Math.abs(d) <= MOVE[mv].go * D) go = true; else s.chase = true;
+          const M = MOVE[mv];
+          if (M.calm) this.play(s.key, mv);
+          else {
+            const tg = this._nearest(s, M.go * D + (s.bw / 2) * 0.2);
+            if (tg) {
+              s.dir = (tg.x + tg.bw / 2) >= (s.x + s.bw / 2) ? 1 : -1;
+              this.play(s.key, mv);
+            }
           }
-          if (go) { s.seekEnd = 0; s.chase = false; this.play(s.key, mv); }
         }
         const moving = s.chase || t > s.pauseUntil;
         if (moving) {
@@ -888,6 +995,7 @@
     }
   };
 
-  root.RPPGuy = { BODY, LEGS, COLORS, SKINS, HEADS, HATS, TOPS, PANTS, SHOES, MOVES, MOVE, FACES, sanitize, create, Stage,
+  root.RPPGuy = { BODY, LEGS, COLORS, SKINS, HAIR, EYES, BROWS, MOUTHS, GLASSES, BEARDS, CHEEKS, HATS, TOPS, PANTS,
+    SHOES, MOVES, MOVE, sanitize, create, Stage, faceSvg, nameFace, randomLook,
     poses: { runPose, idlePose, flyPose, mix, JUMP }, movePose };
 })(window);

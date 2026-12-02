@@ -4,42 +4,52 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Your guy &middot; RobPaasPoker</title>
-  <meta name="description" content="Subs of RobPaasPoker on Twitch get a stick figure on stream. Give it a face or your photo, a hat, pants, shoes and a move.">
+  <meta name="description" content="Subs of RobPaasPoker on Twitch get a stick figure on stream. Build its face, give it a hat, pants, shoes and a move.">
   <link rel="canonical" href="https://robpaaspoker.com/guy/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Your guy &middot; RobPaasPoker">
-  <meta property="og:description" content="Subs get a stick figure on stream. Give it a face or your photo, a hat, pants, shoes and a move.">
+  <meta property="og:description" content="Subs get a stick figure on stream. Build its face, give it a hat, pants, shoes and a move.">
   <meta property="og:url" content="https://robpaaspoker.com/guy/">
   <link rel="icon" type="image/png" href="../favicon.png">
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../daily/style.css?v=18">
   <style>
     /* The guy page (2026-12-01): a sub signs in with their Twitch name and a
-       4-digit PIN, then dresses the stick figure that runs along the bottom of
+       4-digit PIN, then builds the stick figure that runs along the bottom of
        the stream. The figure is drawn by rpp_guy.js, a copy of the overlay's
        own (Stream Assets\HTML Files\rpp_guy.js); the guys Worker
-       (C:\StreamScripts\guys-relay) keeps the PINs and looks. */
-    .guy-label { margin: 32px 0 0; font: 600 11px var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-subtle); }
+       (C:\StreamScripts\guys-relay) keeps the PINs and looks.
+       2026-12-02, by request: one panel, the stage on top of it (demo guys
+       before sign-in, your guy after), the explanation inside it, and the
+       editor in tabs instead of a half-empty second column. */
+    .guy-panel { margin: 8px 0 48px; background: var(--surface-1); border: 1px solid var(--hairline); border-radius: 4px; overflow: hidden; }
+    .stage { position: relative; height: 300px; overflow: hidden; background: #1d3b2a; border-bottom: 1px solid var(--hairline);
+      font-family: var(--font-body); }
+    .stage::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: #0b0b0b;
+      border-top: 1px solid var(--gold-dim); }
+    .panel-body { padding: 32px; }
+    .signing .panel-body { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+
+    .guy-label { margin: 0; font: 600 11px var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-subtle); }
     .guy-label .suit { color: var(--gold); margin-right: 4px; }
-    .guy-title { margin: 12px 0 0; font-family: var(--font-display); font-size: 48px; font-weight: 600; line-height: 1.05;
+    .guy-title { margin: 12px 0 0; font-family: var(--font-display); font-size: 44px; font-weight: 600; line-height: 1.05;
       letter-spacing: -0.01em; color: var(--ink); }
-    .guy-lead { margin: 16px auto 0; max-width: 50ch; font-size: 17px; line-height: 1.6; color: var(--ink-muted); }
-    /* A few guys running and fighting under the header, on the gold line. */
-    .hero-stage { position: relative; height: 180px; margin: 0 0 32px; overflow: hidden; border-bottom: 1px solid var(--gold-dim); }
-    .sub { margin-top: 12px; }
-    .sub-title { font-size: 12px; color: var(--ink-faint); margin-bottom: 8px; }
-    .photo-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 12px; }
-    .photo-row .note { margin: 0; }
+    .guy-lead { margin: 16px 0 0; max-width: 46ch; font-size: 16px; line-height: 1.6; color: var(--ink-muted); }
+    .editing .guy-lead { display: none; }
+    .editing .guy-title { font-size: 32px; margin-top: 8px; }
+
     .field { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; }
+    .field:first-child { margin-top: 0; }
     .field label { font-size: 13px; font-weight: 500; color: var(--ink-subtle); }
     .field input {
-      background: var(--surface-1); border: 1px solid var(--hairline-strong); border-radius: 2px;
+      background: var(--surface-2); border: 1px solid var(--hairline-strong); border-radius: 2px;
       color: var(--ink); font: 500 16px var(--font-body); padding: 10px 12px; min-height: 44px;
       transition: border-color .15s ease-out, box-shadow .15s ease-out;
     }
     .field input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-wash); }
     .field input.pin { letter-spacing: .4em; font-family: var(--font-figure); font-size: 22px; max-width: 140px; }
-    .pin-row { display: flex; gap: 16px; flex-wrap: wrap; }
+    .pin-row { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 16px; }
+    .pin-row .field { margin-top: 0; }
     .actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 24px; }
     .primary {
       background: var(--gold); color: var(--on-gold); border: 0; border-radius: 2px; cursor: pointer;
@@ -64,19 +74,28 @@
     .who-name { font-size: 17px; font-weight: 600; color: var(--ink); }
     .who-sub { font-size: 13px; color: var(--ink-subtle); }
 
-    .editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
-    .stage {
-      position: relative; height: 340px; overflow: hidden; border: 1px solid var(--hairline); border-radius: 4px;
-      background: #1d3b2a; font-family: var(--font-body);
-    }
-    .stage::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: #0b0b0b;
-      border-top: 1px solid var(--gold-dim); }
-    .stage-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; gap: 12px; }
-    .size-note { font-size: 13px; color: var(--ink-subtle); }
-    .group { padding: 16px 0; border-top: 1px solid var(--hairline); }
-    .group:first-child { border-top: 0; padding-top: 0; }
-    .group-title { font-size: 13px; font-weight: 500; color: var(--ink-subtle); margin-bottom: 10px; }
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    /* The editor: who you are, tabs, one tab of choices, Save. */
+    .edit-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+    .size-note { margin: 8px 0 0; font-size: 14px; color: var(--ink-subtle); }
+    .tabs { display: flex; gap: 28px; margin-top: 24px; border-bottom: 1px solid var(--hairline); overflow-x: auto; scrollbar-width: none; }
+    .tab { background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 12px 0;
+      color: var(--ink-subtle); cursor: pointer; font: 500 15px var(--font-body); white-space: nowrap;
+      transition: color .15s ease-out, border-color .15s ease-out; }
+    .tab:hover { color: var(--ink); }
+    .tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--gold); }
+    .pane { min-height: 260px; }
+    .row { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; align-items: center; padding: 14px 0;
+      border-top: 1px solid var(--hairline); }
+    .row:first-child { border-top: 0; }
+    .row-label { font-size: 13px; font-weight: 500; color: var(--ink-subtle); }
+    .row-note { grid-column: 2; margin: -6px 0 0; font-size: 13px; color: var(--ink-subtle); }
+    .pane-tools { display: flex; justify-content: flex-end; padding-top: 12px; }
+    /* Even columns (by request): every option in a row is the same width, so
+       they line up down the tab. Words, swatches and faces each get a grid. */
+    .chips { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); }
+    .chips.sw { grid-template-columns: repeat(auto-fill, 36px); }
+    .chips.fc { grid-template-columns: repeat(auto-fill, 64px); }
+    .chips .chip { text-align: center; }
     .chip {
       background: var(--surface-2); color: var(--ink-muted); border: 1px solid var(--hairline); border-radius: 2px;
       cursor: pointer; font: 500 14px var(--font-body); padding: 7px 12px; min-height: 36px;
@@ -84,20 +103,26 @@
     }
     .chip:hover { color: var(--ink); border-color: var(--hairline-strong); }
     .chip[aria-pressed="true"] { background: var(--gold-wash); border-color: var(--gold); color: var(--ink); }
+    /* A face part shows as your own face with that part swapped in. */
+    .face-chip { width: 64px; height: 64px; padding: 6px; min-height: 0; display: flex; align-items: center; justify-content: center; }
+    .mini { position: relative; width: 52px; height: 52px; border-radius: 50%; overflow: hidden; box-sizing: border-box; border: 2px solid; }
     .swatch {
       width: 36px; height: 36px; border-radius: 2px; border: 1px solid var(--hairline-strong); cursor: pointer; padding: 0;
       transition: box-shadow .15s ease-out;
     }
-    .swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--canvas), 0 0 0 4px var(--gold); }
+    .swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface-1), 0 0 0 4px var(--gold); }
     .swatch.default { background: repeating-linear-gradient(45deg, #2a2722 0 6px, #1c1a17 6px 12px); }
-    .save-row { display: flex; align-items: center; gap: 16px; margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--hairline); }
+    .save-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 8px; padding-top: 20px; border-top: 1px solid var(--hairline); }
     .save-row .note { margin: 0; }
     [hidden] { display: none !important; }
     @media (max-width: 760px) {
-      .editor { grid-template-columns: 1fr; }
-      .stage { height: 300px; }
-      .guy-title { font-size: 38px; }
-      .hero-stage { height: 150px; }
+      .signing .panel-body { grid-template-columns: 1fr; gap: 24px; }
+      .panel-body { padding: 24px 20px; }
+      .stage { height: 240px; }
+      .guy-title { font-size: 36px; }
+      .row { grid-template-columns: 1fr; gap: 8px; }
+      .row-note { grid-column: 1; margin: 0; }
+      .tabs { gap: 20px; }
     }
   </style>
 </head>
@@ -115,91 +140,106 @@
         <a class="social-icon kick" href="https://kick.com/robpaaspoker" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/kick/000000" alt="Kick" loading="lazy"></a>
         <a class="social-icon discord" href="https://discord.gg/Pz7nrhqhHF" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/discord/FFFFFF" alt="Discord" loading="lazy"></a>
       </nav>
-      <p class="guy-label"><span class="suit">&spades;</span> For Twitch subs</p>
-      <h1 class="guy-title">Your guy on stream</h1>
-      <p class="guy-lead">Every sub gets a stick figure along the bottom of Rob's stream. It drops in when you join chat, grows every month you stay subbed, and knocks the other guys flying. Dress yours here.</p>
     </header>
 
-    <div class="hero-stage" id="hero" aria-hidden="true"></div>
+    <main class="guy-panel signing" id="panel">
+      <div class="stage" id="stage" aria-label="Guys on the stream bar"></div>
+      <div class="panel-body">
+        <div class="intro">
+          <p class="guy-label"><span class="suit">&spades;</span> For Twitch subs</p>
+          <h1 class="guy-title">Your guy on stream</h1>
+          <p class="guy-lead">Every sub gets a stick figure like these along the bottom of Rob's stream. It grows every month you stay subbed, and every 40 seconds or so its move loads up for the next guy it runs into. Build yours here.</p>
+        </div>
 
-    <!-- Sign in: Twitch name, then a new PIN or the one they made. -->
-    <section class="card" id="signin">
-      <form id="name-form" autocomplete="on">
-        <div class="field">
-          <label for="login">Your Twitch name</label>
-          <input id="login" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="26" required>
-        </div>
-        <div class="actions"><button class="primary" type="submit">Continue</button></div>
-      </form>
-
-      <form id="pin-form" hidden>
-        <div class="who" id="who"></div>
-        <p class="note" id="pin-lead"></p>
-        <div class="pin-row">
-          <div class="field">
-            <label for="pin">PIN</label>
-            <input id="pin" class="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="current-password" required>
-          </div>
-          <div class="field" id="pin2-field" hidden>
-            <label for="pin2">PIN again</label>
-            <input id="pin2" class="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password">
-          </div>
-        </div>
-        <div class="actions">
-          <button class="primary" type="submit" id="pin-go">Open</button>
-          <button class="quiet" type="button" id="not-me">Not you?</button>
-        </div>
-      </form>
-      <p class="note" id="signin-note" hidden></p>
-    </section>
-
-    <!-- The editor: a live preview on the left, the choices on the right. -->
-    <section class="card" id="edit" hidden>
-      <div class="editor">
-        <div>
-          <div class="stage" id="stage" aria-label="Preview of your guy"></div>
-          <div class="stage-actions">
-            <span class="size-note" id="size-note"></span>
-            <button class="secondary" type="button" id="try">Try the move</button>
-          </div>
-        </div>
-        <div>
-          <div class="group">
-            <div class="group-title">Head</div><div class="chips" id="g-head"></div>
-            <div class="photo-row" id="photo-row" hidden>
-              <button class="secondary" type="button" id="photo-pick">Upload a photo</button>
-              <button class="quiet" type="button" id="photo-drop" hidden>Remove photo</button>
-              <input type="file" id="photo-file" accept="image/*" hidden>
-              <p class="note" id="photo-note">It shows on stream, so keep it friendly.</p>
+        <!-- Sign in: Twitch name, then a new PIN or the one they made. -->
+        <div id="signin">
+          <form id="name-form" autocomplete="on">
+            <div class="field">
+              <label for="login">Your Twitch name</label>
+              <input id="login" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="26" required>
             </div>
-            <div class="sub" id="sub-skin"><div class="sub-title">Face colour</div><div class="chips" id="g-skin"></div></div>
+            <div class="actions"><button class="primary" type="submit">Continue</button></div>
+          </form>
+
+          <form id="pin-form" hidden>
+            <div class="who" id="who"></div>
+            <p class="note" id="pin-lead"></p>
+            <div class="pin-row">
+              <div class="field">
+                <label for="pin">PIN</label>
+                <input id="pin" class="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="current-password" required>
+              </div>
+              <div class="field" id="pin2-field" hidden>
+                <label for="pin2">PIN again</label>
+                <input id="pin2" class="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password">
+              </div>
+            </div>
+            <div class="actions">
+              <button class="primary" type="submit" id="pin-go">Open</button>
+              <button class="quiet" type="button" id="not-me">Not you?</button>
+            </div>
+          </form>
+          <p class="note" id="signin-note" hidden></p>
+        </div>
+
+        <!-- The editor: tabs of choices under the stage. -->
+        <div id="edit" hidden>
+          <div class="edit-top">
+            <div>
+              <div class="who-name" id="edit-name"></div>
+              <p class="size-note" id="size-note"></p>
+            </div>
           </div>
-          <div class="group"><div class="group-title">Body colour</div><div class="chips" id="g-color"></div></div>
-          <div class="group"><div class="group-title">Name colour</div><div class="chips" id="g-text"></div></div>
-          <div class="group">
-            <div class="group-title">Hat</div><div class="chips" id="g-hat"></div>
-            <div class="sub" id="sub-hatColor"><div class="sub-title">Hat colour</div><div class="chips" id="g-hatColor"></div></div>
+          <div class="tabs" role="tablist" aria-label="Parts of your guy">
+            <button class="tab" role="tab" type="button" id="tab-face" aria-controls="pane-face" aria-selected="true">Face</button>
+            <button class="tab" role="tab" type="button" id="tab-body" aria-controls="pane-body" aria-selected="false">Body</button>
+            <button class="tab" role="tab" type="button" id="tab-hat" aria-controls="pane-hat" aria-selected="false">Hat</button>
+            <button class="tab" role="tab" type="button" id="tab-legs" aria-controls="pane-legs" aria-selected="false">Pants &amp; shoes</button>
+            <button class="tab" role="tab" type="button" id="tab-move" aria-controls="pane-move" aria-selected="false">Move</button>
           </div>
-          <div class="group">
-            <div class="group-title">Pants</div><div class="chips" id="g-pants"></div>
-            <div class="sub" id="sub-pantsColor"><div class="sub-title">Pants colour</div><div class="chips" id="g-pantsColor"></div></div>
+
+          <div class="pane" role="tabpanel" id="pane-face" aria-labelledby="tab-face">
+            <div class="pane-tools"><button class="secondary" type="button" id="shuffle">Random face</button></div>
+            <div class="row"><div class="row-label">Skin</div><div class="chips" id="g-skin"></div></div>
+            <div class="row"><div class="row-label">Eyes</div><div class="chips" id="g-eyes"></div></div>
+            <div class="row"><div class="row-label">Eyebrows</div><div class="chips" id="g-brows"></div></div>
+            <div class="row"><div class="row-label">Mouth</div><div class="chips" id="g-mouth"></div></div>
+            <div class="row"><div class="row-label">Glasses</div><div class="chips" id="g-glasses"></div></div>
+            <div class="row"><div class="row-label">Facial hair</div><div class="chips" id="g-beard"></div></div>
+            <div class="row" id="row-hair"><div class="row-label">Hair colour</div><div class="chips" id="g-hair"></div></div>
+            <div class="row"><div class="row-label">Cheeks</div><div class="chips" id="g-cheeks"></div></div>
           </div>
-          <div class="group">
-            <div class="group-title">Shoes</div><div class="chips" id="g-shoes"></div>
-            <div class="sub" id="sub-shoesColor"><div class="sub-title">Shoe colour</div><div class="chips" id="g-shoesColor"></div></div>
+          <div class="pane" role="tabpanel" id="pane-body" aria-labelledby="tab-body" hidden>
+            <div class="row"><div class="row-label">Body colour</div><div class="chips" id="g-color"></div></div>
+            <div class="row"><div class="row-label">Name colour</div><div class="chips" id="g-text"></div></div>
           </div>
-          <div class="group"><div class="group-title">Move, about every 40 seconds on stream. Anyone it hits goes flying.</div><div class="chips" id="g-move"></div></div>
+          <div class="pane" role="tabpanel" id="pane-hat" aria-labelledby="tab-hat" hidden>
+            <div class="row"><div class="row-label">Hat</div><div class="chips" id="g-hat"></div></div>
+            <div class="row" id="row-hatColor"><div class="row-label">Hat colour</div><div class="chips" id="g-hatColor"></div></div>
+          </div>
+          <div class="pane" role="tabpanel" id="pane-legs" aria-labelledby="tab-legs" hidden>
+            <div class="row"><div class="row-label">Pants</div><div class="chips" id="g-pants"></div></div>
+            <div class="row" id="row-pantsColor"><div class="row-label">Pants colour</div><div class="chips" id="g-pantsColor"></div></div>
+            <div class="row"><div class="row-label">Shoes</div><div class="chips" id="g-shoes"></div></div>
+            <div class="row" id="row-shoesColor"><div class="row-label">Shoe colour</div><div class="chips" id="g-shoesColor"></div></div>
+          </div>
+          <div class="pane" role="tabpanel" id="pane-move" aria-labelledby="tab-move" hidden>
+            <div class="row"><div class="row-label">Move</div><div class="chips" id="g-move"></div>
+              <p class="row-note">On stream it loads about every 40 seconds and goes off on the next guy yours runs into. Anyone it hits goes flying.</p></div>
+            <div class="row"><div class="row-label"></div><div><button class="secondary" type="button" id="try">Try the move</button></div></div>
+          </div>
+
           <div class="save-row">
             <button class="primary" type="button" id="save">Save</button>
             <p class="note" id="save-note"></p>
           </div>
         </div>
       </div>
-    </section>
+    </main>
 
   </div>
 
-  <script src="rpp_guy.js?v=4"></script>
+  <script src="rpp_guy.js?v=5"></script>
   <script>
     (function () {
       var API = "https://guys.robpaaspoker.com";
@@ -231,27 +271,48 @@
         return "Something went wrong. Try again.";
       }
 
-      // ── the strip under the header: a few guys at it, until the editor opens ──
-      var heroOn = true;
-      function stopHero() { heroOn = false; $("hero").hidden = true; }
+      // ── the stage: a few guys at it before sign-in, your guy after ──
+      var stage = null, runId = 0;
+      function newStage(head, ground) {
+        var box = $("stage");
+        box.textContent = "";
+        return new G.Stage(box, { left: 0, right: box.clientWidth, ground: box.clientHeight - ground, W: box.clientWidth, H: box.clientHeight },
+          { place: "bar", moveEvery: 6000, scale: head / 88 });
+      }
+      // Runs the stage; with reduced motion, only until "until".
+      // runId changes when the stage is rebuilt, which ends the old loop.
+      var running = -1, runUntil = 0;
+      function loop() {
+        if (running === runId) return;
+        var id = running = runId;
+        (function step() {
+          if (id !== runId) return;
+          stage.tick();
+          if (!reduceMotion || Date.now() < runUntil) requestAnimationFrame(step);
+          else running = -1;
+        })();
+      }
       (function () {
-        var box = $("hero"), H = 56, w = box.clientWidth;
-        var hero = new G.Stage(box, { left: 0, right: w, ground: box.clientHeight - 6, W: w, H: box.clientHeight },
-          { place: "bar", moveEvery: 5000, scale: H / 88 });
+        var H = 58, box = $("stage"), w = box.clientWidth;
+        stage = newStage(H, 16);
         var cast = [
-          { head: "cool", skin: "tan", color: "red", hat: "cowboy", hatColor: "black", pants: "pants", pantsColor: "blue", shoes: "boots", shoesColor: "black", move: "punch" },
-          { head: "grin", skin: "peach", color: "teal", hat: "propeller", hatColor: "red", shoes: "sneakers", shoesColor: "white", move: "spinkick" },
-          { head: "angry", skin: "brown", color: "purple", hat: "viking", hatColor: "gold", pants: "shorts", pantsColor: "black", move: "pound" },
-          { head: "wink", skin: "deep", color: "gold", hat: "santa", hatColor: "red", pants: "pants", pantsColor: "green", shoes: "sneakers", shoesColor: "red", move: "uppercut" },
-          { head: "silly", skin: "peach", color: "pink", hat: "catears", hatColor: "pink", shoes: "boots", shoesColor: "white", move: "slide" },
+          { skin: "tan", eyes: "dots", glasses: "shades", mouth: "smirk", color: "red", hat: "cowboy", hatColor: "black",
+            pants: "pants", pantsColor: "blue", shoes: "boots", shoesColor: "black", move: "punch" },
+          { skin: "peach", eyes: "happy", mouth: "grin", cheeks: "blush", color: "teal", hat: "propeller", hatColor: "red",
+            shoes: "sneakers", shoesColor: "white", move: "spinkick" },
+          { skin: "brown", eyes: "dots", brows: "angry", mouth: "frown", beard: "beard", hair: "black", color: "purple",
+            hat: "viking", hatColor: "gold", pants: "shorts", pantsColor: "black", move: "pound" },
+          { skin: "deep", eyes: "wink", mouth: "smile", beard: "mustache", hair: "black", color: "gold", hat: "santa", hatColor: "red",
+            pants: "pants", pantsColor: "green", shoes: "sneakers", shoesColor: "red", move: "uppercut" },
+          { skin: "peach", eyes: "hearts", mouth: "tongue", cheeks: "freckles", hair: "ginger", color: "pink", hat: "catears",
+            hatColor: "pink", shoes: "boots", shoesColor: "white", move: "slide" },
         ];
         var n = w < 500 ? 3 : cast.length;
         for (var i = 0; i < n; i++) {
-          var f = hero.add("h" + i, { name: "" }, H * (0.85 + (i % 3) * 0.15), cast[i]);
+          var f = stage.add("h" + i, { name: "" }, H * (0.85 + (i % 3) * 0.15), cast[i]);
           f.x = (w - 120) * (i + 0.5) / n; f.moveAt = Date.now() + 1500 + i * 1200;
         }
-        if (reduceMotion) { hero.tick(); return; }
-        (function step() { if (!heroOn) return; hero.tick(); requestAnimationFrame(step); })();
+        if (reduceMotion) stage.tick(); else loop();
       })();
 
       // ── sign in ──
@@ -325,94 +386,146 @@
       });
 
       // ── the editor ──
-      var stage, reduce = reduceMotion;
       var HEAD = 64;
+      var FACE_PARTS = ["eyes", "brows", "mouth", "glasses", "beard", "cheeks"];
 
       function openEditor(l) {
         look = G.sanitize(l);
         saved = JSON.stringify(look);
+        var fresh = look.auto;
+        // Never made a face: start from a random one, and a whole outfit too
+        // if they have nothing on yet.
+        if (fresh) {
+          var r = G.randomLook(), bare = look.hat === "none" && look.pants === "none" && look.shoes === "none"
+            && look.move === "none" && !look.color;
+          if (bare) look = r;
+          else FACE_PARTS.concat(["skin", "hair"]).forEach(function (k) { look[k] = r[k]; });
+        }
+        look.auto = false;
+        $("panel").classList.remove("signing");
+        $("panel").classList.add("editing");
         $("signin").hidden = true;
         $("edit").hidden = false;
-        stopHero();
+        $("edit-name").textContent = me.name;
         var growth = 1 + 0.5 * (Math.max(1, me.months) - 1);
         $("size-note").textContent = me.months > 1
-          ? "On stream it's " + (Math.round(growth * 10) / 10) + "x the size of a new sub's."
+          ? "Subbed " + me.months + " months, so on stream it's " + (Math.round(growth * 10) / 10) + "x the size of a new sub's."
           : "On stream it grows every month you stay subbed.";
         buildChoices();
+        runId++;
+        stage = newStage(HEAD, 34);
         var box = $("stage");
-        stage = new G.Stage(box, { left: 0, right: box.clientWidth, ground: box.clientHeight - 34, W: box.clientWidth, H: box.clientHeight },
-          { place: "bar", moveEvery: 7000, scale: HEAD / 88 });
+        box.setAttribute("aria-label", "Preview of your guy");
         var d1 = stage.add("d1", { dummy: true }, HEAD * 0.8, null);
         var d2 = stage.add("d2", { dummy: true }, HEAD * 0.8, null);
         d1.x = box.clientWidth * 0.15; d2.x = box.clientWidth * 0.7;
         placeMe();
         loop();
-        saveNote("");
+        saveNote(fresh ? "Here's a guy to start from. Change anything you like, then save." : "");
       }
 
-      function placeMe(keepX) {
+      function placeMe() {
         var old = stage.figs.get("me");
         var x = old ? old.x : $("stage").clientWidth * 0.4, dir = old ? old.dir : 1;
         stage.remove("me");
-        var photo = localPhoto || (look.photo ? API + "/photo/" + me.login + "?v=" + look.photo : "");
-        var s = stage.add("me", { name: me.name, img: me.img, photo: photo }, HEAD, look);
+        var s = stage.add("me", { name: me.name, login: me.login }, HEAD, look);
         s.x = x; s.dir = dir; s.moveAt = Date.now() + 2500;
         s.fig.el.style.zIndex = "5";
         s.fig.el.classList.remove("pop");
+        if (reduceMotion) { runUntil = Date.now() + 300; loop(); }
       }
 
-      var running = false, runUntil = 0;
-      function loop() {
-        if (running) return;
-        running = true;
-        (function step() {
-          stage.tick();
-          if (!reduce || Date.now() < runUntil) requestAnimationFrame(step);
-          else running = false;
-        })();
+      // ── tabs ──
+      var tabs = [].slice.call(document.querySelectorAll(".tab"));
+      function showTab(t) {
+        tabs.forEach(function (b) {
+          var on = b === t;
+          b.setAttribute("aria-selected", String(on));
+          b.tabIndex = on ? 0 : -1;
+          $(b.getAttribute("aria-controls")).hidden = !on;
+        });
       }
+      tabs.forEach(function (b, i) {
+        b.addEventListener("click", function () { showTab(b); });
+        b.addEventListener("keydown", function (e) {
+          var k = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+          if (!k) return;
+          var t = tabs[(i + k + tabs.length) % tabs.length];
+          showTab(t); t.focus(); e.preventDefault();
+        });
+      });
+      showTab(tabs[0]);
 
+      // ── choices ──
+      function choose(group, key) {
+        look[group] = key;
+        press(group);
+        showRows();
+        refreshFaces();
+        placeMe();
+        if (group === "move" && key !== "none") tryMove();
+        saveNote("");
+      }
       function chip(group, key, label, color) {
         var b = document.createElement("button");
         b.type = "button";
         b.className = color !== undefined ? "swatch" + (color ? "" : " default") : "chip";
         if (color) b.style.background = color;
         if (color !== undefined) { b.title = label; b.setAttribute("aria-label", label); } else b.textContent = label;
-        b.setAttribute("aria-pressed", String(look[group] === key));
-        b.addEventListener("click", function () {
-          look[group] = key;
-          press(group);
-          showSubs();
-          placeMe();
-          if (group === "move" && key !== "none") tryMove();
-          if (group === "head" && key === "photo" && !look.photo && !localPhoto) $("photo-file").click();
-          saveNote("");
-        });
         b.dataset.key = key;
+        b.addEventListener("click", function () { choose(group, key); });
         $("g-" + group).appendChild(b);
+        if (color !== undefined) $("g-" + group).classList.add("sw");
+      }
+      // A face part: your face with this one part swapped in.
+      function faceChip(group, key, label) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip face-chip";
+        b.title = label; b.setAttribute("aria-label", label);
+        b.dataset.key = key;
+        $("g-" + group).classList.add("fc");
+        var m = document.createElement("span"); m.className = "mini";
+        b.appendChild(m);
+        b.addEventListener("click", function () { choose(group, key); });
+        $("g-" + group).appendChild(b);
+      }
+      function refreshFaces() {
+        var skin = (G.SKINS[look.skin] || G.COLORS[look.skin])[1];
+        var rim = look.color ? G.COLORS[look.color][1] : "#C9A84C";
+        FACE_PARTS.forEach(function (g) {
+          [].forEach.call($("g-" + g).children, function (b) {
+            var o = {}; for (var k in look) o[k] = look[k];
+            o[g] = b.dataset.key;
+            var m = b.firstChild;
+            m.style.background = skin; m.style.borderColor = rim;
+            m.textContent = "";
+            m.appendChild(G.faceSvg(o));
+          });
+        });
       }
       function press(group) {
         [].forEach.call($("g-" + group).children, function (c) { c.setAttribute("aria-pressed", String(c.dataset.key === look[group])); });
       }
       // Each part's colour shows only once the part is picked.
-      function showSubs() {
-        $("photo-row").hidden = look.head !== "photo";
-        $("photo-drop").hidden = !look.photo;
-        $("sub-skin").hidden = !G.FACES[look.head];
-        $("sub-hatColor").hidden = look.hat === "none";
-        $("sub-pantsColor").hidden = look.pants === "none";
-        $("sub-shoesColor").hidden = look.shoes === "none";
+      function showRows() {
+        $("row-hair").hidden = look.brows === "none" && look.beard === "none";
+        $("row-hatColor").hidden = look.hat === "none";
+        $("row-pantsColor").hidden = look.pants === "none";
+        $("row-shoesColor").hidden = look.shoes === "none";
       }
       function swatches(group) {
         Object.keys(G.COLORS).forEach(function (k) { chip(group, k, G.COLORS[k][0], G.COLORS[k][1]); });
       }
-
+      var GROUPS = ["skin", "eyes", "brows", "mouth", "glasses", "beard", "hair", "cheeks", "color", "text",
+        "hat", "hatColor", "pants", "pantsColor", "shoes", "shoesColor", "move"];
       function buildChoices() {
-        ["head", "skin", "color", "text", "hat", "hatColor", "pants", "pantsColor", "shoes", "shoesColor", "move"]
-          .forEach(function (g) { $("g-" + g).textContent = ""; });
-        Object.keys(G.HEADS).forEach(function (k) { chip("head", k, G.HEADS[k]); });
+        GROUPS.forEach(function (g) { $("g-" + g).textContent = ""; });
         Object.keys(G.SKINS).forEach(function (k) { chip("skin", k, G.SKINS[k][0], G.SKINS[k][1]); });
         swatches("skin");
+        [["eyes", G.EYES], ["brows", G.BROWS], ["mouth", G.MOUTHS], ["glasses", G.GLASSES], ["beard", G.BEARDS], ["cheeks", G.CHEEKS]]
+          .forEach(function (p) { Object.keys(p[1]).forEach(function (k) { faceChip(p[0], k, p[1][k]); }); });
+        Object.keys(G.HAIR).forEach(function (k) { chip("hair", k, G.HAIR[k][0], G.HAIR[k][1]); });
         chip("color", "", "Gold (the default)", "");
         swatches("color");
         chip("text", "", "White (the default)", "#FFFFFF");
@@ -424,54 +537,16 @@
         Object.keys(G.SHOES).forEach(function (k) { chip("shoes", k, G.SHOES[k]); });
         swatches("shoesColor");
         Object.keys(G.MOVES).forEach(function (k) { chip("move", k, G.MOVES[k]); });
-        showSubs();
+        GROUPS.forEach(press);
+        showRows();
+        refreshFaces();
       }
 
-      // ── their photo: made square and small here, kept by the Worker ──
-      var localPhoto = "";
-      function photoNote(text, bad) {
-        var e = $("photo-note");
-        e.className = "note" + (bad ? " bad" : "");
-        e.textContent = text || "It shows on stream, so keep it friendly.";
-      }
-      $("photo-pick").addEventListener("click", function () { $("photo-file").click(); });
-      $("photo-file").addEventListener("change", function () {
-        var file = this.files && this.files[0];
-        this.value = "";
-        if (!file) return;
-        photoNote("Uploading…");
-        var url = URL.createObjectURL(file), img = new Image();
-        img.onload = function () {
-          URL.revokeObjectURL(url);
-          var S = 192, c = document.createElement("canvas"), m = Math.min(img.naturalWidth, img.naturalHeight);
-          c.width = c.height = S;
-          c.getContext("2d").drawImage(img, (img.naturalWidth - m) / 2, (img.naturalHeight - m) / 2, m, m, 0, 0, S, S);
-          var q = 0.86, data = c.toDataURL("image/jpeg", q);
-          while (data.length > 52000 && q > 0.4) { q -= 0.12; data = c.toDataURL("image/jpeg", q); }
-          call("/photo", { login: me.login, pin: pin, data: data }).then(function (j) {
-            if (!j.ok) { photoNote(j.error === "bad-photo" ? "That picture didn't work. Try another one." : errorText(j), true); return; }
-            localPhoto = data;
-            photoSaved(j.look.photo, "photo");
-            photoNote("Uploaded. It shows on stream within a minute.");
-          }, function () { photoNote("Can't reach the server right now.", true); });
-        };
-        img.onerror = function () { URL.revokeObjectURL(url); photoNote("That file isn't a picture this can read. Try a JPG or PNG.", true); };
-        img.src = url;
+      $("shuffle").addEventListener("click", function () {
+        var r = G.randomLook();
+        FACE_PARTS.concat(["skin", "hair"]).forEach(function (k) { look[k] = r[k]; });
+        GROUPS.forEach(press); showRows(); refreshFaces(); placeMe(); saveNote("");
       });
-      $("photo-drop").addEventListener("click", function () {
-        call("/photo", { login: me.login, pin: pin, data: "" }).then(function (j) {
-          if (!j.ok) { photoNote(errorText(j), true); return; }
-          localPhoto = "";
-          photoSaved(0, "twitch");
-          photoNote("");
-        }, function () { photoNote("Can't reach the server right now.", true); });
-      });
-      // The Worker saved the photo (and the head choice) straight away.
-      function photoSaved(stamp, head) {
-        look.photo = stamp; look.head = head;
-        var s = JSON.parse(saved); s.photo = stamp; s.head = head; saved = JSON.stringify(s);
-        press("head"); showSubs(); placeMe();
-      }
 
       function tryMove() {
         if (look.move === "none") return;
@@ -482,7 +557,7 @@
           if (k === "me" || f.fly || f.down) return;
           var d = Math.abs(f.x - s.x); if (d < best) { best = d; near = f; }
         });
-        if (near) {
+        if (near && !G.MOVE[look.move].calm) {
           s.dir = near.x > s.x ? 1 : -1;
           var gap = HEAD * G.MOVE[look.move].go * 0.9;
           s.x = Math.max(10, Math.min($("stage").clientWidth - s.bw - 10, near.x - s.dir * gap));
@@ -503,12 +578,17 @@
         call("/save", { login: me.login, pin: pin, look: look }).then(function (j) {
           btn.disabled = false;
           if (!j.ok) { saveNote(j.status >= 500 ? "Can't reach the server right now." : errorText(j), true); return; }
-          saved = JSON.stringify(j.look);
+          var back = G.sanitize(j.look); back.auto = false;
+          saved = JSON.stringify(back);
+          look = back;
           saveNote("Saved. It shows on stream within a minute.");
         }, function () { btn.disabled = false; saveNote("Can't reach the server right now.", true); });
       });
       window.addEventListener("beforeunload", function (e) {
-        if (look && JSON.stringify(look) !== saved) { e.preventDefault(); e.returnValue = ""; }
+        if (!look) return;
+        var now = JSON.parse(JSON.stringify(look)); now.auto = false;
+        var was = JSON.parse(saved); was.auto = false;
+        if (JSON.stringify(G.sanitize(now)) !== JSON.stringify(G.sanitize(was))) { e.preventDefault(); e.returnValue = ""; }
       });
     })();
   </script>
