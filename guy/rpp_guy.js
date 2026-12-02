@@ -276,10 +276,12 @@
   .rpp-sp.vip { z-index:1000; }
   .rpp-sp.vip .av { box-shadow:0 0 28px rgba(232,204,122,.75), 0 6px 18px rgba(0,0,0,.6); }
   .rpp-sp.pop { animation: rpp-sp-pop .9s ease-out; }
-  /* Waiting on the bench (the overlay's pen): grey, still, no name. */
+  /* Waiting on the bench (the overlay's pen): grey and still, name at the
+     smallest size (2026-12-02, by request: names on the bench too). */
   .rpp-sp { transition: filter .9s ease, opacity .9s ease; }
-  .rpp-sp.bench { filter: grayscale(1) brightness(.7); opacity: .42; }
-  .rpp-sp.bench .tag, .rpp-sp.bench .badge { display: none; }
+  .rpp-sp.bench { filter: grayscale(1) brightness(.75); opacity: .5; }
+  .rpp-sp.bench .tag { font-size: 18px !important; color: #D8D8D8 !important; }
+  .rpp-sp.bench .badge { display: none; }
   @keyframes rpp-sp-pop { 0% { opacity:0; } 30% { opacity:1; } 100% { opacity:1; } }
   .rpp-fx { position:absolute; left:0; top:0; pointer-events:none; z-index:1100; }
   .rpp-fx.pop { animation: rpp-fx-pop .42s ease-out forwards; }
@@ -885,9 +887,12 @@
       }
       if (s.bench) {
         // On the bench: standing where they were put, breathing, nothing else.
+        // benchLift raises them; benchRow 1 puts the name a line lower, so
+        // packed names can alternate rows.
         const foot = g.draw(idlePose(t, false), s.dir, t, 0);
         g.rotate(0);
-        y = A.ground - foot; s.drawTop = y;
+        y = A.ground - (s.benchLift || 0) - foot; s.drawTop = y;
+        g.nameAt(foot + (s.benchRow || 0) * 20);
         g.el.style.transform = `translate(${s.x.toFixed(1)}px, ${y.toFixed(1)}px)`;
         continue;
       }
