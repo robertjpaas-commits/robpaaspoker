@@ -1,0 +1,212 @@
+/* robpaaspoker.com/app/guide/ - How to use Play & Study (2026-12-01).
+   Loaded after ../style.css and uses its tokens (DESIGN.md). Bump ?v= in
+   guide/index.html after editing. The chip and popup drawings copy the app's
+   own colours (core/table_chips.py STAGES, templates/popup.html). */
+
+.guide-head { padding-block: 56px 8px; display: grid; gap: 14px; max-width: 46em; }
+.guide-head h1 {
+  font-family: var(--font-brand);
+  font-size: clamp(40px, 5vw, 56px);
+  font-weight: 600;
+  line-height: 1.05;
+}
+.guide-head p { color: var(--ink-2); font-size: 18px; }
+
+.guide {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 56px;
+  align-items: start;
+  padding-top: 32px;
+}
+
+/* Contents: sticky beside the text on a wide screen. */
+.toc { position: sticky; top: 24px; font-size: 15px; }
+.toc .eyebrow { display: block; margin-bottom: 10px; }
+.toc ol { list-style: none; margin: 0 0 22px; padding: 0; display: grid; gap: 2px; }
+.toc a {
+  display: block;
+  padding: 4px 0 4px 12px;
+  border-left: 1px solid var(--hairline);
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.toc a:hover { color: var(--ink); border-left-color: var(--gold-dim); }
+.toc .main a { color: var(--ink); font-weight: 500; }
+
+.g-sec { padding-block: 8px 56px; scroll-margin-top: 20px; }
+.g-sec + .g-sec { border-top: 1px solid var(--hairline); padding-top: 48px; }
+.g-sec > h2 {
+  font-family: var(--font-brand);
+  font-size: clamp(32px, 3.6vw, 42px);
+  font-weight: 600;
+  line-height: 1.1;
+}
+.g-where { margin-top: 6px; color: var(--muted); font-size: 15px; }
+.g-where b { color: var(--ink-2); font-weight: 600; }
+.g-sec > p, .g-sec .g-text > p { color: var(--ink-2); margin-top: 14px; max-width: 42em; }
+.g-sec h3 {
+  font-family: var(--font-body);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-top: 36px;
+  scroll-margin-top: 20px;
+}
+.g-sec h3 + p, .g-sec h3 + ul, .g-sec h3 + ol { margin-top: 10px; }
+.g-sec p + p { margin-top: 12px; }
+.g-sec b { color: var(--ink); font-weight: 600; }
+
+/* Numbered steps. */
+.steps { list-style: none; counter-reset: s; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; max-width: 42em; }
+.steps li { counter-increment: s; position: relative; padding-left: 38px; color: var(--ink-2); }
+.steps li::before {
+  content: counter(s);
+  position: absolute;
+  left: 0;
+  top: 1px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 50%;
+  font-family: var(--font-figure);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gold);
+}
+.g-sec .ticks { margin-top: 12px; max-width: 42em; }
+
+/* Screenshots. */
+.shot { margin: 22px 0 0; }
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+}
+.shot figcaption { margin-top: 8px; color: var(--muted); font-size: 14px; }
+.shot.narrow { max-width: 720px; }
+
+/* A note beside the steps. */
+.note {
+  margin-top: 18px;
+  padding: 14px 18px;
+  background: var(--surface-1);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  color: var(--ink-2);
+  font-size: 15px;
+  max-width: 42em;
+}
+.note .eyebrow { display: block; margin-bottom: 4px; }
+
+/* Plain tables of what a word means. */
+.terms { margin: 14px 0 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 20px; max-width: 46em; }
+.terms dt { color: var(--ink); font-weight: 600; }
+.terms dd { margin: 0; color: var(--ink-2); }
+
+/* ---- Drawing: the chip on a table's title bar ---- */
+.chips {
+  margin-top: 22px;
+  padding: 22px;
+  background: var(--surface-1);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  display: grid;
+  gap: 16px;
+}
+.chip-row { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 18px; align-items: center; }
+.tbar {
+  position: relative;
+  height: 34px;
+  background: #24272b;
+  border: 1px solid #33373c;
+  border-radius: 3px 3px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tchip {
+  display: inline-grid;
+  border: 1px solid #3b372f;
+  border-radius: 3px;
+  overflow: hidden;
+  background: #151412;
+  font-family: var(--font-body);
+  line-height: 1;
+}
+.tchip .nm { font-size: 9px; color: var(--ink-subtle); padding: 2px 6px; text-align: center; white-space: nowrap; }
+.tchip .bt { display: flex; }
+.tchip .bt i {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink);
+  padding: 3px 8px 4px;
+  white-space: nowrap;
+}
+.tchip .bt i + i { border-left: 1px solid #3b372f; }
+.tchip .bt i.gl { color: var(--gold); }
+.tchip .bt i.bust { color: var(--down); }
+.chip-say { color: var(--ink-2); font-size: 15px; }
+.chip-say b { color: var(--ink); }
+.stages { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.stages span {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 3px;
+  color: #14110a;
+}
+
+/* ---- Drawing: the popup when a table closes ---- */
+.pop {
+  margin-top: 22px;
+  max-width: 420px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+  font-size: 14px;
+  overflow: hidden;
+}
+.pop-title { padding: 6px 12px; background: var(--surface-2); color: var(--ink-subtle); font-size: 12px; border-bottom: 1px solid var(--hairline); }
+.pop-body { padding: 14px; display: grid; gap: 12px; }
+.pop-what { display: grid; }
+.pop-what small { color: var(--muted); font-size: 12px; }
+.pop-what b { color: var(--ink); }
+.pop-row { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; color: var(--muted); font-size: 13px; }
+.pop-btn { padding: 5px 12px; border: 1px solid var(--hairline-strong); border-radius: 3px; color: var(--ink); font-weight: 600; font-size: 13px; }
+.pop-btn.bust { border-color: var(--down); color: var(--down); }
+.pop-btn.save { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
+.pop-field { display: inline-flex; gap: 6px; align-items: center; }
+.pop-field i { font-style: normal; color: var(--ink); padding: 3px 8px; border: 1px solid var(--hairline-strong); border-radius: 3px; min-width: 70px; }
+.pop-box { display: inline-flex; gap: 6px; align-items: center; }
+.pop-box::before { content: ""; width: 12px; height: 12px; border: 1px solid var(--hairline-strong); border-radius: 2px; }
+
+/* ---- Everything else: a two-column list ---- */
+.more { margin-top: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; }
+.more div { padding: 16px 0; border-top: 1px solid var(--hairline); }
+.more h3 { margin: 0; font-size: 17px; }
+.more p { margin-top: 6px; color: var(--ink-2); font-size: 15px; }
+
+.made-up { margin-top: 26px; color: var(--muted); font-size: 14px; }
+
+@media (max-width: 900px) {
+  .guide { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .toc { position: static; padding: 16px 18px 2px; background: var(--surface-1); border: 1px solid var(--hairline); border-radius: var(--radius); }
+  .toc ol { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 16px; }
+  .g-sec:first-of-type { padding-top: 32px; }
+  .chip-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+}
+@media (max-width: 560px) {
+  .guide-head { padding-top: 40px; }
+  .toc ol { grid-template-columns: minmax(0, 1fr); }
+  .more { grid-template-columns: minmax(0, 1fr); }
+  .terms { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .terms dd { margin-bottom: 10px; }
+  .chips { padding: 16px; }
+}
