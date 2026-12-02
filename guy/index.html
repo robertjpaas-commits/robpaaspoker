@@ -676,9 +676,10 @@
       function fill(id, list, field, word) {
         var ol = document.getElementById(id);
         ol.textContent = "";
-        var rows = list.filter(function (r) { return r[field] > 0; })
-          .sort(function (a, b) { return b[field] - a[field] || String(a.name).localeCompare(String(b.name)); })
-          .slice(0, 10);
+        // Every sub, most first; nobody yet scored sorts by name.
+        var rows = list.slice().sort(function (a, b) {
+          return b[field] - a[field] || String(a.name).localeCompare(String(b.name), undefined, { sensitivity: "base" });
+        });
         if (!rows.length) {
           var p = document.createElement("li"); p.className = "empty"; p.textContent = "None yet.";
           ol.appendChild(p); return;
@@ -687,8 +688,9 @@
         rows.forEach(function (r, i) {
           if (r[field] !== last) { rank = i + 1; last = r[field]; }
           var li = document.createElement("li");
-          li.className = (rank === 1 ? "top" : "") + (r.login === you ? " you" : "");
-          [["rk", String(rank)], ["nm", r.name || r.login], ["ct", String(r[field])]].forEach(function (c) {
+          var scored = r[field] > 0;
+          li.className = (scored && rank === 1 ? "top" : "") + (r.login === you ? " you" : "");
+          [["rk", scored ? String(rank) : "\u2013"], ["nm", r.name || r.login], ["ct", String(r[field])]].forEach(function (c) {
             var sp = document.createElement("span"); sp.className = c[0]; sp.textContent = c[1]; li.appendChild(sp);
           });
           li.setAttribute("aria-label", (r.name || r.login) + ", " + r[field] + " " + word);
