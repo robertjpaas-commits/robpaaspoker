@@ -76,8 +76,11 @@
   // Double jump left the list by request (2026-12-02: too like the ground
   // pound); old looks with it get the pound. MOVE still has it: a guy
   // dropping in lands with it.
-  const MOVES = { none: 'None', kick: 'Karate kick', spinkick: 'Spin kick', punch: 'Fire punch',
-    uppercut: 'Uppercut', pound: 'Ground pound', slide: 'Power slide', fetal: 'Fetal position' };
+  // No "None" since 2026-12-02 (by request): everyone has a move, and a look
+  // with none (or a saved None) gets one picked from their name (nameMove).
+  const MOVES = { kick: 'Karate kick', spinkick: 'Spin kick', punch: 'Fire punch',
+    uppercut: 'Uppercut', pound: 'Ground pound', slide: 'Power slide', climb: 'Wall climb',
+    fetal: 'Fetal position' };
   // How far each hat reaches above the head, so the badge clears it.
   const HAT_UP = { none: 0, cap: 0.06, cowboy: 0.2, tophat: 0.55, beanie: 0.2, party: 0.65, wizard: 0.8,
     headband: 0, viking: 0.3, santa: 0.25, pirate: 0.15, chef: 0.6, propeller: 0.25, catears: 0.2,
@@ -146,6 +149,14 @@
     const p = runPose(ph), w = Math.sin(ph * 0.7) * 0.35;
     return Object.assign(p, { uA: 1.65 + w, fA: 2.2 + w, uB: -1.65 - w, fB: -2.2 - w });
   }
+  // Hand over hand up a wall they face: arms up in turn, knees up in turn.
+  function climbPose(ph) {
+    const s = Math.sin(ph);
+    return { lean: 0.05,
+      tA: 0.9 + 0.5 * Math.max(0, -s), kA: 0.9 + 0.8 * Math.max(0, -s),
+      tB: 0.9 + 0.5 * Math.max(0, s), kB: 0.9 + 0.8 * Math.max(0, s),
+      uA: 2.2 + 0.25 * s, fA: 2.5 + 0.25 * s, uB: 2.2 - 0.25 * s, fB: 2.5 - 0.25 * s };
+  }
   function mix(a, b, k) { const o = {}; for (const n in a) o[n] = a[n] + (b[n] - a[n]) * k; return o; }
 
   // ── moves ──────────────────────────────────────────────────────────────────
@@ -163,6 +174,10 @@
     // Fetal position (2026-12-02, by request): sits hugging its knees and
     // rocks for 5 s. calm: hits nobody, and doesn't go looking for anyone.
     fetal:      { ms: 5000, hit: [2, 2],       reach: [0, 0],      power: 0,   go: 0, calm: true },
+    // Wall climb (2026-12-02, by request): runs to the nearer side barrier,
+    // climbs it about halfway, scrambles, falls off and lies dazed. Hits
+    // nobody; Stage runs it (wallGo, then climb), not movePose.
+    climb:      { ms: 0,    hit: [2, 2],       reach: [0, 0],      power: 0,   go: 0, calm: true, wall: true },
   };
   const CHAMBER = { lean: -0.1, tA: 1.5, kA: 2.2, tB: -0.05, kB: 0.15, uA: 0.9, fA: 2.4, uB: 0.5, fB: 2.0 };
   const KICK = { lean: -0.45, tA: 1.75, kA: 0, tB: -0.15, kB: 0.05, uA: 0.6, fA: 1.9, uB: -0.9, fB: -0.4 };
@@ -421,11 +436,11 @@
   // A move for someone who never picked one (most subs never visit /guy):
   // picked from their name, so it stays the same every stream (2026-12-02, by
   // request: nobody was hitting anyone). Fetal position is left out: it hits
-  // no one.
+  // no one. Wall climb is in (one in seven), so it gets seen.
   function nameMove(name) {
     let h = 2166136261;
     for (const ch of String(name || '?').toLowerCase()) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
-    const list = ['kick', 'spinkick', 'punch', 'uppercut', 'pound', 'slide'];
+    const list = ['kick', 'spinkick', 'punch', 'uppercut', 'pound', 'slide', 'climb'];
     return list[(Math.imul(h, 2654435761) >>> 0) % list.length];
   }
   // A random face and outfit: the page's "Mix it up" and a new account's start.
@@ -473,7 +488,7 @@
     css();
     const raw = look;
     look = sanitize(look);
-    // A move they picked (None included) stays; no pick at all gets one.
+    // A move they picked stays; none at all (or an old None) gets one.
     if (!person.dummy && !(raw && (MOVES[raw.move] || raw.move === 'doublejump')))
       look.move = nameMove(person.login || person.name);
     const vip = !!(person.crown || person.gem);
@@ -766,7 +781,14 @@
   Stage.prototype.clear = function () { [...this.figs.keys()].forEach(k => this.remove(k)); };
   Stage.prototype.play = function (key, name) {
     const s = this.figs.get(key);
-    if (!s || !MOVE[name] || s.fly || s.down) return;
+    if (!s || !MOVE[name] || s.fly || s.down || s.climb) return;
+    if (MOVE[name].wall) {
+      // Off to the nearer wall; tick starts the climb when they reach it.
+      const A = this.area;
+      s.wallGo = true; s.move = null; s.jumpT = -1; s.pauseUntil = 0;
+      s.dir = (s.x + s.bw / 2) < (A.left + A.right) / 2 ? -1 : 1;
+      return;
+    }
     s.move = { name, t0: Date.now(), hit: new Set() };
     s.jumpT = -1; s.pauseUntil = 0;
   };
@@ -816,7 +838,7 @@
   Stage.prototype._nearest = function (s, range) {
     let best = null, bd = range;
     for (const b of this.figs.values()) {
-      if (b === s || b.fly || b.drop || b.down) continue;
+      if (b === s || b.fly || b.drop || b.down || b.climb) continue;
       const d = Math.abs((b.x + b.bw / 2) - (s.x + s.bw / 2));
       if (d < bd) { bd = d; best = b; }
     }
@@ -857,7 +879,7 @@
             this.burst('dust', s.x + s.bw / 2, A.ground, D * 1.4, 1);
             this.burst('dust', s.x + s.bw / 2, A.ground, D * 1.4, -1);
             for (const b of list) {
-              if (b === s || b.fly || b.drop) continue;
+              if (b === s || b.fly || b.drop || b.climb) continue;
               if (Math.abs((b.x + b.bw / 2) - (s.x + s.bw / 2)) < (D + b.big) * 0.45) {
                 s.move = { name: 'doublejump', hit: new Set() };
                 this.knock(b, s, 0.7);
@@ -876,8 +898,10 @@
         // Knocked flying: tumbling, bouncing off the ends, then down.
         const F = s.fly;
         s.x += F.vx * dt; s.air += F.vy * dt; F.vy -= G * dt; s.rot += F.vr * dt;
-        if (s.x < lo) { s.x = lo; F.vx = Math.abs(F.vx) * 0.6; F.vr = -F.vr; }
-        if (s.x > hi) { s.x = hi; F.vx = -Math.abs(F.vx) * 0.6; F.vr = -F.vr; }
+        // Only bounce when heading into an end: one falling off a wall starts
+        // past it and drifts back in.
+        if (s.x < lo && F.vx <= 0) { s.x = lo; F.vx = Math.abs(F.vx) * 0.6; F.vr = -F.vr; }
+        if (s.x > hi && F.vx >= 0) { s.x = hi; F.vx = -Math.abs(F.vx) * 0.6; F.vr = -F.vr; }
         if (s.air <= 0 && F.vy < 0) {
           s.air = 0;
           if (Math.abs(F.vy) > 520 * this.scale) { F.vy = -F.vy * 0.35; F.vx *= 0.55; F.vr *= 0.5; }
@@ -901,6 +925,32 @@
             s.fx.dizzy.textContent = '\u{1F4AB}'; s.fx.dizzy.style.fontSize = Math.round(D * 0.45) + 'px'; this.layer.appendChild(s.fx.dizzy); }
         } else if (s.fx.dizzy) { s.fx.dizzy.remove(); s.fx.dizzy = null; }
         flow = 0;
+      } else if (s.climb) {
+        // Up the wall, hands on it; at the top a scramble, then off backwards
+        // (the fly code above lands them and lays them out dazed).
+        const C = s.climb;
+        const wallX = C.side < 0 ? A.left + D * 0.4 - s.bw / 2 : A.right - D * 0.4 - s.bw / 2;
+        s.x += (wallX - s.x) * Math.min(1, dt * 8);
+        s.dir = C.side;
+        if (C.slip == null) {
+          C.h = Math.min(C.top, C.h + C.speed * dt);
+          s.phase += dt * clamp(C.speed / D * 2.2, 5, 14);
+          P = climbPose(s.phase);
+          if (C.h >= C.top) C.slip = t;
+        } else {
+          s.phase += dt * 24;
+          const sc = Math.sin(s.phase), r = runPose(s.phase);
+          P = Object.assign(r, { lean: -0.1, uA: 2.9 + 0.25 * sc, fA: 3.05, uB: 2.9 - 0.25 * sc, fB: 3.05 });
+          C.h -= dt * D * 0.4;                       // sliding a little
+          if (t - C.slip > 600) {
+            s.climb = null; s.air = C.h;
+            s.fly = { vx: -C.side * (140 + 100 * rand()) * this.scale, vy: 80 * this.scale,
+              vr: -C.side * (260 + 160 * rand()) };
+            s.moveAt = t + this.moveEvery * (0.8 + rand() * 0.4);
+          }
+        }
+        lift = s.climb ? C.h : 0;
+        flow = 0.3;
       } else if (s.move) {
         const M = MOVE[s.move.name], k = (t - s.move.t0) / M.ms;
         // Since the last frame, so a slow frame can't skip the part that hits.
@@ -915,7 +965,7 @@
           s.fxKind = o.fx;
           if (hitting) {
             for (const b of list) {
-              if (b === s || b.fly || b.drop || s.move.hit.has(b)) continue;
+              if (b === s || b.fly || b.drop || b.climb || s.move.hit.has(b)) continue;
               const d = ((b.x + b.bw / 2) - (s.x + s.bw / 2)) * s.dir;
               if (d >= M.reach[0] * D - b.big * 0.25 && d <= M.reach[1] * D + b.big * 0.25) {
                 s.move.hit.add(b);
@@ -938,7 +988,7 @@
         // Fetal position hits no one, so it goes off as soon as it loads.
         const mv = s.fig.look.move;
         s.chase = false;
-        if (mv !== 'none' && MOVE[mv] && t > s.moveAt && s.jumpT < 0) {
+        if (mv !== 'none' && MOVE[mv] && t > s.moveAt && s.jumpT < 0 && !s.wallGo) {
           const M = MOVE[mv];
           if (M.calm) this.play(s.key, mv);
           else {
@@ -952,12 +1002,22 @@
             }
           }
         }
-        const moving = s.chase || t > s.pauseUntil;
+        // wallGo: off to a wall to climb it, a bit quicker and no stops.
+        const keen = s.chase || s.wallGo;
+        const moving = keen || t > s.pauseUntil;
         if (moving) {
-          s.x += s.dir * s.speed * (s.chase ? 2.2 : 1) * dt;
-          if (!s.chase && rand() < dt * 0.12) { s.pauseUntil = t + 1000 + rand() * 2500; s.wave = rand() < 0.4; }
-          if (!s.chase && rand() < dt * 0.04) s.dir *= -1;
-          s.phase += dt * s.speed / D * Math.PI * 2;
+          s.x += s.dir * s.speed * (s.chase ? 2.2 : s.wallGo ? 1.6 : 1) * dt;
+          if (!keen && rand() < dt * 0.12) { s.pauseUntil = t + 1000 + rand() * 2500; s.wave = rand() < 0.4; }
+          if (!keen && rand() < dt * 0.04) s.dir *= -1;
+          s.phase += dt * s.speed * (s.wallGo ? 1.6 : 1) / D * Math.PI * 2;
+        }
+        if (s.wallGo && (s.x <= lo || s.x >= hi)) {
+          // At the wall: up it, about halfway (40-60% of the area's height),
+          // in 3 to 4.5 s whatever their size.
+          s.x = clamp(s.x, lo, hi);
+          const top = (A.ground - (A.top || 0)) * (0.4 + rand() * 0.2);
+          s.climb = { side: s.x <= lo ? -1 : 1, h: 0, top, speed: top / (3 + rand() * 1.5), slip: null };
+          s.wallGo = false; s.jumpT = -1; s.wave = false;
         }
         if (s.x < lo) { s.x = lo; s.dir = 1; }
         if (s.x > hi) { s.x = hi; s.dir = -1; }

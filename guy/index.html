@@ -242,7 +242,7 @@
 
   </div>
 
-  <script src="rpp_guy.js?v=8"></script>
+  <script src="rpp_guy.js?v=9"></script>
   <script>
     (function () {
       var API = "https://guys.robpaaspoker.com";
@@ -394,6 +394,9 @@
 
       function openEditor(l) {
         look = G.sanitize(l);
+        // No move (or an old None): the one the stream gives them from their
+        // name, so they start with a move (2026-12-02, by request).
+        if (look.move === "none") look.move = G.nameMove(me.login);
         saved = JSON.stringify(look);
         var fresh = look.auto;
         // Never made a face: their Twitch picture (by request), a random
@@ -403,7 +406,7 @@
         autoFace = false;
         if (fresh) {
           var bare = look.hat === "none" && look.pants === "none" && look.shoes === "none"
-            && look.move === "none" && !look.color;
+            && (!l || !l.move || l.move === "none") && !look.color;
           var r = G.randomLook();
           if (bare) look = r;
           else FACE_PARTS.concat(["skin", "hair", "beardColor"]).forEach(function (k) { look[k] = r[k]; });
