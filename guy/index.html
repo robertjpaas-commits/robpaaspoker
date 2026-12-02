@@ -399,11 +399,15 @@
         // Never made a face: their Twitch picture (by request), a random
         // outfit if they have nothing on yet, and a random face waiting for
         // when they pick "Drawn face".
-        autoFace = fresh;
+        // The random face is picked now, so the face options preview it.
+        autoFace = false;
         if (fresh) {
           var bare = look.hat === "none" && look.pants === "none" && look.shoes === "none"
             && look.move === "none" && !look.color;
-          if (bare) { look = G.randomLook(); look.head = "twitch"; }
+          var r = G.randomLook();
+          if (bare) look = r;
+          else FACE_PARTS.concat(["skin", "hair", "beardColor"]).forEach(function (k) { look[k] = r[k]; });
+          look.head = "twitch";
         }
         look.auto = false;
         $("panel").classList.remove("signing");
@@ -468,7 +472,11 @@
         look.head = "face"; autoFace = false;
       }
       function choose(group, key) {
-        if (group === "head" && key === "face" && autoFace) randomFace();
+        // The face options always show (by request: hidden, the page looked
+        // broken); picking any of them switches the head to the drawn face.
+        var facePart = FACE_PARTS.concat(["skin", "hair", "beardColor"]).indexOf(group) >= 0;
+        if ((facePart || (group === "head" && key === "face")) && autoFace) randomFace();
+        if (facePart) { look.head = "face"; press("head"); }
         look[group] = key;
         press(group);
         showRows();
@@ -519,7 +527,6 @@
       }
       // Each part's colour shows only once the part is picked.
       function showRows() {
-        $("face-parts").hidden = look.head !== "face";
         $("row-hair").hidden = look.brows === "none";
         $("row-beardColor").hidden = look.beard === "none";
         $("row-hatColor").hidden = look.hat === "none";
