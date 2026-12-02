@@ -192,7 +192,10 @@
   const PUNCH = { lean: 0.55, tA: 1.0, kA: 0.9, tB: -0.9, kB: 0.05, uA: 1.62, fA: 1.58, uB: -0.8, fB: -0.2 };
   const UPPER = { lean: -0.15, tA: 0.3, kA: 0.1, tB: -0.3, kB: 0.6, uA: 2.8, fA: 2.95, uB: -0.6, fB: -0.2 };
   const LAND = { lean: 0.3, tA: 1.05, kA: 1.95, tB: 0.45, kB: 1.7, uA: 1.3, fA: 1.0, uB: -1.1, fB: -0.6 };
-  const FETAL = { lean: 0.6, tA: 1.9, kA: 1.0, tB: 1.75, kB: 0.9, uA: 1.3, fA: 0.3, uB: 1.15, fB: 0.4 };
+  // Sitting in a ball (2026-12-02, by request): knees right up at the chest,
+  // shins straight down, the near arm round the front of the shins and the
+  // forearm wrapped back across them.
+  const FETAL = { lean: 0.35, tA: 2.5, kA: 2.3, tB: 2.42, kB: 2.2, uA: 0.95, fA: -1.45, uB: 0.85, fB: -1.35 };
   const SLIDE = { lean: -0.55, tA: 1.45, kA: 0.05, tB: 0.35, kB: 1.9, uA: 2.5, fA: 2.7, uB: -1.2, fB: -1.5 };
 
   // The pose at k (0-1) through a move: P, lift (head diameters off the
@@ -246,11 +249,13 @@
         o.lift = 0.08; o.fx = 'swish';
       } else o.P = mix(KICK, base, ease((k - 0.75) / 0.25));
     } else if (name === 'fetal') {
-      // Down into a ball, rocking back and forth faster and faster, and at
-      // the end it blows up (Stage.splash, 2026-12-02 by request).
-      const rock = Math.sin(t / (280 - 200 * k)) * (1 + k);
-      const R = Object.assign({}, FETAL, { lean: FETAL.lean + 0.2 * rock, tA: FETAL.tA + 0.08 * rock, tB: FETAL.tB + 0.08 * rock });
-      o.P = k < 0.08 ? mix(base, R, ease(k / 0.08)) : R;
+      // Down into a ball hugging the knees, rocking slowly back and forth
+      // with a small shiver, like he's unwell (2026-12-02, by request: the
+      // speeding-up rock was too fast); the shiver grows in the last half
+      // second, then it blows up (Stage.splash).
+      const shiver = (k > 0.9 ? 2.5 : 1) * 0.6 * Math.sin(t / 40);
+      o.P = k < 0.1 ? mix(base, FETAL, ease(k / 0.1)) : FETAL;
+      o.rot = k < 0.1 ? 0 : 6 * Math.sin((t - 0) / 380) * Math.min(1, (k - 0.1) / 0.08) + shiver;
     } else if (name === 'pound') {
       // Up high, a flip at the top, then a slam that knocks over both sides.
       if (k < 0.15) o.P = mix(base, LAND, ease(k / 0.15));
