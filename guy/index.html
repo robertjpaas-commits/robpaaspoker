@@ -129,7 +129,7 @@
     .board .nm { font-size: 15px; font-weight: 500; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .board .ct { font-family: var(--font-figure); font-size: 22px; font-weight: 600; color: var(--ink); }
     .board li.you .nm { color: var(--gold); }
-    .board .empty { margin: 8px 0 0; font-size: 14px; color: var(--ink-subtle); }
+    .board li.empty { display: block; padding: 10px 0 0; font-size: 14px; color: var(--ink-subtle); }
     @media (max-width: 760px) {
       .signing .panel-body { grid-template-columns: 1fr; gap: 24px; }
       .panel-body { padding: 24px 20px; }
@@ -165,7 +165,7 @@
         <div class="intro">
           <p class="guy-label"><span class="suit">&spades;</span> For Twitch subs</p>
           <h1 class="guy-title">Your guy on stream</h1>
-          <p class="guy-lead">Every sub gets a stick figure like these along the bottom of Rob's stream. It grows every month you stay subbed, and every 2 minutes or so its move loads up for the next guy it runs into. Build yours here.</p>
+          <p class="guy-lead">Every sub gets a stick figure like these along the bottom of Rob's stream. It grows every month you stay subbed. Every 30 seconds or so its move loads and it goes after the nearest guy, then runs until it’s ready again. Build yours here.</p>
         </div>
 
         <!-- Sign in: Twitch name, then a new PIN or the one they made. -->
@@ -246,7 +246,7 @@
           </div>
           <div class="pane" role="tabpanel" id="pane-move" aria-labelledby="tab-move" hidden>
             <div class="row"><div class="row-label">Move</div><div class="chips" id="g-move"></div>
-              <p class="row-note">On stream it loads about every 2 minutes and goes off on the next guy yours runs into. Anyone it hits goes flying.</p></div>
+              <p class="row-note">On stream it loads about every 30 seconds, and yours goes after the nearest guy to use it. Anyone it hits goes flying.</p></div>
             <div class="row"><div class="row-label"></div><div><button class="secondary" type="button" id="try">Try the move</button></div></div>
           </div>
 
@@ -258,11 +258,11 @@
       </div>
     </main>
 
-    <section class="board" id="board" aria-labelledby="board-title" hidden>
+    <section class="board" id="board" aria-labelledby="board-title">
       <h2 id="board-title">Leaderboard</h2>
       <div class="board-cols">
-        <div><h3>Most kills</h3><ol id="board-k"></ol></div>
-        <div><h3>Most deaths</h3><ol id="board-d"></ol></div>
+        <div><h3>Most kills</h3><ol id="board-k"><li class="empty">None yet.</li></ol></div>
+        <div><h3>Most deaths</h3><ol id="board-d"><li class="empty">None yet.</li></ol></div>
       </div>
     </section>
 
@@ -653,7 +653,7 @@
           .sort(function (a, b) { return b[field] - a[field] || String(a.name).localeCompare(String(b.name)); })
           .slice(0, 10);
         if (!rows.length) {
-          var p = document.createElement("p"); p.className = "empty"; p.textContent = "None yet.";
+          var p = document.createElement("li"); p.className = "empty"; p.textContent = "None yet.";
           ol.appendChild(p); return;
         }
         var rank = 0, last = null;
@@ -671,10 +671,8 @@
       function load() {
         fetch("https://guys.robpaaspoker.com/stats.json").then(function (r) { return r.json(); }).then(function (j) {
           var list = (j && j.list) || [];
-          if (!list.length) return;
           fill("board-k", list, "k", "kills");
           fill("board-d", list, "d", "deaths");
-          document.getElementById("board").hidden = false;
         }, function () {});
       }
       load();
