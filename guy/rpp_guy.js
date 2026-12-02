@@ -18,7 +18,9 @@
  * checks looks against the same lists: keep the keys in step.
  *
  * Stage runs figures in an area: running, stopping, waving, jumping, each
- * one's move loaded every 40 s or so (used when they next run into someone), and anyone a move connects with goes
+ * one's move loaded every 40 s or so (used when they next run into someone,
+ * who stops for it; a sub who never picked a move gets one from their name,
+ * see nameMove), and anyone a move connects with goes
  * flying (farther the bigger the hitter is than them), lands, lies dazed and
  * gets up.
  */
@@ -29,6 +31,10 @@
   const BODY = { neck: 1.05, shoulder: 0.08, torso: 0.42, thigh: 0.33, shin: 0.33, upper: 0.3, fore: 0.3, wide: 1.6 };
   const LEGS = BODY.torso + BODY.thigh + BODY.shin;
   const PIVOT = 1.3;
+  // The head is drawn at 70% of the head diameter the body is measured in
+  // (2026-12-02, by request: heads 30% smaller), its bottom where it was, so
+  // the body and every move keep their size.
+  const HEAD = 0.7;
 
   const COLORS = {
     gold: ['Gold', '#C9A84C'], cream: ['Cream', '#E8E2D6'], red: ['Red', '#E0483E'],
@@ -412,6 +418,16 @@
       beard: from(['none', 'none', 'none', 'none', 'mustache', 'goatee', 'beard']),
       hair: from(['black', 'brown', 'brown', 'blonde', 'ginger']), scar: 'none' };
   }
+  // A move for someone who never picked one (most subs never visit /guy):
+  // picked from their name, so it stays the same every stream (2026-12-02, by
+  // request: nobody was hitting anyone). Fetal position is left out: it hits
+  // no one.
+  function nameMove(name) {
+    let h = 2166136261;
+    for (const ch of String(name || '?').toLowerCase()) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+    const list = ['kick', 'spinkick', 'punch', 'uppercut', 'pound', 'slide'];
+    return list[(Math.imul(h, 2654435761) >>> 0) % list.length];
+  }
   // A random face and outfit: the page's "Mix it up" and a new account's start.
   function randomLook() {
     const any = o => { const k = Object.keys(o); return k[Math.floor(rand() * k.length)]; };
@@ -455,7 +471,11 @@
 
   function create(person, size, look) {
     css();
+    const raw = look;
     look = sanitize(look);
+    // A move they picked (None included) stays; no pick at all gets one.
+    if (!person.dummy && !(raw && (MOVES[raw.move] || raw.move === 'doublejump')))
+      look.move = nameMove(person.login || person.name);
     const vip = !!(person.crown || person.gem);
     const big = vip ? Math.round(size * 1.35) : Math.round(size);
     const bw = Math.round(big * BODY.wide), sw = Math.max(3, big * 0.085);
@@ -527,9 +547,12 @@
       path('sleeve', { stroke: oc, 'stroke-width': sleeveW });
     }
 
+    // hd: the head as drawn; hOff: how far its top sits below the figure's.
+    const hd = Math.round(big * HEAD), hOff = big - hd;
     const av = div('av');
-    av.style.width = av.style.height = big + 'px';
-    av.style.left = Math.round((bw - big) / 2) + 'px';
+    av.style.width = av.style.height = hd + 'px';
+    av.style.left = Math.round((bw - hd) / 2) + 'px';
+    av.style.top = hOff + 'px';
     if (person.dummy) { av.style.background = '#2A2722'; av.style.border = '4px solid ' + base; }
     else if (look.head === 'twitch' && person.img) av.style.backgroundImage = `url("${person.img}")`;
     else {
@@ -539,7 +562,7 @@
       av.appendChild(faceSvg(look));
     }
     const cut = HAT_CUT[look.hat];
-    if (cut) av.style.clipPath = `polygon(-60% ${Math.round(cut * big)}px, 160% ${Math.round(cut * big)}px, 160% 160%, -60% 160%)`;
+    if (cut) av.style.clipPath = `polygon(-60% ${Math.round(cut * hd)}px, 160% ${Math.round(cut * hd)}px, 160% 160%, -60% 160%)`;
     fig.appendChild(av);
 
     let hatG = null;
@@ -556,12 +579,12 @@
       hs.appendChild(hatG);
       fig.appendChild(hs);
     }
-    const up = HAT_UP[look.hat] * big;
+    const up = HAT_UP[look.hat] * hd;
     if (vip) {
       const b = div('badge');
       b.textContent = person.crown ? '\u{1F451}' : '\u{1F48E}';
-      b.style.fontSize = Math.round(big * 0.5) + 'px';
-      b.style.top = -Math.round(big * 0.42 + up) + 'px';
+      b.style.fontSize = Math.round(hd * 0.5) + 'px';
+      b.style.top = Math.round(hOff - hd * 0.42 - up) + 'px';
       fig.appendChild(b);
     }
     // The name sits a little under the feet, whole (no "…"), in the colour
@@ -571,7 +594,7 @@
     // with the guy and towered over the rest.
     const fs = Math.min(26, Math.max(18, Math.round(size * 0.27)));
     const nameGap = Math.round(fs * 0.35);
-    const lift = Math.round((vip ? big * 0.46 : 0) + up + 8);
+    const lift = Math.round(Math.max(0, (vip ? hd * 0.46 : 0) + up - hOff) + 8);
     let tag = null, tagAt = -1;
     if (!person.dummy && person.name) {
       tag = div('tag');
@@ -679,7 +702,7 @@
           P.cape.setAttribute('d', `M${f(s1)}L${f(b1)}Q${f(mid)} ${f(b2)}L${f(s2)}Z`);
         }
         if (hatG && dir !== lastDir) {
-          hatG.setAttribute('transform', `translate(${(big * 0.5 + (dir < 0 ? big : 0)).toFixed(1)} ${big}) scale(${dir * big} ${big})`);
+          hatG.setAttribute('transform', `translate(${(big * 0.5 + hOff / 2 + (dir < 0 ? hd : 0)).toFixed(1)} ${big + hOff}) scale(${dir * hd} ${hd})`);
         }
         lastDir = dir;
         this.pts = { hA, fA, fB, neck };
@@ -922,6 +945,9 @@
             const tg = this._nearest(s, M.go * D + (s.bw / 2) * 0.2);
             if (tg) {
               s.dir = (tg.x + tg.bw / 2) >= (s.x + s.bw / 2) ? 1 : -1;
+              // The one about to be hit stops until it lands, so it can't
+              // walk out of reach during the wind-up.
+              tg.pauseUntil = Math.max(tg.pauseUntil, t + M.ms * M.hit[1] + 150); tg.wave = false;
               this.play(s.key, mv);
             }
           }
@@ -1000,12 +1026,12 @@
     }
     if (s.fx.dizzy) {
       const e = s.fx.dizzy;
-      const hx = x + s.bw / 2 + (s.rot < 0 ? -1 : 1) * D * 0.9, hy = y + D * 0.6;
+      const hx = x + s.bw / 2 + (s.rot < 0 ? -1 : 1) * D * (PIVOT - 1 + HEAD / 2 + 0.1), hy = y + D * 0.6;
       e.style.transform = `translate(${(hx - D * 0.22).toFixed(1)}px, ${(hy - D * 0.5 + Math.sin(t / 120) * D * 0.06).toFixed(1)}px)`;
     }
   };
 
   root.RPPGuy = { BODY, LEGS, COLORS, SKINS, HEADS, HAIR, EYES, BROWS, MOUTHS, GLASSES, BEARDS, SCARS, HATS, TOPS, PANTS,
-    SHOES, MOVES, MOVE, sanitize, create, Stage, faceSvg, nameFace, randomLook,
+    SHOES, MOVES, MOVE, HEAD, sanitize, create, Stage, faceSvg, nameFace, nameMove, randomLook,
     poses: { runPose, idlePose, flyPose, mix, JUMP }, movePose };
 })(window);
