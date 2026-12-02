@@ -116,33 +116,49 @@
     [hidden] { display: none !important; }
 
     /* The leaderboard (2026-12-02, by request): kills and deaths on stream,
-       from the guys Worker's /stats.json (the overlay sends them). On top of
-       the page, set like a scoreboard (his ask): centred title, two sides
-       split by a hairline, condensed tabular counts, the leader in gold. */
-    .board { margin: 8px 0 24px; background: var(--surface-1); border: 1px solid var(--hairline); border-radius: 4px; padding: 28px 32px 24px; }
+       from the guys Worker's /stats.json (the overlay sends them). Under the
+       creator, as a lit-up scoreboard (his ask, same day). The glow breaks
+       DESIGN.md's no-glow rule on purpose and only here: lit bulbs and lit
+       digits are what a scoreboard is. A count of 0 is an unlit digit;
+       once a guy scores it lights up. */
+    .board { margin: 0 0 48px; background: #070605; border: 1px solid #4a3c22; border-radius: 6px; padding: 20px 32px 26px;
+      box-shadow: inset 0 0 0 4px #0d0b08, inset 0 0 0 5px #2a2318; }
     .board-head { text-align: center; }
-    .board-head .guy-label { display: inline-block; }
-    .board h2 { margin: 8px 0 0; font-family: var(--font-display); font-size: 40px; font-weight: 600; line-height: 1.05;
-      letter-spacing: -0.01em; color: var(--ink); }
-    .board-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-top: 24px; border-top: 1px solid var(--hairline-strong); }
-    .board-side { padding: 16px 32px 0; }
-    .board-side + .board-side { border-left: 1px solid var(--hairline-strong); }
-    .board h3 { margin: 0; text-align: center; font: 600 13px var(--font-body); letter-spacing: .16em; text-transform: uppercase; color: var(--ink); }
-    .board-cap { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 12px; margin-top: 14px; padding-bottom: 8px;
-      border-bottom: 1px solid var(--hairline-strong); font: 500 11px var(--font-body); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-subtle); }
-    .board-cap span:last-child { text-align: right; }
+    .bulbs { position: relative; height: 10px; margin: 0 auto; max-width: 420px; }
+    .bulbs::before, .bulbs::after { content: ""; position: absolute; inset: 0;
+      background: radial-gradient(circle at 5px 5px, #ffd77a 0 2.6px, transparent 3.2px) 0 0 / 20px 10px repeat-x;
+      filter: drop-shadow(0 0 3px rgba(255, 215, 122, .85)); }
+    .bulbs::after { background-position: 10px 0; animation: bulb-twinkle 1.4s steps(1) infinite; }
+    .bulbs::before { animation: bulb-twinkle 1.4s steps(1) infinite reverse; }
+    @keyframes bulb-twinkle { 0% { opacity: 1; } 50% { opacity: .25; } }
+    .board h2 { margin: 12px 0; font: 700 46px/1 var(--font-figure); letter-spacing: .14em; text-transform: uppercase; color: #ffd77a;
+      text-shadow: 0 0 6px rgba(255, 215, 122, .7), 0 0 22px rgba(255, 190, 80, .35); }
+    .board-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-top: 22px; border-top: 1px solid #2a2318; }
+    .board-side { padding: 16px 28px 0; }
+    .board-side + .board-side { border-left: 1px solid #2a2318; }
+    .board h3 { margin: 0; text-align: center; font: 700 20px var(--font-figure); letter-spacing: .2em; text-transform: uppercase; color: #ffd77a;
+      text-shadow: 0 0 5px rgba(255, 215, 122, .55); }
+    .board-cap { display: grid; grid-template-columns: 30px minmax(0, 1fr) 76px; gap: 12px; margin-top: 12px; padding-bottom: 8px;
+      border-bottom: 1px solid #2a2318; font: 600 11px var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: #7d6a44; }
+    .board-cap span:last-child { text-align: center; }
     .board ol { list-style: none; margin: 0; padding: 0; }
-    .board li { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 12px; align-items: center;
-      padding: 8px 0; border-bottom: 1px solid var(--hairline); }
+    .board li { display: grid; grid-template-columns: 30px minmax(0, 1fr) 76px; gap: 12px; align-items: center;
+      padding: 7px 0; border-bottom: 1px solid #17140f; }
     .board li:last-child { border-bottom: 0; }
-    .board .rk { font-family: var(--font-figure); font-size: 20px; font-weight: 600; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
-    .board .nm { font-size: 16px; font-weight: 500; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .board .ct { font-family: var(--font-figure); font-size: 30px; font-weight: 600; line-height: 1; color: var(--ink);
-      text-align: right; font-variant-numeric: tabular-nums; }
-    .board li.top .rk, .board li.top .ct { color: var(--gold); }
-    .board li.top .ct { font-size: 40px; }
-    .board li.you .nm { color: var(--gold); }
-    .board li.empty { display: block; padding: 18px 0 6px; text-align: center; font-size: 14px; color: var(--ink-subtle); }
+    .board .rk { font: 700 20px var(--font-figure); color: #6b5a39; font-variant-numeric: tabular-nums; }
+    .board .nm { font: 600 17px var(--font-figure); letter-spacing: .06em; text-transform: uppercase; color: var(--ink);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* Each count in its own dark cell, like a scoreboard's digit panel. */
+    .board .ct { justify-self: stretch; text-align: center; padding: 3px 0 1px; background: #0e0c09; border: 1px solid #241e14; border-radius: 3px;
+      font: 700 32px/1 var(--font-figure); font-variant-numeric: tabular-nums; color: #2e271c; }
+    .board li.lit .ct { color: #ffd77a; text-shadow: 0 0 6px rgba(255, 215, 122, .75), 0 0 16px rgba(255, 190, 80, .3); }
+    .board li.lit .rk { color: #c9a84c; }
+    .board li.top .ct { color: #fff1c2; border-color: #5a4826;
+      text-shadow: 0 0 6px rgba(255, 225, 140, .95), 0 0 20px rgba(255, 190, 80, .55); }
+    .board li.top .nm { color: #ffd77a; }
+    .board li.you .nm { color: #c9a84c; }
+    .board li.empty { display: block; padding: 18px 0 6px; text-align: center; font-size: 14px; color: #7d6a44; }
+    @media (prefers-reduced-motion: reduce) { .bulbs::before, .bulbs::after { animation: none; } }
     @media (max-width: 760px) {
       .signing .panel-body { grid-template-columns: 1fr; gap: 24px; }
       .panel-body { padding: 24px 20px; }
@@ -151,8 +167,8 @@
       .row { grid-template-columns: 1fr; gap: 8px; }
       .row-note { grid-column: 1; margin: 0; }
       .tabs { gap: 20px; }
-      .board { padding: 24px 20px 20px; }
-      .board h2 { font-size: 34px; }
+      .board { padding: 18px 18px 20px; }
+      .board h2 { font-size: 36px; }
       .board-cols { grid-template-columns: 1fr; }
       .board-side { padding: 16px 0 0; }
       .board-side + .board-side { border-left: 0; border-top: 1px solid var(--hairline-strong); margin-top: 16px; }
@@ -174,25 +190,6 @@
         <a class="social-icon discord" href="https://discord.gg/Pz7nrhqhHF" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/discord/FFFFFF" alt="Discord" loading="lazy"></a>
       </nav>
     </header>
-
-    <section class="board" id="board" aria-labelledby="board-title">
-      <div class="board-head">
-        <p class="guy-label"><span class="suit">&spades;</span> On stream</p>
-        <h2 id="board-title">Leaderboard</h2>
-      </div>
-      <div class="board-cols">
-        <div class="board-side">
-          <h3>Most kills</h3>
-          <div class="board-cap" aria-hidden="true"><span>#</span><span>Guy</span><span>Kills</span></div>
-          <ol id="board-k"><li class="empty">None yet.</li></ol>
-        </div>
-        <div class="board-side">
-          <h3>Most deaths</h3>
-          <div class="board-cap" aria-hidden="true"><span>#</span><span>Guy</span><span>Deaths</span></div>
-          <ol id="board-d"><li class="empty">None yet.</li></ol>
-        </div>
-      </div>
-    </section>
 
     <main class="guy-panel signing" id="panel">
       <div class="stage" id="stage" aria-label="Guys on the stream bar"></div>
@@ -292,6 +289,26 @@
         </div>
       </div>
     </main>
+
+    <section class="board" id="board" aria-labelledby="board-title">
+      <div class="board-head">
+        <div class="bulbs" aria-hidden="true"></div>
+        <h2 id="board-title">Leaderboard</h2>
+        <div class="bulbs" aria-hidden="true"></div>
+      </div>
+      <div class="board-cols">
+        <div class="board-side">
+          <h3>Most kills</h3>
+          <div class="board-cap" aria-hidden="true"><span>#</span><span>Guy</span><span>Kills</span></div>
+          <ol id="board-k"><li class="empty">None yet.</li></ol>
+        </div>
+        <div class="board-side">
+          <h3>Most deaths</h3>
+          <div class="board-cap" aria-hidden="true"><span>#</span><span>Guy</span><span>Deaths</span></div>
+          <ol id="board-d"><li class="empty">None yet.</li></ol>
+        </div>
+      </div>
+    </section>
 
   </div>
 
@@ -689,7 +706,7 @@
           if (r[field] !== last) { rank = i + 1; last = r[field]; }
           var li = document.createElement("li");
           var scored = r[field] > 0;
-          li.className = (scored && rank === 1 ? "top" : "") + (r.login === you ? " you" : "");
+          li.className = (scored ? "lit" : "") + (scored && rank === 1 ? " top" : "") + (r.login === you ? " you" : "");
           [["rk", scored ? String(rank) : "\u2013"], ["nm", r.name || r.login], ["ct", String(r[field])]].forEach(function (c) {
             var sp = document.createElement("span"); sp.className = c[0]; sp.textContent = c[1]; li.appendChild(sp);
           });
