@@ -185,6 +185,10 @@
     splash:     { ms: 0,    hit: [2, 2],       reach: [0, 0],      power: 0.95, go: 0, calm: true, both: true, up: 1.2 },
   };
   const SPLASH = 9, BLAST = 7;
+  // In the fetal position nothing can hit you until it goes off (2026-12-02,
+  // by request): no knock, no damage, not picked as a target. guard: the
+  // same for a figure another screen runs (its snapshot says so, 'G').
+  const shielded = b => !!(b.guard || (b.move && b.move.name === 'fetal'));
   // The room on the overlay (4K px): the table area, its floor the top of the
   // bottom bar, and the platforms over it (2026-12-02, by request: a couple to
   // jump onto, for the robpaaspoker.com/guy/play game). h: height of the top
@@ -988,7 +992,7 @@
     const was = s.move;
     s.move = { name: 'splash', hit: new Set() };
     for (const b of list) {
-      if (b === s || b.fly || b.drop || b.climb || b.ball || b.bench || b.dying) continue;
+      if (b === s || b.fly || b.drop || b.climb || b.ball || b.bench || b.dying || shielded(b)) continue;
       if (Math.abs((b.air || 0) - (s.air || 0)) > R * 0.35) continue;
       if (Math.abs((b.x + b.bw / 2) - cx) < R + b.bw / 2) this.knock(b, s, MOVE.splash.power);
     }
@@ -1009,7 +1013,7 @@
   Stage.prototype._nearest = function (s, range, vert) {
     let best = null, bd = range;
     for (const b of this.figs.values()) {
-      if (b === s || b.fly || b.drop || b.down || b.climb || b.ball || b.bench || b.dying) continue;
+      if (b === s || b.fly || b.drop || b.down || b.climb || b.ball || b.bench || b.dying || shielded(b)) continue;
       if (vert != null && Math.abs((b.air || 0) - (s.air || 0)) > vert) continue;
       const d = Math.abs((b.x + b.bw / 2) - (s.x + s.bw / 2));
       if (d < bd) { bd = d; best = b; }
@@ -1074,7 +1078,7 @@
     const N = s.net;
     if (!N) return null;
     const r1 = v => Math.round(v * 10) / 10;
-    const st = (s.fly ? 'F' : '') + (s.down ? 'D' : '') + (s.ball ? 'B' : '') + (s.climb ? 'C' : '') +
+    const st = (shielded(s) ? 'G' : '') + (s.fly ? 'F' : '') + (s.down ? 'D' : '') + (s.ball ? 'B' : '') + (s.climb ? 'C' : '') +
       (s.dying ? 'X' : '') + (s.drop ? 'V' : '') + (N.hide ? 'H' : '');
     return { k: s.key, z: s.size, x: r1(N.x), y: r1(N.y), a: r1(s.air || 0), d: N.d, r: Math.round(N.r),
       n: Math.round(N.n), f: N.f || 0, h: s.hp || 0, m: s.maxHp || 0, st,
@@ -1092,7 +1096,7 @@
   // mv, who} as onRemoteHit's caller sent it. False if it can't be hit now.
   Stage.prototype.hitFrom = function (key, by, power) {
     const s = this.figs.get(key);
-    if (!s || s.remote || !by || s.fly || s.drop || s.climb || s.ball || s.bench || s.dying) return false;
+    if (!s || s.remote || !by || s.fly || s.drop || s.climb || s.ball || s.bench || s.dying || shielded(s)) return false;
     const num = (v, d) => (isFinite(+v) ? +v : d);
     const proxy = { key: String(by.k || ''), big: clamp(num(by.big, s.big), 8, 600), size: clamp(num(by.size, s.size), 8, 600),
       dir: num(by.dir, 1) < 0 ? -1 : 1, x: num(by.x, s.x), bw: num(by.bw, s.bw),
@@ -1127,7 +1131,7 @@
     s.ball = st.includes('B') ? (s.ball || {}) : null;
     s.climb = st.includes('C') ? (s.climb || {}) : null;
     s.drop = st.includes('V') ? (s.drop || {}) : null;
-    s.dying = st.includes('X');
+    s.dying = st.includes('X'); s.guard = st.includes('G');
     if (L.m && (L.h !== s.hp || L.m !== s.maxHp)) { s.hp = L.h; s.maxHp = L.m; g.setHealth(L.h, L.m); }
     const hide = st.includes('H') ? '0' : '';
     if (g.el.style.opacity !== hide) g.el.style.opacity = hide;
@@ -1214,7 +1218,7 @@
             this.burst('dust', s.x + s.bw / 2, A.ground - fl, D * 1.4, 1);
             this.burst('dust', s.x + s.bw / 2, A.ground - fl, D * 1.4, -1);
             for (const b of list) {
-              if (b === s || b.fly || b.drop || b.climb || b.ball || b.bench || b.dying) continue;
+              if (b === s || b.fly || b.drop || b.climb || b.ball || b.bench || b.dying || shielded(b)) continue;
               if (Math.abs((b.air || 0) - fl) > D) continue;
               if (Math.abs((b.x + b.bw / 2) - (s.x + s.bw / 2)) < (D + b.big) * 0.45) {
                 s.move = { name: 'doublejump', hit: new Set() };
@@ -1326,7 +1330,7 @@
           s.fxKind = o.fx;
           if (hitting) {
             for (const b of list) {
-              if (b === s || b.fly || b.drop || b.climb || b.ball || b.bench || b.dying || s.move.hit.has(b)) continue;
+              if (b === s || b.fly || b.drop || b.climb || b.ball || b.bench || b.dying || shielded(b) || s.move.hit.has(b)) continue;
               // Only someone at about their height (not on a platform overhead).
               if (Math.abs((b.air || 0) - (s.air || 0)) > (D + b.big) * 0.75) continue;
               const d = ((b.x + b.bw / 2) - (s.x + s.bw / 2)) * s.dir;
