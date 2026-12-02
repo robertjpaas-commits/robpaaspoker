@@ -114,6 +114,22 @@
     .save-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 8px; padding-top: 20px; border-top: 1px solid var(--hairline); }
     .save-row .note { margin: 0; }
     [hidden] { display: none !important; }
+
+    /* The leaderboard (2026-12-02, by request): kills and deaths on stream,
+       from the guys Worker's /stats.json (the overlay sends them). */
+    .board { margin: 0 0 48px; background: var(--surface-1); border: 1px solid var(--hairline); border-radius: 4px; padding: 32px; }
+    .board h2 { margin: 0; font-family: var(--font-display); font-size: 28px; font-weight: 600; line-height: 1.1; color: var(--ink); }
+    .board-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; margin-top: 20px; }
+    .board h3 { margin: 0 0 4px; font: 600 11px var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-subtle); }
+    .board ol { list-style: none; margin: 0; padding: 0; }
+    .board li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 12px; align-items: baseline;
+      padding: 10px 0; border-top: 1px solid var(--hairline); }
+    .board li:first-child { border-top: 0; }
+    .board .rk { font-family: var(--font-figure); font-size: 16px; color: var(--ink-faint); }
+    .board .nm { font-size: 15px; font-weight: 500; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .board .ct { font-family: var(--font-figure); font-size: 22px; font-weight: 600; color: var(--ink); }
+    .board li.you .nm { color: var(--gold); }
+    .board .empty { margin: 8px 0 0; font-size: 14px; color: var(--ink-subtle); }
     @media (max-width: 760px) {
       .signing .panel-body { grid-template-columns: 1fr; gap: 24px; }
       .panel-body { padding: 24px 20px; }
@@ -122,6 +138,8 @@
       .row { grid-template-columns: 1fr; gap: 8px; }
       .row-note { grid-column: 1; margin: 0; }
       .tabs { gap: 20px; }
+      .board { padding: 24px 20px; }
+      .board-cols { grid-template-columns: 1fr; gap: 28px; }
     }
   </style>
 </head>
@@ -240,9 +258,17 @@
       </div>
     </main>
 
+    <section class="board" id="board" aria-labelledby="board-title" hidden>
+      <h2 id="board-title">Leaderboard</h2>
+      <div class="board-cols">
+        <div><h3>Most kills</h3><ol id="board-k"></ol></div>
+        <div><h3>Most deaths</h3><ol id="board-d"></ol></div>
+      </div>
+    </section>
+
   </div>
 
-  <script src="rpp_guy.js?v=11"></script>
+  <script src="rpp_guy.js?v=12"></script>
   <script>
     (function () {
       var API = "https://guys.robpaaspoker.com";
@@ -613,6 +639,46 @@
         var was = JSON.parse(saved); was.auto = false;
         if (JSON.stringify(G.sanitize(now)) !== JSON.stringify(G.sanitize(was))) { e.preventDefault(); e.returnValue = ""; }
       });
+    })();
+  </script>
+  <script>
+    // The leaderboard: knockouts on stream, from the guys Worker.
+    (function () {
+      var you = "";
+      try { you = (localStorage.getItem("rpp-guy-login") || "").toLowerCase(); } catch (e) {}
+      function fill(id, list, field, word) {
+        var ol = document.getElementById(id);
+        ol.textContent = "";
+        var rows = list.filter(function (r) { return r[field] > 0; })
+          .sort(function (a, b) { return b[field] - a[field] || String(a.name).localeCompare(String(b.name)); })
+          .slice(0, 10);
+        if (!rows.length) {
+          var p = document.createElement("p"); p.className = "empty"; p.textContent = "None yet.";
+          ol.appendChild(p); return;
+        }
+        var rank = 0, last = null;
+        rows.forEach(function (r, i) {
+          if (r[field] !== last) { rank = i + 1; last = r[field]; }
+          var li = document.createElement("li");
+          if (r.login === you) li.className = "you";
+          [["rk", String(rank)], ["nm", r.name || r.login], ["ct", String(r[field])]].forEach(function (c) {
+            var sp = document.createElement("span"); sp.className = c[0]; sp.textContent = c[1]; li.appendChild(sp);
+          });
+          li.setAttribute("aria-label", (r.name || r.login) + ", " + r[field] + " " + word);
+          ol.appendChild(li);
+        });
+      }
+      function load() {
+        fetch("https://guys.robpaaspoker.com/stats.json").then(function (r) { return r.json(); }).then(function (j) {
+          var list = (j && j.list) || [];
+          if (!list.length) return;
+          fill("board-k", list, "k", "kills");
+          fill("board-d", list, "d", "deaths");
+          document.getElementById("board").hidden = false;
+        }, function () {});
+      }
+      load();
+      setInterval(load, 120000);
     })();
   </script>
 </body>

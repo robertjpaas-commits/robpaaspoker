@@ -172,7 +172,8 @@
     punch:      { ms: 1700, hit: [0.46, 0.68], reach: [0.1, 1.35], power: 1.5, go: 1.8 },
     slide:      { ms: 1500, hit: [0.05, 0.85], reach: [0, 1.05],   power: 1.1, go: 2.2 },
     // Fetal position (2026-12-02, by request): sits hugging its knees and
-    // rocks for 5 s. calm: hits nobody, and doesn't go looking for anyone.
+    // rocks for 5 s, faster and faster, then explodes (BLAST head diameters,
+    // no damage to itself). calm: goes off wherever it is, no target needed.
     fetal:      { ms: 5000, hit: [2, 2],       reach: [0, 0],      power: 0,   go: 0, calm: true },
     // Wall cannonball (2026-12-02, by request; the key stays "climb", saved
     // looks use it): runs to the nearer side wall, climbs it about halfway,
@@ -183,7 +184,7 @@
     // The splash's knock (never played as a move).
     splash:     { ms: 0,    hit: [2, 2],       reach: [0, 0],      power: 0.95, go: 0, calm: true, both: true, up: 1.2 },
   };
-  const SPLASH = 9;
+  const SPLASH = 9, BLAST = 7;
   const CHAMBER = { lean: -0.1, tA: 1.5, kA: 2.2, tB: -0.05, kB: 0.15, uA: 0.9, fA: 2.4, uB: 0.5, fB: 2.0 };
   const KICK = { lean: -0.45, tA: 1.75, kA: 0, tB: -0.15, kB: 0.05, uA: 0.6, fA: 1.9, uB: -0.9, fB: -0.4 };
   const TUCK = { lean: 0.3, tA: 1.6, kA: 2.4, tB: 1.4, kB: 2.3, uA: 1.0, fA: 2.0, uB: 1.0, fB: 2.0 };
@@ -245,10 +246,11 @@
         o.lift = 0.08; o.fx = 'swish';
       } else o.P = mix(KICK, base, ease((k - 0.75) / 0.25));
     } else if (name === 'fetal') {
-      // Down into a ball, rocking back and forth, then up again.
-      const rock = Math.sin(t / 280);
+      // Down into a ball, rocking back and forth faster and faster, and at
+      // the end it blows up (Stage.splash, 2026-12-02 by request).
+      const rock = Math.sin(t / (280 - 200 * k)) * (1 + k);
       const R = Object.assign({}, FETAL, { lean: FETAL.lean + 0.2 * rock, tA: FETAL.tA + 0.08 * rock, tB: FETAL.tB + 0.08 * rock });
-      o.P = k < 0.08 ? mix(base, R, ease(k / 0.08)) : k < 0.92 ? R : mix(R, base, ease((k - 0.92) / 0.08));
+      o.P = k < 0.08 ? mix(base, R, ease(k / 0.08)) : R;
     } else if (name === 'pound') {
       // Up high, a flip at the top, then a slam that knocks over both sides.
       if (k < 0.15) o.P = mix(base, LAND, ease(k / 0.15));
@@ -790,7 +792,8 @@
     this.moveEvery = (opts && opts.moveEvery) || 120000;
     this.scale = (opts && opts.scale) || 1;
     // Health (extra.maxHp on add): onHurt(s, dmg) after each hit, onDie(s)
-    // once one at 0 has lain dazed; the caller takes them off.
+    // once one at 0 has lain dazed; the caller takes them off. s.killer is
+    // the figure whose hit took the last of it (null if they did it themselves).
     this.onHurt = opts && opts.onHurt;
     this.onDie = opts && opts.onDie;
     this.figs = new Map();
@@ -909,18 +912,26 @@
       const dmg = Math.max(1, Math.round((by.size || by.big) / (s.size || s.big)));
       s.hp = Math.max(0, s.hp - dmg);
       g.setHealth(s.hp, s.maxHp);
-      if (s.hp <= 0) s.dying = true;
+      // killer: who gets the kill (none for a hit they gave themselves).
+      if (s.hp <= 0) { s.dying = true; s.killer = by !== s ? by : null; }
       if (this.onHurt) this.onHurt(s, dmg);
     }
     this.burst('pop', s.x + s.bw / 2, this._top(s) + g.big * 0.9, by.big * 1.2, dir);
   };
-  // A cannonball's landing: a ring and dust on the ground, everyone standing
-  // within SPLASH of their head size knocked flying (and hurt), and 1
-  // health off the cannonballer.
-  Stage.prototype.splash = function (s, list, t) {
-    const A = this.area, D = s.big, cx = s.x + s.bw / 2, R = D * SPLASH;
+  // A cannonball's landing (or the fetal position going off): a ring and dust
+  // on the ground, everyone standing within `reach` (SPLASH by default) of
+  // their head size knocked flying (and hurt), and `self` health (1 by
+  // default) off the one doing it. boom: a fire blast instead of a pop.
+  Stage.prototype.splash = function (s, list, t, opt) {
+    opt = opt || {};
+    const A = this.area, D = s.big, cx = s.x + s.bw / 2, R = D * (opt.reach || SPLASH);
+    const self = opt.self == null ? 1 : opt.self;
     this.burst('ring', cx, A.ground, R * 2, 1);
-    this.burst('pop', cx, A.ground - D * 0.3, D * 1.8, 1);
+    if (opt.boom) {
+      this.burst('blast', cx, A.ground - D * 0.7, D * 2.4, 1);
+      this.burst('blast', cx, A.ground - D * 0.7, D * 2.4, -1);
+      this.burst('pop', cx, A.ground - D * 1.1, D * 3, 1);
+    } else this.burst('pop', cx, A.ground - D * 0.3, D * 1.8, 1);
     for (let i = 0; i < 4; i++) { this.burst('dust', cx, A.ground, D * 2, 1); this.burst('dust', cx, A.ground, D * 2, -1); }
     const was = s.move;
     s.move = { name: 'splash', hit: new Set() };
@@ -929,10 +940,10 @@
       if (Math.abs((b.x + b.bw / 2) - cx) < R + b.bw / 2) this.knock(b, s, MOVE.splash.power);
     }
     s.move = was;
-    if (s.maxHp && !s.dying) {
-      s.hp = Math.max(0, s.hp - 1);
+    if (s.maxHp && !s.dying && self > 0) {
+      s.hp = Math.max(0, s.hp - self);
       s.fig.setHealth(s.hp, s.maxHp);
-      if (this.onHurt) this.onHurt(s, 1);
+      if (this.onHurt) this.onHurt(s, self);
       if (s.hp <= 0) {
         // Knocked themselves out: down where they landed.
         s.dying = true; s.landT = 0; s.rot = 90 * s.dir; s.down = { t0: t };
@@ -1111,7 +1122,12 @@
               }
             }
           }
-          if (s.move.done) { s.move = null; s.fxKind = null; s.moveAt = t + this.moveEvery * (0.8 + rand() * 0.4); }
+          if (s.move.done) {
+            // The fetal position goes off: a blast a bit smaller than the
+            // cannonball's, then back on their feet out of a crouch.
+            if (s.move.name === 'fetal') { this.splash(s, list, t, { reach: BLAST, self: 0, boom: true }); s.landT = t; s.pauseUntil = t + 700; }
+            s.move = null; s.fxKind = null; s.moveAt = t + this.moveEvery * (0.8 + rand() * 0.4);
+          }
         } else {
           s.fxKind = null;
           P = idlePose(t, false);
