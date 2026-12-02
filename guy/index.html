@@ -487,6 +487,9 @@
         $("panel").classList.add("editing");
         $("signin").hidden = true;
         $("edit").hidden = false;
+        // The leaderboard is for visitors; it goes once you're dressing
+        // your guy (2026-12-02, by request).
+        $("board").hidden = true;
         $("edit-name").textContent = me.name;
         var growth = 1 + 0.5 * (Math.max(1, me.months) - 1);
         $("size-note").textContent = me.months > 1
