@@ -676,8 +676,9 @@
       y = stand * (1 - fr) + lie * fr;
       x = s.x;
       s.drawTop = y;
-      // Under the feet; lying down, on the ground.
-      g.nameAt(foot * (1 - fr) + (A.ground - y) * fr + 2);
+      // Under the feet (in the air too); lying down, on the ground.
+      const fn = s.fly ? 0 : fr;
+      g.nameAt(foot * (1 - fn) + (A.ground - y) * fn + 2);
       g.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
       this._fx(s, x, y, t);
     }
