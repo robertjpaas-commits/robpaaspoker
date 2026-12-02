@@ -8,13 +8,13 @@
  *    C:\StreamScripts\road-to-100k\guy\rpp_guy.js. Edit this one, then copy it
  *    over and push the site.
  *
- * A figure is the person's Twitch picture for a head on a stick body. A look
- * ({color, hat, top, outfit, move}) from the guys Worker colours the body and
- * adds a hat, a top and a move. The Worker (C:\StreamScripts\guys-relay)
+ * A figure is a head (their Twitch picture, a photo they uploaded or a drawn
+ * face) on a stick body. A look from the guys Worker (see sanitize) colours
+ * the body and the name and adds a hat, a top, pants, shoes and a move. The Worker (C:\StreamScripts\guys-relay)
  * checks looks against the same lists: keep the keys in step.
  *
  * Stage runs figures in an area: running, stopping, waving, jumping, each
- * one's move every couple of minutes, and anyone a move connects with goes
+ * one's move every 40 s or so (run at the nearest guy to land it), and anyone a move connects with goes
  * flying (farther the bigger the hitter is than them), lands, lies dazed and
  * gets up.
  */
@@ -33,19 +33,46 @@
     pink: ['Pink', '#F15BB5'], silver: ['Silver', '#A8B0B8'], black: ['Black', '#262626'],
     white: ['White', '#FFFFFF'],
   };
+  // Skin tones for a drawn face (any colour above works too).
+  const SKINS = { peach: ['Peach', '#F5CBA7'], tan: ['Tan', '#D9A066'], brown: ['Brown', '#A0673A'], deep: ['Deep', '#5C3A21'] };
+  const HEADS = { twitch: 'Twitch picture', photo: 'Your photo', smile: 'Smile', grin: 'Grin', cool: 'Shades',
+    wink: 'Wink', angry: 'Angry', shocked: 'Shocked', sleepy: 'Sleepy', silly: 'Silly' };
   const HATS = { none: 'No hat', cap: 'Cap', cowboy: 'Cowboy hat', tophat: 'Top hat', beanie: 'Beanie',
-    party: 'Party hat', wizard: 'Wizard hat', headband: 'Headband', viking: 'Viking helmet' };
-  const TOPS = { none: 'Nothing', tshirt: 'T-shirt', vest: 'Vest', jacket: 'Jacket', hoodie: 'Hoodie', cape: 'Cape' };
-  const MOVES = { none: 'None', kick: 'Karate kick', doublejump: 'Double jump', punch: 'Fire punch', slide: 'Power slide' };
-  // How far each hat reaches above the head, so the name and badge clear it.
+    party: 'Party hat', wizard: 'Wizard hat', headband: 'Headband', viking: 'Viking helmet',
+    santa: 'Santa hat', pirate: 'Pirate hat', chef: 'Chef hat', propeller: 'Propeller cap',
+    catears: 'Cat ears', halo: 'Halo', beret: 'Beret', grad: 'Grad cap' };
+  // Tops were taken out by request (2026-12-02: they didn't look right). The
+  // drawing for them (tshirt tank jersey vest jacket suit hoodie dress cape)
+  // is still in create() should they come back; only this list offers them.
+  const TOPS = { none: 'Nothing' };
+  const PANTS = { none: 'Nothing', pants: 'Pants', shorts: 'Shorts' };
+  const SHOES = { none: 'Nothing', sneakers: 'Sneakers', boots: 'Boots' };
+  const MOVES = { none: 'None', kick: 'Karate kick', spinkick: 'Spin kick', punch: 'Fire punch',
+    uppercut: 'Uppercut', doublejump: 'Double jump', pound: 'Ground pound', slide: 'Power slide' };
+  // How far each hat reaches above the head, so the badge clears it.
   const HAT_UP = { none: 0, cap: 0.06, cowboy: 0.2, tophat: 0.55, beanie: 0.2, party: 0.65, wizard: 0.8,
-    headband: 0, viking: 0.3 };
+    headband: 0, viking: 0.3, santa: 0.25, pirate: 0.15, chef: 0.6, propeller: 0.25, catears: 0.2,
+    halo: 0.35, beret: 0.1, grad: 0.2 };
 
+  const HAT_CUT = { cap: 0.34, cowboy: 0.2, tophat: 0.16, beanie: 0.3, wizard: 0.2, viking: 0.3, santa: 0.3,
+    pirate: 0.2, chef: 0.24, propeller: 0.34, beret: 0.2, grad: 0.08 };
+
+  // The Worker runs the same checks (keep them in step). "outfit" was the one
+  // hat-and-top colour before 2026-12-02: old looks get it for both. photo is
+  // the Worker's version stamp of their upload; only the Worker sets it.
   function sanitize(l) {
     l = l || {};
-    return { color: COLORS[l.color] ? l.color : '', hat: HATS[l.hat] ? l.hat : 'none',
-      top: TOPS[l.top] ? l.top : 'none', outfit: COLORS[l.outfit] ? l.outfit : 'red',
-      move: MOVES[l.move] ? l.move : 'none', text: COLORS[l.text] ? l.text : '' };
+    const col = (v, d) => COLORS[v] ? v : d;
+    const old = COLORS[l.outfit] ? l.outfit : 'red';
+    const ph = Number(l.photo);
+    return { color: col(l.color, ''), text: col(l.text, ''),
+      head: HEADS[l.head] ? l.head : 'twitch', skin: SKINS[l.skin] || COLORS[l.skin] ? l.skin : 'peach',
+      photo: Number.isSafeInteger(ph) && ph > 0 ? ph : 0,
+      hat: HATS[l.hat] ? l.hat : 'none', hatColor: col(l.hatColor, old),
+      top: TOPS[l.top] ? l.top : 'none', topColor: col(l.topColor, old),
+      pants: PANTS[l.pants] ? l.pants : 'none', pantsColor: col(l.pantsColor, 'blue'),
+      shoes: SHOES[l.shoes] ? l.shoes : 'none', shoesColor: col(l.shoesColor, 'black'),
+      move: MOVES[l.move] ? l.move : 'none' };
   }
   function shade(hex, f) {
     const n = parseInt(hex.slice(1), 16);
@@ -61,7 +88,6 @@
   }
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const ease = k => k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-  const short = (s, n) => { s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
 
   // ── poses ──────────────────────────────────────────────────────────────────
   // Angles in radians from straight down, positive = the way they face.
@@ -90,7 +116,11 @@
   // mover's head diameters ahead of their middle; power: how hard.
   const MOVE = {
     kick:       { ms: 1150, hit: [0.26, 0.6],  reach: [0.1, 1.15], power: 1,   go: 0.7 },
-    doublejump: { ms: 1400, hit: [0.3, 0.75],  reach: [-0.5, 0.7], power: 0.8, go: 1 },
+    doublejump: { ms: 1400, hit: [0.3, 0.75],  reach: [-0.5, 0.7], power: 0.8, go: 1, both: true },
+    // both: knocks away from them whichever side; up/side scale the launch.
+    spinkick:   { ms: 1300, hit: [0.22, 0.72], reach: [-1.15, 1.15], power: 1.1, go: 0.8, both: true },
+    uppercut:   { ms: 1250, hit: [0.36, 0.6],  reach: [0.05, 1.1], power: 1.2, go: 0.75, up: 1.6, side: 0.4 },
+    pound:      { ms: 1600, hit: [0.6, 0.76],  reach: [-1.7, 1.7], power: 1.15, go: 1, both: true },
     punch:      { ms: 1700, hit: [0.46, 0.68], reach: [0.1, 1.35], power: 1.5, go: 1.8 },
     slide:      { ms: 1500, hit: [0.05, 0.85], reach: [0, 1.05],   power: 1.1, go: 2.2 },
   };
@@ -99,6 +129,7 @@
   const TUCK = { lean: 0.3, tA: 1.6, kA: 2.4, tB: 1.4, kB: 2.3, uA: 1.0, fA: 2.0, uB: 1.0, fB: 2.0 };
   const WIND = { lean: -0.35, tA: 0.5, kA: 0.7, tB: -0.5, kB: 0.2, uA: -1.9, fA: -0.6, uB: 1.3, fB: 1.7 };
   const PUNCH = { lean: 0.55, tA: 1.0, kA: 0.9, tB: -0.9, kB: 0.05, uA: 1.62, fA: 1.58, uB: -0.8, fB: -0.2 };
+  const UPPER = { lean: -0.15, tA: 0.3, kA: 0.1, tB: -0.3, kB: 0.6, uA: 2.8, fA: 2.95, uB: -0.6, fB: -0.2 };
   const LAND = { lean: 0.3, tA: 1.05, kA: 1.95, tB: 0.45, kB: 1.7, uA: 1.3, fA: 1.0, uB: -1.1, fB: -0.6 };
   const SLIDE = { lean: -0.55, tA: 1.45, kA: 0.05, tB: 0.35, kB: 1.9, uA: 2.5, fA: 2.7, uB: -1.2, fB: -1.5 };
 
@@ -135,6 +166,31 @@
         o.vx = 4.5 * (1 - (k - 0.25) / 0.65);
         o.fx = 'dust';
       } else o.P = mix(SLIDE, base, (k - 0.9) / 0.1);
+    } else if (name === 'uppercut') {
+      if (k < 0.35) o.P = mix(base, LAND, ease(k / 0.35));
+      else if (k < 0.8) {
+        const u = (k - 0.35) / 0.45;
+        o.P = mix(LAND, UPPER, Math.min(1, u * 4));
+        o.lift = Math.sin(u * Math.PI) * 0.7;
+        o.vx = u < 0.3 ? 2.5 : 0;
+        if (u < 0.45) o.fx = 'swish';
+      } else o.P = mix(UPPER, base, ease((k - 0.8) / 0.2));
+    } else if (name === 'spinkick') {
+      // Spun round on one foot: the facing flips back and forth, leg out.
+      if (k < 0.2) o.P = mix(base, CHAMBER, ease(k / 0.2));
+      else if (k < 0.75) {
+        o.P = mix(CHAMBER, KICK, Math.min(1, (k - 0.2) / 0.06));
+        o.face = Math.floor((k - 0.2) / 0.07) % 2 ? -1 : 1;
+        o.lift = 0.08; o.fx = 'swish';
+      } else o.P = mix(KICK, base, ease((k - 0.75) / 0.25));
+    } else if (name === 'pound') {
+      // Up high, a flip at the top, then a slam that knocks over both sides.
+      if (k < 0.15) o.P = mix(base, LAND, ease(k / 0.15));
+      else if (k < 0.45) { const u = (k - 0.15) / 0.3; o.P = mix(LAND, JUMP, Math.min(1, u * 3)); o.lift = 1.8 * Math.sin(u * Math.PI / 2); }
+      else if (k < 0.55) { const u = (k - 0.45) / 0.1; o.P = mix(JUMP, TUCK, Math.min(1, u * 3)); o.lift = 1.8; o.rot = 360 * ease(u); }
+      else if (k < 0.62) { const u = (k - 0.55) / 0.07; o.P = mix(TUCK, LAND, u); o.lift = 1.8 * (1 - u * u); }
+      else if (k < 0.8) { o.P = LAND; o.fx = 'slam'; }
+      else o.P = mix(LAND, base, ease((k - 0.8) / 0.2));
     }
     return o;
   }
@@ -190,7 +246,7 @@
     const dk = shade(c, 0.62), cr = '#E8E2D6', sv = '#A8B0B8';
     switch (hat) {
       case 'cap': return [
-        ['M0.1 0.36 C0.08 -0.08 0.92 -0.08 0.9 0.36 Z', c],
+        ['M0.01 0.38 C-0.01 -0.12 1.01 -0.12 0.99 0.38 Z', c],
         ['M0.52 0.33 L1.14 0.36 Q1.13 0.44 1.0 0.44 L0.52 0.41 Z', dk],
         ['M0.46 0.03 a0.04 0.04 0 1 0 0.08 0 a0.04 0.04 0 1 0 -0.08 0', dk]];
       case 'cowboy': return [
@@ -202,7 +258,7 @@
         ['M0.23 0.0 L0.77 0.0 L0.78 0.11 L0.22 0.11 Z', dk],
         ['M0.02 0.13 Q0.5 0.25 0.98 0.13 L0.98 0.2 Q0.5 0.32 0.02 0.2 Z', c]];
       case 'beanie': return [
-        ['M0.06 0.36 C0.03 -0.14 0.97 -0.14 0.94 0.36 Z', c],
+        ['M0.02 0.36 C-0.01 -0.16 1.01 -0.16 0.98 0.36 Z', c],
         ['M0.03 0.25 Q0.5 0.36 0.97 0.25 L0.97 0.4 Q0.5 0.5 0.03 0.4 Z', dk],
         ['M0.39 -0.09 a0.11 0.11 0 1 0 0.22 0 a0.11 0.11 0 1 0 -0.22 0', cr]];
       case 'party': return [
@@ -220,10 +276,67 @@
       case 'viking': return [
         ['M0.13 0.18 Q-0.14 0.08 -0.1 -0.26 Q0.0 0.02 0.22 0.07 Z', cr],
         ['M0.87 0.18 Q1.14 0.08 1.1 -0.26 Q1.0 0.02 0.78 0.07 Z', cr],
-        ['M0.06 0.34 C0.05 -0.1 0.95 -0.1 0.94 0.34 Z', sv],
+        ['M0.03 0.34 C0.02 -0.12 0.98 -0.12 0.97 0.34 Z', sv],
         ['M0.03 0.25 Q0.5 0.37 0.97 0.25 L0.97 0.36 Q0.5 0.48 0.03 0.36 Z', c]];
+      case 'santa': return [
+        ['M0.06 0.3 Q0.2 -0.25 0.6 -0.2 Q0.95 -0.15 1.12 0.2 L0.94 0.3 Z', c],
+        ['M0.0 0.24 Q0.5 0.36 1.0 0.24 L1.0 0.38 Q0.5 0.5 0.0 0.38 Z', cr],
+        ['M1.03 0.2 a0.09 0.09 0 1 0 0.18 0 a0.09 0.09 0 1 0 -0.18 0', cr]];
+      case 'pirate': return [
+        ['M-0.15 0.22 Q0.05 -0.05 0.25 0.05 Q0.5 -0.35 0.75 0.05 Q0.95 -0.05 1.15 0.22 Q0.5 0.36 -0.15 0.22 Z', c],
+        ['M0.43 0.02 a0.07 0.07 0 1 0 0.14 0 a0.07 0.07 0 1 0 -0.14 0', cr],
+        ['M0.38 0.13 L0.62 0.07 M0.38 0.07 L0.62 0.13', cr, true]];
+      case 'chef': return [
+        ['M0.1 0.2 L0.22 0.0 Q0.0 -0.1 0.12 -0.32 Q0.25 -0.5 0.42 -0.38 Q0.5 -0.58 0.66 -0.42 Q0.9 -0.5 0.92 -0.26 Q1.0 -0.06 0.78 0.0 L0.9 0.2 Z', c],
+        ['M0.04 0.16 L0.96 0.16 L0.96 0.3 L0.04 0.3 Z', dk]];
+      case 'propeller': return [
+        ['M0.01 0.38 C-0.01 -0.12 1.01 -0.12 0.99 0.38 Z', c],
+        ['M0.5 0.03 L0.5 -0.15', dk, true],
+        ['M0.5 -0.17 L0.16 -0.25 Q0.13 -0.14 0.5 -0.15 L0.84 -0.09 Q0.87 -0.2 0.5 -0.17 Z', '#F2D03B']];
+      case 'catears': return [
+        ['M0.08 0.26 L0.14 -0.2 L0.44 0.08 Z', c],
+        ['M0.56 0.08 L0.86 -0.2 L0.92 0.26 Z', c],
+        ['M0.17 0.14 L0.2 -0.07 L0.34 0.07 Z', '#F15BB5'],
+        ['M0.66 0.07 L0.8 -0.07 L0.83 0.14 Z', '#F15BB5']];
+      case 'halo': return [
+        ['M0.14 -0.2 a0.36 0.1 0 1 0 0.72 0 a0.36 0.1 0 1 0 -0.72 0', c, true]];
+      case 'beret': return [
+        ['M-0.04 0.24 Q-0.02 -0.08 0.5 -0.07 Q1.04 -0.05 1.03 0.18 Q0.5 0.34 -0.04 0.24 Z', c],
+        ['M0.5 -0.07 L0.53 -0.15', dk, true]];
+      case 'grad': return [
+        ['M0.2 0.06 L0.22 0.3 Q0.5 0.37 0.78 0.3 L0.8 0.06 Z', dk],
+        ['M-0.12 0.02 L0.5 -0.18 L1.12 0.02 L0.5 0.2 Z', c],
+        ['M0.5 0.01 L0.96 0.07 L0.98 0.34', '#F2D03B', true]];
     }
     return [];
+  }
+
+  // Drawn faces, in a 100 x 100 box on the head. c circle, e ellipse, p a
+  // line, f a filled shape; w = white with an outline, k = pink.
+  const FACES = {
+    smile: [['c', 37, 42, 5.5], ['c', 63, 42, 5.5], ['p', 'M32 60 Q50 76 68 60']],
+    grin: [['c', 37, 40, 5.5], ['c', 63, 40, 5.5], ['f', 'M28 56 Q50 90 72 56 Z'], ['fw', 'M31 58 L69 58 L66 65 L34 65 Z']],
+    cool: [['f', 'M19 35 H47 V43 Q46 56 33 56 Q20 56 19 43 Z'], ['f', 'M53 35 H81 V43 Q80 56 67 56 Q54 56 53 43 Z'],
+      ['p', 'M46 39 H54'], ['p', 'M38 69 Q52 75 64 64']],
+    wink: [['c', 37, 42, 5.5], ['p', 'M55 44 Q63 36 71 44'], ['p', 'M32 60 Q50 76 68 60']],
+    angry: [['p', 'M25 29 L46 38'], ['p', 'M75 29 L54 38'], ['c', 37, 46, 5], ['c', 63, 46, 5], ['p', 'M34 73 Q50 60 66 73']],
+    shocked: [['cw', 36, 41, 10], ['cw', 64, 41, 10], ['c', 36, 42, 4.5], ['c', 64, 42, 4.5], ['e', 50, 70, 8, 10]],
+    sleepy: [['p', 'M27 44 Q36 51 45 44'], ['p', 'M55 44 Q64 51 73 44'], ['p', 'M43 67 Q50 71 57 67']],
+    silly: [['c', 37, 40, 5.5], ['c', 63, 40, 5.5], ['fk', 'M45 63 Q44 82 53 82 Q62 82 61 63 Z'], ['p', 'M31 58 Q50 74 69 58']],
+  };
+  function faceSvg(name) {
+    const sv = svgEl('svg', { viewBox: '0 0 100 100', width: '100%', height: '100%' });
+    sv.style.position = 'absolute'; sv.style.left = '0'; sv.style.top = '0';
+    const ink = '#1B1B1B';
+    (FACES[name] || []).forEach(([t, a, b, c, d]) => {
+      let e;
+      if (t === 'c' || t === 'cw') e = svgEl('circle', { cx: a, cy: b, r: c, fill: t === 'cw' ? '#FFFFFF' : ink, stroke: ink, 'stroke-width': t === 'cw' ? 3 : 0 });
+      else if (t === 'e') e = svgEl('ellipse', { cx: a, cy: b, rx: c, ry: d, fill: ink });
+      else if (t === 'p') e = svgEl('path', { d: a, fill: 'none', stroke: ink, 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+      else e = svgEl('path', { d: a, fill: t === 'fw' ? '#FFFFFF' : t === 'fk' ? '#F15BB5' : ink, stroke: ink, 'stroke-width': t === 'f' ? 0 : 3, 'stroke-linejoin': 'round' });
+      sv.appendChild(e);
+    });
+    return sv;
   }
 
   function create(person, size, look) {
@@ -236,8 +349,11 @@
       : person.kind === 'guest' ? '#7AB3E8' : person.kind === 'kick' ? '#53FC18'
       : person.dummy ? '#8C867B' : '#C9A84C';
     const farC = shade(base, 0.62), line = isDark(base) ? 'rgba(255,255,255,.6)' : 'rgba(0,0,0,.8)';
-    const oc = COLORS[look.outfit][1], ocFar = shade(oc, 0.72), ocDark = shade(oc, 0.6);
-    const ocLine = isDark(oc) ? 'rgba(255,255,255,.45)' : 'rgba(0,0,0,.75)';
+    const lineFor = c => isDark(c) ? 'rgba(255,255,255,.45)' : 'rgba(0,0,0,.75)';
+    const oc = COLORS[look.topColor][1], ocFar = shade(oc, 0.72), ocDark = shade(oc, 0.6), ocLine = lineFor(oc);
+    const hc = COLORS[look.hatColor][1], hcLine = lineFor(hc);
+    const pc = COLORS[look.pantsColor][1], pcFar = shade(pc, 0.72), pcLine = lineFor(pc);
+    const zc = COLORS[look.shoesColor][1], zcFar = shade(zc, 0.72), zcLine = lineFor(zc);
 
     const el = div('rpp-sp' + (vip ? ' vip' : ''));
     el.style.width = bw + 'px';
@@ -252,21 +368,41 @@
       P[name] = svgEl('path', Object.assign({ fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, attrs));
       svg.appendChild(P[name]);
     };
-    const top = look.top;
-    const sleeves = top === 'tshirt' || top === 'jacket' || top === 'hoodie';
-    const sleeveW = big * 0.17;
+    const top = look.top, pants = look.pants, shoes = look.shoes;
+    const sleeves = ['tshirt', 'jersey', 'jacket', 'suit', 'hoodie'].includes(top);
+    const shortSleeves = top === 'tshirt' || top === 'jersey';
+    const sleeveW = big * 0.17, pantsW = big * 0.17, shoeW = big * 0.13;
     if (top === 'cape') path('cape', { fill: oc, stroke: ocLine, 'stroke-width': 2 });
     if (top === 'hoodie') path('hood', { fill: ocFar, stroke: ocLine, 'stroke-width': 2 });
     path('ol', { stroke: line, 'stroke-width': sw + 5 });
     path('far', { stroke: farC, 'stroke-width': sw });
+    if (pants !== 'none') {
+      path('farPantsOl', { stroke: pcLine, 'stroke-width': pantsW + 4 });
+      path('farPants', { stroke: pcFar, 'stroke-width': pantsW });
+    }
+    if (shoes !== 'none') {
+      path('farShoeOl', { stroke: zcLine, 'stroke-width': shoeW + 4 });
+      path('farShoe', { stroke: zcFar, 'stroke-width': shoeW });
+    }
     if (sleeves) {
       path('farSleeveOl', { stroke: ocLine, 'stroke-width': sleeveW + 4 });
       path('farSleeve', { stroke: ocFar, 'stroke-width': sleeveW });
     }
     path('trunk', { stroke: base, 'stroke-width': sw });
+    if (pants !== 'none') {
+      path('pantsOl', { stroke: pcLine, 'stroke-width': pantsW + 4 });
+      path('pants', { stroke: pc, 'stroke-width': pantsW });
+    }
+    if (shoes !== 'none') {
+      path('shoeOl', { stroke: zcLine, 'stroke-width': shoeW + 4 });
+      path('shoe', { stroke: zc, 'stroke-width': shoeW });
+    }
     if (top !== 'none' && top !== 'cape') {
       path('shirt', { fill: oc, stroke: ocLine, 'stroke-width': 2 });
-      path('detail', { stroke: ocDark, 'stroke-width': Math.max(2, big * 0.035) });
+      const contrast = isDark(oc) || oc === '#E0483E' ? '#FFFFFF' : '#262626';
+      path('detail', top === 'suit' ? { stroke: oc === '#E0483E' ? '#262626' : '#E0483E', 'stroke-width': Math.max(3, big * 0.07) }
+        : top === 'jersey' ? { stroke: contrast, 'stroke-width': Math.max(3, big * 0.055) }
+        : { stroke: ocDark, 'stroke-width': Math.max(2, big * 0.035) });
     }
     path('armOl', { stroke: line, 'stroke-width': sw + 5 });
     path('arm', { stroke: base, 'stroke-width': sw });
@@ -279,12 +415,18 @@
     av.style.width = av.style.height = big + 'px';
     av.style.left = Math.round((bw - big) / 2) + 'px';
     av.style.borderColor = base;
-    if (person.img) av.style.backgroundImage = `url("${person.img}")`;
+    const photo = look.head === 'photo' && person.photo;
+    if (FACES[look.head] && !person.dummy) {
+      av.style.background = (SKINS[look.skin] || COLORS[look.skin])[1];
+      av.appendChild(faceSvg(look.head));
+    } else if (photo || person.img) av.style.backgroundImage = `url("${photo || person.img}")`;
     else if (person.dummy) av.style.background = '#2A2722';
     else {
       av.classList.add('letter'); av.style.fontSize = Math.round(big * 0.55) + 'px';
       av.textContent = (String(person.name || '?')[0] || '?').toUpperCase();
     }
+    const cut = HAT_CUT[look.hat];
+    if (cut) av.style.clipPath = `polygon(-60% ${Math.round(cut * big)}px, 160% ${Math.round(cut * big)}px, 160% 160%, -60% 160%)`;
     fig.appendChild(av);
 
     let hatG = null;
@@ -293,10 +435,10 @@
       hs.style.left = Math.round((bw - big) / 2 - big * 0.5) + 'px';
       hs.style.top = -big + 'px';
       hatG = svgEl('g', {});
-      hatParts(look.hat, oc).forEach(([d, fill, lineOnly]) => {
+      hatParts(look.hat, hc).forEach(([d, fill, lineOnly]) => {
         hatG.appendChild(svgEl('path', lineOnly
           ? { d, fill: 'none', stroke: fill, 'stroke-width': 0.05, 'stroke-linecap': 'round' }
-          : { d, fill, stroke: ocLine, 'stroke-width': 0.03, 'stroke-linejoin': 'round' }));
+          : { d, fill, stroke: hcLine, 'stroke-width': 0.03, 'stroke-linejoin': 'round' }));
       });
       hs.appendChild(hatG);
       fig.appendChild(hs);
@@ -309,9 +451,11 @@
       b.style.top = -Math.round(big * 0.42 + up) + 'px';
       fig.appendChild(b);
     }
-    // The name sits under the feet, in the colour they picked (white unless
-    // they did) with a black outline, no box (by request, 2026-12-02).
+    // The name sits a little under the feet, whole (no "…"), in the colour
+    // they picked (white unless they did) with a black outline, no box (by
+    // request, 2026-12-02).
     const fs = Math.min(36, Math.max(18, Math.round(size * 0.27)));
+    const nameGap = Math.round(fs * 0.35);
     const lift = Math.round((vip ? big * 0.46 : 0) + up + 8);
     let tag = null, tagAt = -1;
     if (!person.dummy && person.name) {
@@ -325,7 +469,7 @@
       }
       sh.push(`0 0 ${o * 2}px rgba(0,0,0,.7)`);
       tag.style.textShadow = sh.join(',');
-      tag.textContent = short(person.name, 16);
+      tag.textContent = String(person.name);
       el.appendChild(tag);
     }
 
@@ -355,12 +499,28 @@
         P.trunk.setAttribute('d', trunkD);
         P.armOl.setAttribute('d', armD);
         P.arm.setAttribute('d', armD);
+        const lerp = (a, b, k) => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k });
+        if (P.pants) {
+          const leg = (k, ft) => pants === 'shorts'
+            ? `M${f(hip)}L${f(lerp(hip, k, 0.75))}` : `M${f(hip)}L${f(k)}L${f(lerp(k, ft, 0.85))}`;
+          const a = leg(kA, fA), b = leg(kB, fB);
+          P.pantsOl.setAttribute('d', a); P.pants.setAttribute('d', a);
+          P.farPantsOl.setAttribute('d', b); P.farPants.setAttribute('d', b);
+        }
+        if (P.shoe) {
+          const toe = ft => ({ x: ft.x + dir * D * 0.13, y: ft.y });
+          const sh_ = (k, ft) => shoes === 'boots'
+            ? `M${f(lerp(k, ft, 0.6))}L${f(ft)}L${f(toe(ft))}` : `M${f(ft)}L${f(toe(ft))}`;
+          const a = sh_(kA, fA), b = sh_(kB, fB);
+          P.shoeOl.setAttribute('d', a); P.shoe.setAttribute('d', a);
+          P.farShoeOl.setAttribute('d', b); P.farShoe.setAttribute('d', b);
+        }
         // Along the torso and across it, for the clothes.
         const len = Math.hypot(hip.x - neck.x, hip.y - neck.y) || 1;
         const u = { x: (hip.x - neck.x) / len, y: (hip.y - neck.y) / len }, n = { x: -u.y, y: u.x };
         const pt = (b, a, wn, wu) => ({ x: b.x + n.x * wn * D + u.x * (wu || 0) * D, y: b.y + n.y * wn * D + u.y * (wu || 0) * D });
         if (sleeves) {
-          const sl = (s, e, h) => top === 'tshirt'
+          const sl = (s, e, h) => shortSleeves
             ? `M${f(s)}L${f({ x: s.x + (e.x - s.x) * 0.45, y: s.y + (e.y - s.y) * 0.45 })}`
             : `M${f(s)}L${f(e)}L${f({ x: e.x + (h.x - e.x) * 0.7, y: e.y + (h.y - e.y) * 0.7 })}`;
           const a = sl(sh, eA, hA), b = sl(sh, eB, hB);
@@ -368,7 +528,7 @@
           P.farSleeveOl.setAttribute('d', b); P.farSleeve.setAttribute('d', b);
         }
         if (P.shirt) {
-          const wT = 0.18, wB = 0.15;
+          const wT = top === 'tank' ? 0.12 : 0.18, wB = top === 'tank' ? 0.12 : 0.15;
           const tl = pt(neck, 0, wT, 0.02), tr = pt(neck, 0, -wT, 0.02);
           const bl = pt(hip, 0, wB, 0.07), br = pt(hip, 0, -wB, 0.07);
           const dome = pt(neck, 0, 0, -0.08);
@@ -378,8 +538,13 @@
             P.shirt.setAttribute('d', `M${f(tl)}L${f(ml)}L${f(nl)}L${f(bl)}ZM${f(tr)}L${f(mr)}L${f(nr)}L${f(br)}Z`);
             P.detail.setAttribute('d', '');
           } else {
-            P.shirt.setAttribute('d', `M${f(tl)}Q${f(dome)} ${f(tr)}L${f(br)}L${f(bl)}Z`);
-            if (top === 'jacket') P.detail.setAttribute('d', `M${f(pt(neck, 0, 0, 0.04))}L${f(pt(hip, 0, 0, 0.06))}`);
+            if (top === 'dress') {
+              const hl = pt(hip, 0, 0.32, 0.3), hr = pt(hip, 0, -0.32, 0.3);
+              P.shirt.setAttribute('d', `M${f(tl)}Q${f(dome)} ${f(tr)}L${f(br)}L${f(hr)}Q${f(pt(hip, 0, 0, 0.36))} ${f(hl)}L${f(bl)}Z`);
+            } else P.shirt.setAttribute('d', `M${f(tl)}Q${f(dome)} ${f(tr)}L${f(br)}L${f(bl)}Z`);
+            if (top === 'suit') P.detail.setAttribute('d', `M${f(pt(neck, 0, 0, 0.05))}L${f(pt(neck, 0, 0, 0.3))}`);
+            else if (top === 'jersey') P.detail.setAttribute('d', `M${f(pt(neck, 0, 0.17, 0.16))}L${f(pt(neck, 0, -0.17, 0.16))}`);
+            else if (top === 'jacket') P.detail.setAttribute('d', `M${f(pt(neck, 0, 0, 0.04))}L${f(pt(hip, 0, 0, 0.06))}`);
             else if (top === 'hoodie') P.detail.setAttribute('d',
               `M${f(pt(neck, 0, 0.06, 0.04))}L${f(pt(neck, 0, 0.06, 0.2))}M${f(pt(neck, 0, -0.06, 0.04))}L${f(pt(neck, 0, -0.06, 0.2))}`);
             else P.detail.setAttribute('d', '');
@@ -403,13 +568,13 @@
         }
         lastDir = dir;
         this.pts = { hA, fA, fB, neck };
-        return Math.max(fA.y, fB.y) + sw / 2;
+        return Math.max(fA.y, fB.y) + (P.shoe ? shoeW / 2 + 2 : sw / 2);
       },
       rotate(deg) { fig.style.transform = deg ? `rotate(${deg.toFixed(1)}deg)` : ''; },
       // Where the name goes, in px below the top of the head.
       nameAt(px) {
         if (!tag) return;
-        const v = Math.round(px);
+        const v = Math.round(px + nameGap);
         if (v !== tagAt) { tagAt = v; tag.style.top = v + 'px'; }
       },
     };
@@ -497,12 +662,13 @@
   Stage.prototype.knock = function (s, by, power) {
     // Farther the bigger the hitter is than them.
     const ratio = clamp(by.big / s.big, 0.35, 4), sc = this.scale;
-    const dir = by.move && by.move.name === 'doublejump'
-      ? ((s.x + s.bw / 2) >= (by.x + by.bw / 2) ? 1 : -1) : by.dir;
+    const M = by.move && MOVE[by.move.name];
+    const dir = M && M.both ? ((s.x + s.bw / 2) >= (by.x + by.bw / 2) ? 1 : -1) : by.dir;
+    const side = (M && M.side) || 1, upK = (M && M.up) || 1;
     // They turn to face the hitter and go backwards, flipping head over heels.
     s.dir = -dir;
-    s.fly = { vx: dir * (460 + 180 * rand()) * power * ratio * sc,
-      vy: (900 + 250 * rand()) * power * Math.sqrt(ratio) * sc, vr: dir * (540 + 360 * rand()) };
+    s.fly = { vx: dir * (460 + 180 * rand()) * power * ratio * sc * side,
+      vy: (900 + 250 * rand()) * power * Math.sqrt(ratio) * sc * upK, vr: dir * (540 + 360 * rand()) };
     s.move = null; s.down = null; s.jumpT = -1; s.air = Math.max(s.air, 1);
     const g = s.fig;
     this.burst('pop', s.x + s.bw / 2, this._top(s) + g.big * 0.9, by.big * 1.2, dir);
@@ -535,13 +701,13 @@
         if (s.y < g.top) { s.y = g.top; s.vy = Math.abs(s.vy); }
         if (s.y > A.H - g.h - g.big * 0.5) { s.y = A.H - g.h - g.big * 0.5; s.vy = -Math.abs(s.vy); }
         s.phase += dt * 11;
-        g.nameAt(g.draw(flyPose(s.phase), s.vx < 0 ? -1 : 1, t, 0.8) + 2);
+        g.nameAt(g.draw(flyPose(s.phase), s.vx < 0 ? -1 : 1, t, 0.8));
         g.rotate(0);
         s.drawTop = s.y;
         g.el.style.transform = `translate(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px)`;
         continue;
       }
-      let P, lift = 0, flow = s.act;
+      let P, lift = 0, flow = s.act, face = 1;
       if (s.drop) {
         // Falling in from the top, arms up; landing knocks over anyone under them.
         const Dr = s.drop;
@@ -606,7 +772,7 @@
         if (k >= 1) { s.move.done = true; }
         if (s.move) {
           const o = movePose(s.move.name, Math.min(k, 0.999), idlePose(t, false), t);
-          P = o.P; lift = o.lift * D; rot = o.rot * s.dir; flow = 0.6 + o.vx / 10;
+          P = o.P; lift = o.lift * D; rot = o.rot * s.dir; flow = 0.6 + o.vx / 10; face = o.face || 1;
           s.x = clamp(s.x + s.dir * o.vx * D * dt, lo, hi);
           s.fxKind = o.fx;
           if (hitting) {
@@ -667,7 +833,7 @@
         flow = s.act;
         s.fxKind = null;
       }
-      const foot = g.draw(P, s.dir, t, flow);
+      const foot = g.draw(P, s.dir * face, t, flow);
       g.rotate(rot);
       // Upright, the lower foot is on the ground; turned over, the middle of
       // the body sits just above it.
@@ -678,7 +844,7 @@
       s.drawTop = y;
       // Under the feet (in the air too); lying down, on the ground.
       const fn = s.fly ? 0 : fr;
-      g.nameAt(foot * (1 - fn) + (A.ground - y) * fn + 2);
+      g.nameAt(foot * (1 - fn) + (A.ground - y) * fn);
       g.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
       this._fx(s, x, y, t);
     }
@@ -698,7 +864,18 @@
     } else if (s.fx.fire) { s.fx.fire.remove(); s.fx.fire = null; }
     if (kind === 'blast' && !s.blasted) { s.blasted = true; this.burst('blast', x + p.hA.x + s.dir * D * 0.5, y + p.hA.y, D, s.dir); }
     if (kind !== 'blast' && kind !== 'charge') s.blasted = false;
-    if (kind === 'swish' && !s.swished) { s.swished = true; this.burst('swish', x + p.fA.x, y + p.fA.y, D, s.dir); }
+    if (kind === 'swish' && !s.swished) {
+      s.swished = true;
+      const at = s.move && s.move.name === 'uppercut' ? p.hA : p.fA;
+      this.burst('swish', x + at.x, y + at.y, D, s.dir);
+    }
+    if (kind === 'slam' && !s.slammed) {
+      s.slammed = true;
+      const gx = x + s.bw / 2, gy = y + Math.max(p.fA.y, p.fB.y);
+      for (let i = 0; i < 3; i++) { this.burst('dust', gx, gy, D * 1.6, 1); this.burst('dust', gx, gy, D * 1.6, -1); }
+      this.burst('pop', gx, gy, D * 1.4, 1);
+    }
+    if (kind !== 'slam') s.slammed = false;
     if (kind !== 'swish') s.swished = false;
     if (kind === 'dust' && (!s.dustAt || t - s.dustAt > 45)) {
       s.dustAt = t;
@@ -711,6 +888,6 @@
     }
   };
 
-  root.RPPGuy = { BODY, LEGS, COLORS, HATS, TOPS, MOVES, MOVE, sanitize, create, Stage,
+  root.RPPGuy = { BODY, LEGS, COLORS, SKINS, HEADS, HATS, TOPS, PANTS, SHOES, MOVES, MOVE, FACES, sanitize, create, Stage,
     poses: { runPose, idlePose, flyPose, mix, JUMP }, movePose };
 })(window);

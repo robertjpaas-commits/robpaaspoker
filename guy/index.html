@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Your guy &middot; RobPaasPoker</title>
-  <meta name="description" content="Subs of RobPaasPoker on Twitch get a stick figure on stream. Pick its colour, hat, top and move.">
+  <meta name="description" content="Subs of RobPaasPoker on Twitch get a stick figure on stream. Give it a face or your photo, a hat, pants, shoes and a move.">
   <link rel="canonical" href="https://robpaaspoker.com/guy/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Your guy &middot; RobPaasPoker">
-  <meta property="og:description" content="Subs get a stick figure on stream. Pick its colour, hat, top and move.">
+  <meta property="og:description" content="Subs get a stick figure on stream. Give it a face or your photo, a hat, pants, shoes and a move.">
   <meta property="og:url" content="https://robpaaspoker.com/guy/">
   <link rel="icon" type="image/png" href="../favicon.png">
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
@@ -19,7 +19,17 @@
        the stream. The figure is drawn by rpp_guy.js, a copy of the overlay's
        own (Stream Assets\HTML Files\rpp_guy.js); the guys Worker
        (C:\StreamScripts\guys-relay) keeps the PINs and looks. */
-    .guy-intro { margin: 8px auto 0; max-width: 56ch; font-size: 15px; color: var(--ink-muted); text-align: center; }
+    .guy-label { margin: 32px 0 0; font: 600 11px var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-subtle); }
+    .guy-label .suit { color: var(--gold); margin-right: 4px; }
+    .guy-title { margin: 12px 0 0; font-family: var(--font-display); font-size: 48px; font-weight: 600; line-height: 1.05;
+      letter-spacing: -0.01em; color: var(--ink); }
+    .guy-lead { margin: 16px auto 0; max-width: 50ch; font-size: 17px; line-height: 1.6; color: var(--ink-muted); }
+    /* A few guys running and fighting under the header, on the gold line. */
+    .hero-stage { position: relative; height: 180px; margin: 0 0 32px; overflow: hidden; border-bottom: 1px solid var(--gold-dim); }
+    .sub { margin-top: 12px; }
+    .sub-title { font-size: 12px; color: var(--ink-faint); margin-bottom: 8px; }
+    .photo-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 12px; }
+    .photo-row .note { margin: 0; }
     .field { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; }
     .field label { font-size: 13px; font-weight: 500; color: var(--ink-subtle); }
     .field input {
@@ -86,6 +96,8 @@
     @media (max-width: 760px) {
       .editor { grid-template-columns: 1fr; }
       .stage { height: 300px; }
+      .guy-title { font-size: 38px; }
+      .hero-stage { height: 150px; }
     }
   </style>
 </head>
@@ -103,9 +115,12 @@
         <a class="social-icon kick" href="https://kick.com/robpaaspoker" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/kick/000000" alt="Kick" loading="lazy"></a>
         <a class="social-icon discord" href="https://discord.gg/Pz7nrhqhHF" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/discord/FFFFFF" alt="Discord" loading="lazy"></a>
       </nav>
-      <h1 class="page-title">Your guy</h1>
-      <p class="guy-intro">Every Twitch sub gets a stick figure on stream, with their Twitch picture for a head. It grows the longer you stay subbed. Dress yours here.</p>
+      <p class="guy-label"><span class="suit">&spades;</span> For Twitch subs</p>
+      <h1 class="guy-title">Your guy on stream</h1>
+      <p class="guy-lead">Every sub gets a stick figure along the bottom of Rob's stream. It drops in when you join chat, grows every month you stay subbed, and knocks the other guys flying. Dress yours here.</p>
     </header>
+
+    <div class="hero-stage" id="hero" aria-hidden="true"></div>
 
     <!-- Sign in: Twitch name, then a new PIN or the one they made. -->
     <section class="card" id="signin">
@@ -149,11 +164,30 @@
           </div>
         </div>
         <div>
+          <div class="group">
+            <div class="group-title">Head</div><div class="chips" id="g-head"></div>
+            <div class="photo-row" id="photo-row" hidden>
+              <button class="secondary" type="button" id="photo-pick">Upload a photo</button>
+              <button class="quiet" type="button" id="photo-drop" hidden>Remove photo</button>
+              <input type="file" id="photo-file" accept="image/*" hidden>
+              <p class="note" id="photo-note">It shows on stream, so keep it friendly.</p>
+            </div>
+            <div class="sub" id="sub-skin"><div class="sub-title">Face colour</div><div class="chips" id="g-skin"></div></div>
+          </div>
           <div class="group"><div class="group-title">Body colour</div><div class="chips" id="g-color"></div></div>
           <div class="group"><div class="group-title">Name colour</div><div class="chips" id="g-text"></div></div>
-          <div class="group"><div class="group-title">Hat</div><div class="chips" id="g-hat"></div></div>
-          <div class="group"><div class="group-title">Top</div><div class="chips" id="g-top"></div></div>
-          <div class="group" id="outfit-group"><div class="group-title">Hat and top colour</div><div class="chips" id="g-outfit"></div></div>
+          <div class="group">
+            <div class="group-title">Hat</div><div class="chips" id="g-hat"></div>
+            <div class="sub" id="sub-hatColor"><div class="sub-title">Hat colour</div><div class="chips" id="g-hatColor"></div></div>
+          </div>
+          <div class="group">
+            <div class="group-title">Pants</div><div class="chips" id="g-pants"></div>
+            <div class="sub" id="sub-pantsColor"><div class="sub-title">Pants colour</div><div class="chips" id="g-pantsColor"></div></div>
+          </div>
+          <div class="group">
+            <div class="group-title">Shoes</div><div class="chips" id="g-shoes"></div>
+            <div class="sub" id="sub-shoesColor"><div class="sub-title">Shoe colour</div><div class="chips" id="g-shoesColor"></div></div>
+          </div>
           <div class="group"><div class="group-title">Move, about every 40 seconds on stream. Anyone it hits goes flying.</div><div class="chips" id="g-move"></div></div>
           <div class="save-row">
             <button class="primary" type="button" id="save">Save</button>
@@ -163,20 +197,16 @@
       </div>
     </section>
 
-    <nav class="day-nav">
-      <span></span>
-      <a class="day-nav-home" href="../">Home</a>
-      <span></span>
-    </nav>
   </div>
 
-  <script src="rpp_guy.js?v=3"></script>
+  <script src="rpp_guy.js?v=4"></script>
   <script>
     (function () {
       var API = "https://guys.robpaaspoker.com";
       var G = window.RPPGuy;
       function $(id) { return document.getElementById(id); }
       var me = null, pin = "", look = null, saved = "", isNew = false;
+      var reduceMotion = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
 
       function note(id, text, bad) {
         var e = $(id);
@@ -200,6 +230,29 @@
         if (j.error === "bad-pin") return "The PIN is 4 numbers.";
         return "Something went wrong. Try again.";
       }
+
+      // ── the strip under the header: a few guys at it, until the editor opens ──
+      var heroOn = true;
+      function stopHero() { heroOn = false; $("hero").hidden = true; }
+      (function () {
+        var box = $("hero"), H = 56, w = box.clientWidth;
+        var hero = new G.Stage(box, { left: 0, right: w, ground: box.clientHeight - 6, W: w, H: box.clientHeight },
+          { place: "bar", moveEvery: 5000, scale: H / 88 });
+        var cast = [
+          { head: "cool", skin: "tan", color: "red", hat: "cowboy", hatColor: "black", pants: "pants", pantsColor: "blue", shoes: "boots", shoesColor: "black", move: "punch" },
+          { head: "grin", skin: "peach", color: "teal", hat: "propeller", hatColor: "red", shoes: "sneakers", shoesColor: "white", move: "spinkick" },
+          { head: "angry", skin: "brown", color: "purple", hat: "viking", hatColor: "gold", pants: "shorts", pantsColor: "black", move: "pound" },
+          { head: "wink", skin: "deep", color: "gold", hat: "santa", hatColor: "red", pants: "pants", pantsColor: "green", shoes: "sneakers", shoesColor: "red", move: "uppercut" },
+          { head: "silly", skin: "peach", color: "pink", hat: "catears", hatColor: "pink", shoes: "boots", shoesColor: "white", move: "slide" },
+        ];
+        var n = w < 500 ? 3 : cast.length;
+        for (var i = 0; i < n; i++) {
+          var f = hero.add("h" + i, { name: "" }, H * (0.85 + (i % 3) * 0.15), cast[i]);
+          f.x = (w - 120) * (i + 0.5) / n; f.moveAt = Date.now() + 1500 + i * 1200;
+        }
+        if (reduceMotion) { hero.tick(); return; }
+        (function step() { if (!heroOn) return; hero.tick(); requestAnimationFrame(step); })();
+      })();
 
       // ── sign in ──
       var remembered = "";
@@ -272,7 +325,7 @@
       });
 
       // ── the editor ──
-      var stage, reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var stage, reduce = reduceMotion;
       var HEAD = 64;
 
       function openEditor(l) {
@@ -280,6 +333,7 @@
         saved = JSON.stringify(look);
         $("signin").hidden = true;
         $("edit").hidden = false;
+        stopHero();
         var growth = 1 + 0.5 * (Math.max(1, me.months) - 1);
         $("size-note").textContent = me.months > 1
           ? "On stream it's " + (Math.round(growth * 10) / 10) + "x the size of a new sub's."
@@ -300,7 +354,8 @@
         var old = stage.figs.get("me");
         var x = old ? old.x : $("stage").clientWidth * 0.4, dir = old ? old.dir : 1;
         stage.remove("me");
-        var s = stage.add("me", { name: me.name, img: me.img }, HEAD, look);
+        var photo = localPhoto || (look.photo ? API + "/photo/" + me.login + "?v=" + look.photo : "");
+        var s = stage.add("me", { name: me.name, img: me.img, photo: photo }, HEAD, look);
         s.x = x; s.dir = dir; s.moveAt = Date.now() + 2500;
         s.fig.el.style.zIndex = "5";
         s.fig.el.classList.remove("pop");
@@ -326,26 +381,96 @@
         b.setAttribute("aria-pressed", String(look[group] === key));
         b.addEventListener("click", function () {
           look[group] = key;
-          [].forEach.call(b.parentNode.children, function (c) { c.setAttribute("aria-pressed", String(c === b)); });
-          $("outfit-group").hidden = look.hat === "none" && look.top === "none";
+          press(group);
+          showSubs();
           placeMe();
           if (group === "move" && key !== "none") tryMove();
+          if (group === "head" && key === "photo" && !look.photo && !localPhoto) $("photo-file").click();
           saveNote("");
         });
+        b.dataset.key = key;
         $("g-" + group).appendChild(b);
+      }
+      function press(group) {
+        [].forEach.call($("g-" + group).children, function (c) { c.setAttribute("aria-pressed", String(c.dataset.key === look[group])); });
+      }
+      // Each part's colour shows only once the part is picked.
+      function showSubs() {
+        $("photo-row").hidden = look.head !== "photo";
+        $("photo-drop").hidden = !look.photo;
+        $("sub-skin").hidden = !G.FACES[look.head];
+        $("sub-hatColor").hidden = look.hat === "none";
+        $("sub-pantsColor").hidden = look.pants === "none";
+        $("sub-shoesColor").hidden = look.shoes === "none";
+      }
+      function swatches(group) {
+        Object.keys(G.COLORS).forEach(function (k) { chip(group, k, G.COLORS[k][0], G.COLORS[k][1]); });
       }
 
       function buildChoices() {
-        ["color", "text", "hat", "top", "outfit", "move"].forEach(function (g) { $("g-" + g).textContent = ""; });
+        ["head", "skin", "color", "text", "hat", "hatColor", "pants", "pantsColor", "shoes", "shoesColor", "move"]
+          .forEach(function (g) { $("g-" + g).textContent = ""; });
+        Object.keys(G.HEADS).forEach(function (k) { chip("head", k, G.HEADS[k]); });
+        Object.keys(G.SKINS).forEach(function (k) { chip("skin", k, G.SKINS[k][0], G.SKINS[k][1]); });
+        swatches("skin");
         chip("color", "", "Gold (the default)", "");
-        Object.keys(G.COLORS).forEach(function (k) { chip("color", k, G.COLORS[k][0], G.COLORS[k][1]); });
+        swatches("color");
         chip("text", "", "White (the default)", "#FFFFFF");
         Object.keys(G.COLORS).forEach(function (k) { if (k !== "white") chip("text", k, G.COLORS[k][0], G.COLORS[k][1]); });
         Object.keys(G.HATS).forEach(function (k) { chip("hat", k, G.HATS[k]); });
-        Object.keys(G.TOPS).forEach(function (k) { chip("top", k, G.TOPS[k]); });
-        Object.keys(G.COLORS).forEach(function (k) { chip("outfit", k, G.COLORS[k][0], G.COLORS[k][1]); });
+        swatches("hatColor");
+        Object.keys(G.PANTS).forEach(function (k) { chip("pants", k, G.PANTS[k]); });
+        swatches("pantsColor");
+        Object.keys(G.SHOES).forEach(function (k) { chip("shoes", k, G.SHOES[k]); });
+        swatches("shoesColor");
         Object.keys(G.MOVES).forEach(function (k) { chip("move", k, G.MOVES[k]); });
-        $("outfit-group").hidden = look.hat === "none" && look.top === "none";
+        showSubs();
+      }
+
+      // ── their photo: made square and small here, kept by the Worker ──
+      var localPhoto = "";
+      function photoNote(text, bad) {
+        var e = $("photo-note");
+        e.className = "note" + (bad ? " bad" : "");
+        e.textContent = text || "It shows on stream, so keep it friendly.";
+      }
+      $("photo-pick").addEventListener("click", function () { $("photo-file").click(); });
+      $("photo-file").addEventListener("change", function () {
+        var file = this.files && this.files[0];
+        this.value = "";
+        if (!file) return;
+        photoNote("Uploading…");
+        var url = URL.createObjectURL(file), img = new Image();
+        img.onload = function () {
+          URL.revokeObjectURL(url);
+          var S = 192, c = document.createElement("canvas"), m = Math.min(img.naturalWidth, img.naturalHeight);
+          c.width = c.height = S;
+          c.getContext("2d").drawImage(img, (img.naturalWidth - m) / 2, (img.naturalHeight - m) / 2, m, m, 0, 0, S, S);
+          var q = 0.86, data = c.toDataURL("image/jpeg", q);
+          while (data.length > 52000 && q > 0.4) { q -= 0.12; data = c.toDataURL("image/jpeg", q); }
+          call("/photo", { login: me.login, pin: pin, data: data }).then(function (j) {
+            if (!j.ok) { photoNote(j.error === "bad-photo" ? "That picture didn't work. Try another one." : errorText(j), true); return; }
+            localPhoto = data;
+            photoSaved(j.look.photo, "photo");
+            photoNote("Uploaded. It shows on stream within a minute.");
+          }, function () { photoNote("Can't reach the server right now.", true); });
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); photoNote("That file isn't a picture this can read. Try a JPG or PNG.", true); };
+        img.src = url;
+      });
+      $("photo-drop").addEventListener("click", function () {
+        call("/photo", { login: me.login, pin: pin, data: "" }).then(function (j) {
+          if (!j.ok) { photoNote(errorText(j), true); return; }
+          localPhoto = "";
+          photoSaved(0, "twitch");
+          photoNote("");
+        }, function () { photoNote("Can't reach the server right now.", true); });
+      });
+      // The Worker saved the photo (and the head choice) straight away.
+      function photoSaved(stamp, head) {
+        look.photo = stamp; look.head = head;
+        var s = JSON.parse(saved); s.photo = stamp; s.head = head; saved = JSON.stringify(s);
+        press("head"); showSubs(); placeMe();
       }
 
       function tryMove() {
@@ -359,7 +484,7 @@
         });
         if (near) {
           s.dir = near.x > s.x ? 1 : -1;
-          var gap = HEAD * (look.move === "slide" ? 2.2 : 0.9);
+          var gap = HEAD * G.MOVE[look.move].go * 0.9;
           s.x = Math.max(10, Math.min($("stage").clientWidth - s.bw - 10, near.x - s.dir * gap));
         }
         stage.play("me", look.move);
