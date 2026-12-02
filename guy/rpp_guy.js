@@ -79,7 +79,7 @@
   // No "None" since 2026-12-02 (by request): everyone has a move, and a look
   // with none (or a saved None) gets one picked from their name (nameMove).
   const MOVES = { kick: 'Karate kick', spinkick: 'Spin kick', punch: 'Fire punch',
-    uppercut: 'Uppercut', pound: 'Ground pound', slide: 'Power slide', climb: 'Wall climb',
+    uppercut: 'Uppercut', pound: 'Ground pound', slide: 'Power slide', climb: 'Wall cannonball',
     fetal: 'Fetal position' };
   // How far each hat reaches above the head, so the badge clears it.
   const HAT_UP = { none: 0, cap: 0.06, cowboy: 0.2, tophat: 0.55, beanie: 0.2, party: 0.65, wizard: 0.8,
@@ -174,11 +174,16 @@
     // Fetal position (2026-12-02, by request): sits hugging its knees and
     // rocks for 5 s. calm: hits nobody, and doesn't go looking for anyone.
     fetal:      { ms: 5000, hit: [2, 2],       reach: [0, 0],      power: 0,   go: 0, calm: true },
-    // Wall climb (2026-12-02, by request): runs to the nearer side barrier,
-    // climbs it about halfway, scrambles, falls off and lies dazed. Hits
-    // nobody; Stage runs it (wallGo, then climb), not movePose.
+    // Wall cannonball (2026-12-02, by request; the key stays "climb", saved
+    // looks use it): runs to the nearer side wall, climbs it about halfway,
+    // kicks off it, tucks into a spinning ball and lands with a splash that
+    // knocks everyone within SPLASH head diameters flying (and costs the
+    // cannonballer 1 health). Stage runs it (wallGo, climb, ball), not movePose.
     climb:      { ms: 0,    hit: [2, 2],       reach: [0, 0],      power: 0,   go: 0, calm: true, wall: true },
+    // The splash's knock (never played as a move).
+    splash:     { ms: 0,    hit: [2, 2],       reach: [0, 0],      power: 0.95, go: 0, calm: true, both: true, up: 1.2 },
   };
+  const SPLASH = 9;
   const CHAMBER = { lean: -0.1, tA: 1.5, kA: 2.2, tB: -0.05, kB: 0.15, uA: 0.9, fA: 2.4, uB: 0.5, fB: 2.0 };
   const KICK = { lean: -0.45, tA: 1.75, kA: 0, tB: -0.15, kB: 0.05, uA: 0.6, fA: 1.9, uB: -0.9, fB: -0.4 };
   const TUCK = { lean: 0.3, tA: 1.6, kA: 2.4, tB: 1.4, kB: 2.3, uA: 1.0, fA: 2.0, uB: 1.0, fB: 2.0 };
@@ -296,6 +301,10 @@
   .rpp-fx.pop { animation: rpp-fx-pop .42s ease-out forwards; }
   @keyframes rpp-fx-pop { from { transform:translate(-50%,-50%) scale(.3); opacity:1; }
     to { transform:translate(-50%,-50%) scale(1.3); opacity:0; } }
+  .rpp-fx.ring { border-radius:50%; border:6px solid rgba(255,255,255,.85); box-shadow:0 0 24px rgba(122,179,232,.8);
+    animation: rpp-fx-ring .6s ease-out forwards; }
+  @keyframes rpp-fx-ring { from { transform:translate(-50%,-50%) scale(.15); opacity:1; }
+    to { transform:translate(-50%,-50%) scale(1); opacity:0; } }
   .rpp-fx.dust { border-radius:50%; background:rgba(214,204,186,.75); animation: rpp-fx-dust .6s ease-out forwards; }
   @keyframes rpp-fx-dust { from { transform:translate(-50%,-50%) scale(.6); opacity:.85; }
     to { transform:translate(calc(-50% + var(--dx)), calc(-50% - var(--dy))) scale(1.5); opacity:0; } }
@@ -622,8 +631,9 @@
     // request, 2026-12-02).
     // Capped at 26 (was 36, 2026-12-02 by request): a long-time sub's name grew
     // with the guy and towered over the rest.
-    const fs = Math.min(26, Math.max(18, Math.round(size * 0.27)));
-    const nameGap = Math.round(fs * 0.35);
+    // person.nameMax / nameGap: the overlay keeps names to a band on its bar.
+    const fs = Math.min(person.nameMax || 26, Math.max(18, Math.round(size * 0.27)));
+    const nameGap = person.nameGap != null ? person.nameGap : Math.round(fs * 0.35);
     const lift = Math.round(Math.max(0, (vip ? hd * 0.46 : 0) + up - hOff) + 8);
     let tag = null, tagAt = -1;
     if (!person.dummy && person.name) {
@@ -841,7 +851,7 @@
   };
   Stage.prototype.play = function (key, name) {
     const s = this.figs.get(key);
-    if (!s || !MOVE[name] || s.fly || s.down || s.climb) return;
+    if (!s || !MOVE[name] || s.fly || s.down || s.climb || s.ball) return;
     if (MOVE[name].wall) {
       // Off to the nearer wall; tick starts the climb when they reach it.
       const A = this.area;
@@ -855,9 +865,12 @@
 
   Stage.prototype.burst = function (kind, x, y, size, dir) {
     const e = document.createElement('div');
-    e.className = 'rpp-fx ' + (kind === 'dust' ? 'dust' : 'pop');
+    e.className = 'rpp-fx ' + (kind === 'dust' ? 'dust' : kind === 'ring' ? 'ring' : 'pop');
     e.style.left = x.toFixed(1) + 'px'; e.style.top = y.toFixed(1) + 'px';
-    if (kind === 'dust') {
+    if (kind === 'ring') {
+      // A flat shockwave along the ground, size px across.
+      e.style.width = size.toFixed(1) + 'px'; e.style.height = (size * 0.22).toFixed(1) + 'px';
+    } else if (kind === 'dust') {
       const r = size * (0.12 + rand() * 0.1);
       e.style.width = e.style.height = r.toFixed(1) + 'px';
       e.style.setProperty('--dx', (-dir * size * (0.3 + rand() * 0.4)).toFixed(1) + 'px');
@@ -901,12 +914,37 @@
     }
     this.burst('pop', s.x + s.bw / 2, this._top(s) + g.big * 0.9, by.big * 1.2, dir);
   };
+  // A cannonball's landing: a ring and dust on the ground, everyone standing
+  // within SPLASH of their head size knocked flying (and hurt), and 1
+  // health off the cannonballer.
+  Stage.prototype.splash = function (s, list, t) {
+    const A = this.area, D = s.big, cx = s.x + s.bw / 2, R = D * SPLASH;
+    this.burst('ring', cx, A.ground, R * 2, 1);
+    this.burst('pop', cx, A.ground - D * 0.3, D * 1.8, 1);
+    for (let i = 0; i < 4; i++) { this.burst('dust', cx, A.ground, D * 2, 1); this.burst('dust', cx, A.ground, D * 2, -1); }
+    const was = s.move;
+    s.move = { name: 'splash', hit: new Set() };
+    for (const b of list) {
+      if (b === s || b.fly || b.drop || b.climb || b.ball || b.bench || b.dying) continue;
+      if (Math.abs((b.x + b.bw / 2) - cx) < R + b.bw / 2) this.knock(b, s, MOVE.splash.power);
+    }
+    s.move = was;
+    if (s.maxHp && !s.dying) {
+      s.hp = Math.max(0, s.hp - 1);
+      s.fig.setHealth(s.hp, s.maxHp);
+      if (this.onHurt) this.onHurt(s, 1);
+      if (s.hp <= 0) {
+        // Knocked themselves out: down where they landed.
+        s.dying = true; s.landT = 0; s.rot = 90 * s.dir; s.down = { t0: t };
+      }
+    }
+  };
   Stage.prototype._top = function (s) { return s.drawTop || 0; };
   // The closest other figure standing on the ground, within range px.
   Stage.prototype._nearest = function (s, range) {
     let best = null, bd = range;
     for (const b of this.figs.values()) {
-      if (b === s || b.fly || b.drop || b.down || b.climb || b.bench || b.dying) continue;
+      if (b === s || b.fly || b.drop || b.down || b.climb || b.ball || b.bench || b.dying) continue;
       const d = Math.abs((b.x + b.bw / 2) - (s.x + s.bw / 2));
       if (d < bd) { bd = d; best = b; }
     }
@@ -958,7 +996,7 @@
             this.burst('dust', s.x + s.bw / 2, A.ground, D * 1.4, 1);
             this.burst('dust', s.x + s.bw / 2, A.ground, D * 1.4, -1);
             for (const b of list) {
-              if (b === s || b.fly || b.drop || b.climb || b.bench || b.dying) continue;
+              if (b === s || b.fly || b.drop || b.climb || b.ball || b.bench || b.dying) continue;
               if (Math.abs((b.x + b.bw / 2) - (s.x + s.bw / 2)) < (D + b.big) * 0.45) {
                 s.move = { name: 'doublejump', hit: new Set() };
                 this.knock(b, s, 0.7);
@@ -992,6 +1030,18 @@
         }
         s.phase += dt * 16;
         P = flyPose(s.phase); flow = 1; rot = s.rot;
+      } else if (s.ball) {
+        // Cannonball off the wall: tucked and spinning, then the splash.
+        const B = s.ball;
+        s.x += B.vx * dt; s.air += B.vy * dt; B.vy -= G * dt; s.rot += B.vr * dt;
+        if (s.x < lo && B.vx < 0) { s.x = lo; B.vx = -B.vx * 0.5; }
+        if (s.x > hi && B.vx > 0) { s.x = hi; B.vx = -B.vx * 0.5; }
+        P = TUCK; rot = s.rot; flow = 1;
+        if (s.air <= 0 && B.vy < 0) {
+          s.air = 0; s.ball = null; s.rot = 0; rot = 0;
+          s.landT = t; s.pauseUntil = t + 900; s.act = 0;
+          this.splash(s, list, t);
+        }
       } else if (s.down) {
         // Lying dazed, then up again.
         const k = (t - s.down.t0) / 1400;
@@ -1027,14 +1077,13 @@
           P = climbPose(s.phase);
           if (C.h >= C.top) C.slip = t;
         } else {
-          s.phase += dt * 24;
-          const sc = Math.sin(s.phase), r = runPose(s.phase);
-          P = Object.assign(r, { lean: -0.1, uA: 2.9 + 0.25 * sc, fA: 3.05, uB: 2.9 - 0.25 * sc, fB: 3.05 });
-          C.h -= dt * D * 0.4;                       // sliding a little
-          if (t - C.slip > 600) {
-            s.climb = null; s.air = C.h;
-            s.fly = { vx: -C.side * (140 + 100 * rand()) * this.scale, vy: 80 * this.scale,
-              vr: -C.side * (260 + 160 * rand()) };
+          // At the top: crouch against the wall, then kick off it into a ball.
+          const k = Math.min(1, (t - C.slip) / 350);
+          P = mix(climbPose(s.phase), TUCK, ease(k));
+          if (k >= 1) {
+            s.climb = null; s.air = C.h; s.dir = -C.side;
+            s.ball = { vx: -C.side * (520 + 300 * rand()) * this.scale, vy: 380 * this.scale,
+              vr: -C.side * (620 + 200 * rand()) };
             s.moveAt = t + this.moveEvery * (0.8 + rand() * 0.4);
           }
         }
@@ -1054,7 +1103,7 @@
           s.fxKind = o.fx;
           if (hitting) {
             for (const b of list) {
-              if (b === s || b.fly || b.drop || b.climb || b.bench || b.dying || s.move.hit.has(b)) continue;
+              if (b === s || b.fly || b.drop || b.climb || b.ball || b.bench || b.dying || s.move.hit.has(b)) continue;
               const d = ((b.x + b.bw / 2) - (s.x + s.bw / 2)) * s.dir;
               if (d >= M.reach[0] * D - b.big * 0.25 && d <= M.reach[1] * D + b.big * 0.25) {
                 s.move.hit.add(b);
@@ -1141,7 +1190,7 @@
       x = s.x;
       s.drawTop = y;
       // Under the feet (in the air too); lying down, on the ground.
-      const fn = s.fly ? 0 : fr;
+      const fn = s.fly || s.ball ? 0 : fr;
       g.nameAt(foot * (1 - fn) + (A.ground - y) * fn);
       g.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
       this._fx(s, x, y, t);
