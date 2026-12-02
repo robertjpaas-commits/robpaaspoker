@@ -326,7 +326,7 @@
         bench = new G.Stage(benchLayer, { left: +pen.left, right: +pen.right, top: +pen.top, ground: +pen.ground, W: 3840, H: 2160 },
           { place: "bar", moveEvery: MOVE_MS, scale: +pen.scale || 0.6 });
       }
-      var want = {}, now = Date.now();
+      var want = {}, now = Date.now(), order = [];
       list.slice(0, 60).forEach(function (e) {
         if (!e || !e.k || (mine && me && e.k === me.key)) return;
         var z = Math.max(8, Math.min(200, +e.z || 30)), look = looks[e.login] || null;
@@ -339,10 +339,22 @@
             crown: !!e.crown, gem: !!e.gem, kind: e.kind || "" }, NAME_BAND);
           s = bench.add(e.k, person, z, look, { sig: sig, bench: true, dir: 1, x: +e.x || 0 });
         }
-        s.x = +e.x || 0; s.benchRow = e.row ? 1 : 0; s.benchLift = +e.lift || 0;
         s.backAt = e.left > 0 ? now + +e.left : 0;
+        order.push(s);
       });
       bench.figs.forEach(function (s, k) { if (!want[k]) bench.remove(k); });
+      // Spread over the whole bar (2026-12-02, his ask: "fill the space"):
+      // the overlay's pen is only the left end of its bar, beside the stats,
+      // but here the bar has nothing else in it. Same order and the same rule
+      // as the overlay: under 150 px apart the names alternate rows and the
+      // bench stands 16 px higher, so a crowd clusters the way it does there.
+      var L = AR.left + 40, span = AR.right - 40 - L, n = order.length;
+      var stagger = n > 1 && span / n < 150;
+      order.forEach(function (s, i) {
+        s.x = L + span * (i + 0.5) / n - s.bw / 2;
+        s.benchRow = stagger ? i % 2 : 0;
+        s.benchLift = stagger ? 16 : 0;
+      });
     }
     // Their countdowns, once a second.
     setInterval(function () {
