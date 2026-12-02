@@ -1007,22 +1007,28 @@
         const moving = keen || t > s.pauseUntil;
         if (moving) {
           s.x += s.dir * s.speed * (s.chase ? 2.2 : s.wallGo ? 1.6 : 1) * dt;
-          if (!keen && rand() < dt * 0.12) { s.pauseUntil = t + 1000 + rand() * 2500; s.wave = rand() < 0.4; }
+          // About 40% of the time walking, the rest standing (2026-12-02, by
+          // request: half the walking; was a stop every ~8 s for 1-3.5 s).
+          // A stop is 3-9 s now, so a wave only lasts the first 1.5-3 s of it.
+          if (!keen && rand() < dt * 0.25) {
+            s.pauseUntil = t + 3000 + rand() * 6000;
+            s.wave = rand() < 0.4; s.waveUntil = t + 1500 + rand() * 1500;
+          }
           if (!keen && rand() < dt * 0.04) s.dir *= -1;
           s.phase += dt * s.speed * (s.wallGo ? 1.6 : 1) / D * Math.PI * 2;
         }
         if (s.wallGo && (s.x <= lo || s.x >= hi)) {
           // At the wall: up it, about halfway (40-60% of the area's height),
-          // in 3 to 4.5 s whatever their size.
+          // in 6 to 9 s whatever their size (half speed, 2026-12-02, by request).
           s.x = clamp(s.x, lo, hi);
           const top = (A.ground - (A.top || 0)) * (0.4 + rand() * 0.2);
-          s.climb = { side: s.x <= lo ? -1 : 1, h: 0, top, speed: top / (3 + rand() * 1.5), slip: null };
+          s.climb = { side: s.x <= lo ? -1 : 1, h: 0, top, speed: top / (6 + rand() * 3), slip: null };
           s.wallGo = false; s.jumpT = -1; s.wave = false;
         }
         if (s.x < lo) { s.x = lo; s.dir = 1; }
         if (s.x > hi) { s.x = hi; s.dir = -1; }
         s.act += ((moving ? 1 : 0) - s.act) * Math.min(1, dt * 8);
-        P = mix(idlePose(t, s.wave), runPose(s.phase), s.act);
+        P = mix(idlePose(t, s.wave && t < (s.waveUntil || 0)), runPose(s.phase), s.act);
         lift = s.act * Math.abs(Math.sin(s.phase)) * D * 0.05;
         if (t > s.jumpAt && s.jumpT < 0) s.jumpT = t;
         if (s.jumpT >= 0) {
