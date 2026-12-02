@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your guy &middot; RobPaasPoker</title>
+  <meta name="description" content="Subs of RobPaasPoker on Twitch get a stick figure on stream. Pick its colour, hat, top and move.">
+  <link rel="canonical" href="https://robpaaspoker.com/guy/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Your guy &middot; RobPaasPoker">
+  <meta property="og:description" content="Subs get a stick figure on stream. Pick its colour, hat, top and move.">
+  <meta property="og:url" content="https://robpaaspoker.com/guy/">
+  <link rel="icon" type="image/png" href="../favicon.png">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../daily/style.css?v=18">
+  <style>
+    /* The guy page (2026-12-01): a sub signs in with their Twitch name and a
+       4-digit PIN, then dresses the stick figure that runs along the bottom of
+       the stream. The figure is drawn by rpp_guy.js, a copy of the overlay's
+       own (Stream Assets\HTML Files\rpp_guy.js); the guys Worker
+       (C:\StreamScripts\guys-relay) keeps the PINs and looks. */
+    .guy-intro { margin: 8px auto 0; max-width: 56ch; font-size: 15px; color: var(--ink-muted); text-align: center; }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; }
+    .field label { font-size: 13px; font-weight: 500; color: var(--ink-subtle); }
+    .field input {
+      background: var(--surface-1); border: 1px solid var(--hairline-strong); border-radius: 2px;
+      color: var(--ink); font: 500 16px var(--font-body); padding: 10px 12px; min-height: 44px;
+      transition: border-color .15s ease-out, box-shadow .15s ease-out;
+    }
+    .field input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-wash); }
+    .field input.pin { letter-spacing: .4em; font-family: var(--font-figure); font-size: 22px; max-width: 140px; }
+    .pin-row { display: flex; gap: 16px; flex-wrap: wrap; }
+    .actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 24px; }
+    .primary {
+      background: var(--gold); color: var(--on-gold); border: 0; border-radius: 2px; cursor: pointer;
+      font: 600 15px var(--font-body); padding: 10px 20px; min-height: 44px; transition: background .15s ease-out;
+    }
+    .primary:hover { background: var(--gold-hover); }
+    .primary:disabled { background: var(--surface-2); color: var(--ink-faint); cursor: default; }
+    .secondary {
+      background: var(--surface-2); color: var(--ink); border: 1px solid var(--hairline-strong); border-radius: 2px;
+      cursor: pointer; font: 500 14px var(--font-body); padding: 9px 16px; min-height: 40px;
+      transition: border-color .15s ease-out;
+    }
+    .secondary:hover { border-color: var(--gold-dim); }
+    .quiet { background: none; border: 0; color: var(--ink-muted); cursor: pointer; font: 500 14px var(--font-body); padding: 8px 0; }
+    .quiet:hover { color: var(--ink); }
+    .note { margin: 12px 0 0; font-size: 14px; color: var(--ink-muted); }
+    .note.bad { color: var(--down); }
+    .note a { color: var(--gold); text-decoration: none; }
+    .note a:hover { text-decoration: underline; }
+    .who { display: flex; align-items: center; gap: 12px; }
+    .who img { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--hairline); }
+    .who-name { font-size: 17px; font-weight: 600; color: var(--ink); }
+    .who-sub { font-size: 13px; color: var(--ink-subtle); }
+
+    .editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+    .stage {
+      position: relative; height: 340px; overflow: hidden; border: 1px solid var(--hairline); border-radius: 4px;
+      background: #1d3b2a; font-family: var(--font-body);
+    }
+    .stage::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: #0b0b0b;
+      border-top: 1px solid var(--gold-dim); }
+    .stage-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; gap: 12px; }
+    .size-note { font-size: 13px; color: var(--ink-subtle); }
+    .group { padding: 16px 0; border-top: 1px solid var(--hairline); }
+    .group:first-child { border-top: 0; padding-top: 0; }
+    .group-title { font-size: 13px; font-weight: 500; color: var(--ink-subtle); margin-bottom: 10px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      background: var(--surface-2); color: var(--ink-muted); border: 1px solid var(--hairline); border-radius: 2px;
+      cursor: pointer; font: 500 14px var(--font-body); padding: 7px 12px; min-height: 36px;
+      transition: border-color .15s ease-out, color .15s ease-out, background .15s ease-out;
+    }
+    .chip:hover { color: var(--ink); border-color: var(--hairline-strong); }
+    .chip[aria-pressed="true"] { background: var(--gold-wash); border-color: var(--gold); color: var(--ink); }
+    .swatch {
+      width: 36px; height: 36px; border-radius: 2px; border: 1px solid var(--hairline-strong); cursor: pointer; padding: 0;
+      transition: box-shadow .15s ease-out;
+    }
+    .swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--canvas), 0 0 0 4px var(--gold); }
+    .swatch.default { background: repeating-linear-gradient(45deg, #2a2722 0 6px, #1c1a17 6px 12px); }
+    .save-row { display: flex; align-items: center; gap: 16px; margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--hairline); }
+    .save-row .note { margin: 0; }
+    [hidden] { display: none !important; }
+    @media (max-width: 760px) {
+      .editor { grid-template-columns: 1fr; }
+      .stage { height: 300px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <a class="brand-name" href="../">Rob<span>Paas</span>Poker</a>
+      <div class="brand-rule"></div>
+      <nav class="social-row" aria-label="Social media">
+        <a class="social-icon instagram" href="https://www.instagram.com/robpaaspoker/" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/instagram/FFFFFF" alt="Instagram" loading="lazy"></a>
+        <a class="social-icon x" href="https://x.com/RobPaasPoker" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/x/FFFFFF" alt="X" loading="lazy"></a>
+        <a class="social-icon youtube" href="https://www.youtube.com/@robpaaspoker" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/youtube/FFFFFF" alt="YouTube" loading="lazy"></a>
+        <a class="social-icon facebook" href="https://www.facebook.com/RobertPaasPoker/" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/facebook/FFFFFF" alt="Facebook" loading="lazy"></a>
+        <a class="social-icon twitch" href="https://www.twitch.tv/robpaaspoker" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/twitch/FFFFFF" alt="Twitch" loading="lazy"></a>
+        <a class="social-icon kick" href="https://kick.com/robpaaspoker" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/kick/000000" alt="Kick" loading="lazy"></a>
+        <a class="social-icon discord" href="https://discord.gg/Pz7nrhqhHF" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/discord/FFFFFF" alt="Discord" loading="lazy"></a>
+      </nav>
+      <h1 class="page-title">Your guy</h1>
+      <p class="guy-intro">Every Twitch sub gets a stick figure on stream, with their Twitch picture for a head. It grows the longer you stay subbed. Dress yours here.</p>
+    </header>
+
+    <!-- Sign in: Twitch name, then a new PIN or the one they made. -->
+    <section class="card" id="signin">
+      <form id="name-form" autocomplete="on">
+        <div class="field">
+          <label for="login">Your Twitch name</label>
+          <input id="login" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="26" required>
+        </div>
+        <div class="actions"><button class="primary" type="submit">Continue</button></div>
+      </form>
+
+      <form id="pin-form" hidden>
+        <div class="who" id="who"></div>
+        <p class="note" id="pin-lead"></p>
+        <div class="pin-row">
+          <div class="field">
+            <label for="pin">PIN</label>
+            <input id="pin" class="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="current-password" required>
+          </div>
+          <div class="field" id="pin2-field" hidden>
+            <label for="pin2">PIN again</label>
+            <input id="pin2" class="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password">
+          </div>
+        </div>
+        <div class="actions">
+          <button class="primary" type="submit" id="pin-go">Open</button>
+          <button class="quiet" type="button" id="not-me">Not you?</button>
+        </div>
+      </form>
+      <p class="note" id="signin-note" hidden></p>
+    </section>
+
+    <!-- The editor: a live preview on the left, the choices on the right. -->
+    <section class="card" id="edit" hidden>
+      <div class="editor">
+        <div>
+          <div class="stage" id="stage" aria-label="Preview of your guy"></div>
+          <div class="stage-actions">
+            <span class="size-note" id="size-note"></span>
+            <button class="secondary" type="button" id="try">Try the move</button>
+          </div>
+        </div>
+        <div>
+          <div class="group"><div class="group-title">Colour</div><div class="chips" id="g-color"></div></div>
+          <div class="group"><div class="group-title">Hat</div><div class="chips" id="g-hat"></div></div>
+          <div class="group"><div class="group-title">Top</div><div class="chips" id="g-top"></div></div>
+          <div class="group" id="outfit-group"><div class="group-title">Hat and top colour</div><div class="chips" id="g-outfit"></div></div>
+          <div class="group"><div class="group-title">Move, about every 2 minutes on stream. Anyone it hits goes flying.</div><div class="chips" id="g-move"></div></div>
+          <div class="save-row">
+            <button class="primary" type="button" id="save">Save</button>
+            <p class="note" id="save-note"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <nav class="day-nav">
+      <span></span>
+      <a class="day-nav-home" href="../">Home</a>
+      <span></span>
+    </nav>
+  </div>
+
+  <script src="rpp_guy.js?v=1"></script>
+  <script>
+    (function () {
+      var API = "https://guys.robpaaspoker.com";
+      var G = window.RPPGuy;
+      function $(id) { return document.getElementById(id); }
+      var me = null, pin = "", look = null, saved = "", isNew = false;
+
+      function note(id, text, bad) {
+        var e = $(id);
+        e.hidden = !text;
+        e.className = "note" + (bad ? " bad" : "");
+        e.textContent = text || "";
+        return e;
+      }
+      function call(path, body) {
+        var opts = body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {};
+        return fetch(API + path, opts).then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (j) { j.status = r.status; return j; });
+        });
+      }
+      function trouble() { note("signin-note", "Can't reach the server right now. Try again in a minute.", true); }
+      function errorText(j) {
+        if (j.error === "wrong-pin") return "That's not the PIN. " + (j.left === 1 ? "1 more try" : j.left + " more tries") + " before it locks for a while.";
+        if (j.error === "locked") return "Too many wrong PINs. Try again in " + j.minutes + " minute" + (j.minutes === 1 ? "" : "s") + ", or ask Rob in chat to reset it.";
+        if (j.error === "not-a-sub") return "That name isn't subbed right now.";
+        if (j.error === "has-account") return "This name already has a PIN. Enter it instead.";
+        if (j.error === "bad-pin") return "The PIN is 4 numbers.";
+        return "Something went wrong. Try again.";
+      }
+
+      // ── sign in ──
+      var remembered = "";
+      try { remembered = localStorage.getItem("rpp-guy-login") || ""; } catch (e) {}
+      $("login").value = remembered;
+
+      $("name-form").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var login = $("login").value.trim().replace(/^@/, "");
+        note("signin-note", "");
+        if (!/^[A-Za-z0-9_]{1,25}$/.test(login)) { note("signin-note", "Twitch names are letters, numbers and underscores.", true); return; }
+        call("/check?login=" + encodeURIComponent(login.toLowerCase())).then(function (j) {
+          if (j.status >= 500 || (!j.ok && !j.error)) return trouble();
+          if (!j.sub) {
+            var n = note("signin-note", "");
+            n.hidden = false;
+            n.append(login + " isn't subbed to RobPaasPoker on Twitch right now. Subs get a guy on stream. ");
+            var a = document.createElement("a");
+            a.href = "https://www.twitch.tv/subs/robpaaspoker"; a.target = "_blank"; a.rel = "noopener";
+            a.textContent = "Subscribe on Twitch \u2192";
+            n.appendChild(a);
+            n.append(" New subs show up here within about 10 minutes, while Rob is live.");
+            return;
+          }
+          me = { login: login.toLowerCase(), name: j.name, img: j.img, months: j.months };
+          try { localStorage.setItem("rpp-guy-login", login); } catch (e) {}
+          isNew = !j.account;
+          showWho();
+          $("pin-lead").textContent = isNew
+            ? "Pick a 4-digit PIN. You'll use it to come back and change your guy."
+            : "Enter your PIN.";
+          $("pin2-field").hidden = !isNew;
+          $("pin2").required = isNew;
+          $("pin").autocomplete = isNew ? "new-password" : "current-password";
+          $("pin-go").textContent = isNew ? "Make my guy" : "Open";
+          $("name-form").hidden = true;
+          $("pin-form").hidden = false;
+          $("pin").value = ""; $("pin2").value = "";
+          $("pin").focus();
+        }, trouble);
+      });
+
+      function showWho() {
+        var w = $("who");
+        w.textContent = "";
+        if (me.img) { var img = document.createElement("img"); img.src = me.img; img.alt = ""; w.appendChild(img); }
+        var t = document.createElement("div");
+        var n = document.createElement("div"); n.className = "who-name"; n.textContent = me.name;
+        var s = document.createElement("div"); s.className = "who-sub";
+        s.textContent = "Subbed " + me.months + " month" + (me.months === 1 ? "" : "s");
+        t.appendChild(n); t.appendChild(s); w.appendChild(t);
+      }
+
+      $("not-me").addEventListener("click", function () {
+        $("pin-form").hidden = true; $("name-form").hidden = false; note("signin-note", "");
+        $("login").focus();
+      });
+
+      $("pin-form").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var p = $("pin").value.trim();
+        if (!/^\d{4}$/.test(p)) { note("signin-note", "The PIN is 4 numbers.", true); return; }
+        if (isNew && p !== $("pin2").value.trim()) { note("signin-note", "The two PINs don't match.", true); return; }
+        call(isNew ? "/create" : "/login", { login: me.login, pin: p }).then(function (j) {
+          if (!j.ok) { if (j.status >= 500) return trouble(); note("signin-note", errorText(j), true); return; }
+          pin = p;
+          me.months = j.months || me.months; me.img = j.img || me.img; me.name = j.name || me.name;
+          openEditor(j.look);
+        }, trouble);
+      });
+
+      // ── the editor ──
+      var stage, reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var HEAD = 64;
+
+      function openEditor(l) {
+        look = G.sanitize(l);
+        saved = JSON.stringify(look);
+        $("signin").hidden = true;
+        $("edit").hidden = false;
+        var growth = 1 + 0.5 * (Math.max(1, me.months) - 1);
+        $("size-note").textContent = me.months > 1
+          ? "On stream it's " + (Math.round(growth * 10) / 10) + "x the size of a new sub's."
+          : "On stream it grows every month you stay subbed.";
+        buildChoices();
+        var box = $("stage");
+        stage = new G.Stage(box, { left: 0, right: box.clientWidth, ground: box.clientHeight - 14, W: box.clientWidth, H: box.clientHeight },
+          { place: "bar", moveEvery: 7000, scale: HEAD / 88 });
+        var d1 = stage.add("d1", { dummy: true }, HEAD * 0.8, null);
+        var d2 = stage.add("d2", { dummy: true }, HEAD * 0.8, null);
+        d1.x = box.clientWidth * 0.15; d2.x = box.clientWidth * 0.7;
+        placeMe();
+        loop();
+        saveNote("");
+      }
+
+      function placeMe(keepX) {
+        var old = stage.figs.get("me");
+        var x = old ? old.x : $("stage").clientWidth * 0.4, dir = old ? old.dir : 1;
+        stage.remove("me");
+        var s = stage.add("me", { name: me.name, img: me.img }, HEAD, look);
+        s.x = x; s.dir = dir; s.moveAt = Date.now() + 2500;
+        s.fig.el.style.zIndex = "5";
+        s.fig.el.classList.remove("pop");
+      }
+
+      var running = false, runUntil = 0;
+      function loop() {
+        if (running) return;
+        running = true;
+        (function step() {
+          stage.tick();
+          if (!reduce || Date.now() < runUntil) requestAnimationFrame(step);
+          else running = false;
+        })();
+      }
+
+      function chip(group, key, label, color) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = color !== undefined ? "swatch" + (color ? "" : " default") : "chip";
+        if (color) b.style.background = color;
+        if (color !== undefined) { b.title = label; b.setAttribute("aria-label", label); } else b.textContent = label;
+        b.setAttribute("aria-pressed", String(look[group] === key));
+        b.addEventListener("click", function () {
+          look[group] = key;
+          [].forEach.call(b.parentNode.children, function (c) { c.setAttribute("aria-pressed", String(c === b)); });
+          $("outfit-group").hidden = look.hat === "none" && look.top === "none";
+          placeMe();
+          if (group === "move" && key !== "none") tryMove();
+          saveNote("");
+        });
+        $("g-" + group).appendChild(b);
+      }
+
+      function buildChoices() {
+        ["color", "hat", "top", "outfit", "move"].forEach(function (g) { $("g-" + g).textContent = ""; });
+        chip("color", "", "Gold (the default)", "");
+        Object.keys(G.COLORS).forEach(function (k) { chip("color", k, G.COLORS[k][0], G.COLORS[k][1]); });
+        Object.keys(G.HATS).forEach(function (k) { chip("hat", k, G.HATS[k]); });
+        Object.keys(G.TOPS).forEach(function (k) { chip("top", k, G.TOPS[k]); });
+        Object.keys(G.COLORS).forEach(function (k) { chip("outfit", k, G.COLORS[k][0], G.COLORS[k][1]); });
+        Object.keys(G.MOVES).forEach(function (k) { chip("move", k, G.MOVES[k]); });
+        $("outfit-group").hidden = look.hat === "none" && look.top === "none";
+      }
+
+      function tryMove() {
+        if (look.move === "none") return;
+        var s = stage.figs.get("me");
+        // Face the nearer dummy so the move has someone to hit.
+        var near = null, best = 1e9;
+        stage.figs.forEach(function (f, k) {
+          if (k === "me" || f.fly || f.down) return;
+          var d = Math.abs(f.x - s.x); if (d < best) { best = d; near = f; }
+        });
+        if (near) {
+          s.dir = near.x > s.x ? 1 : -1;
+          var gap = HEAD * (look.move === "slide" ? 2.2 : 0.9);
+          s.x = Math.max(10, Math.min($("stage").clientWidth - s.bw - 10, near.x - s.dir * gap));
+        }
+        stage.play("me", look.move);
+        runUntil = Date.now() + 4000;
+        loop();
+      }
+      $("try").addEventListener("click", function () {
+        if (look.move === "none") { saveNote("Pick a move first."); return; }
+        tryMove();
+      });
+
+      function saveNote(text, bad) { note("save-note", text, bad).hidden = false; }
+      $("save").addEventListener("click", function () {
+        var btn = $("save");
+        btn.disabled = true;
+        call("/save", { login: me.login, pin: pin, look: look }).then(function (j) {
+          btn.disabled = false;
+          if (!j.ok) { saveNote(j.status >= 500 ? "Can't reach the server right now." : errorText(j), true); return; }
+          saved = JSON.stringify(j.look);
+          saveNote("Saved. It shows on stream within a minute.");
+        }, function () { btn.disabled = false; saveNote("Can't reach the server right now.", true); });
+      });
+      window.addEventListener("beforeunload", function (e) {
+        if (look && JSON.stringify(look) !== saved) { e.preventDefault(); e.returnValue = ""; }
+      });
+    })();
+  </script>
+</body>
+</html>
