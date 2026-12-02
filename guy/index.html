@@ -83,7 +83,6 @@
       transition: color .15s ease-out, border-color .15s ease-out; }
     .tab:hover { color: var(--ink); }
     .tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--gold); }
-    .pane { min-height: 260px; }
     .row { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; align-items: center; padding: 14px 0;
       border-top: 1px solid var(--hairline); }
     .row:first-child { border-top: 0; }
@@ -105,7 +104,7 @@
     .chip[aria-pressed="true"] { background: var(--gold-wash); border-color: var(--gold); color: var(--ink); }
     /* A face part shows as your own face with that part swapped in. */
     .face-chip { width: 64px; height: 64px; padding: 6px; min-height: 0; display: flex; align-items: center; justify-content: center; }
-    .mini { position: relative; width: 52px; height: 52px; border-radius: 50%; overflow: hidden; box-sizing: border-box; border: 2px solid; }
+    .mini { position: relative; width: 52px; height: 52px; border-radius: 50%; overflow: hidden; }
     .swatch {
       width: 36px; height: 36px; border-radius: 2px; border: 1px solid var(--hairline-strong); cursor: pointer; padding: 0;
       transition: box-shadow .15s ease-out;
@@ -199,15 +198,19 @@
           </div>
 
           <div class="pane" role="tabpanel" id="pane-face" aria-labelledby="tab-face">
+            <div class="row"><div class="row-label">Head</div><div class="chips" id="g-head"></div></div>
+            <div id="face-parts">
             <div class="pane-tools"><button class="secondary" type="button" id="shuffle">Random face</button></div>
             <div class="row"><div class="row-label">Skin</div><div class="chips" id="g-skin"></div></div>
             <div class="row"><div class="row-label">Eyes</div><div class="chips" id="g-eyes"></div></div>
             <div class="row"><div class="row-label">Eyebrows</div><div class="chips" id="g-brows"></div></div>
+            <div class="row" id="row-hair"><div class="row-label">Eyebrow colour</div><div class="chips" id="g-hair"></div></div>
             <div class="row"><div class="row-label">Mouth</div><div class="chips" id="g-mouth"></div></div>
             <div class="row"><div class="row-label">Glasses</div><div class="chips" id="g-glasses"></div></div>
             <div class="row"><div class="row-label">Facial hair</div><div class="chips" id="g-beard"></div></div>
-            <div class="row" id="row-hair"><div class="row-label">Hair colour</div><div class="chips" id="g-hair"></div></div>
-            <div class="row"><div class="row-label">Cheeks</div><div class="chips" id="g-cheeks"></div></div>
+            <div class="row" id="row-beardColor"><div class="row-label">Facial hair colour</div><div class="chips" id="g-beardColor"></div></div>
+            <div class="row"><div class="row-label">Scar</div><div class="chips" id="g-scar"></div></div>
+            </div>
           </div>
           <div class="pane" role="tabpanel" id="pane-body" aria-labelledby="tab-body" hidden>
             <div class="row"><div class="row-label">Body colour</div><div class="chips" id="g-color"></div></div>
@@ -239,7 +242,7 @@
 
   </div>
 
-  <script src="rpp_guy.js?v=5"></script>
+  <script src="rpp_guy.js?v=7"></script>
   <script>
     (function () {
       var API = "https://guys.robpaaspoker.com";
@@ -298,13 +301,13 @@
         var cast = [
           { skin: "tan", eyes: "dots", glasses: "shades", mouth: "smirk", color: "red", hat: "cowboy", hatColor: "black",
             pants: "pants", pantsColor: "blue", shoes: "boots", shoesColor: "black", move: "punch" },
-          { skin: "peach", eyes: "happy", mouth: "grin", cheeks: "blush", color: "teal", hat: "propeller", hatColor: "red",
+          { skin: "peach", eyes: "happy", mouth: "grin", color: "teal", hat: "propeller", hatColor: "red",
             shoes: "sneakers", shoesColor: "white", move: "spinkick" },
-          { skin: "brown", eyes: "dots", brows: "angry", mouth: "frown", beard: "beard", hair: "black", color: "purple",
+          { skin: "brown", eyes: "dots", brows: "angry", mouth: "frown", beard: "beard", hair: "black", scar: "eye", color: "purple",
             hat: "viking", hatColor: "gold", pants: "shorts", pantsColor: "black", move: "pound" },
           { skin: "deep", eyes: "wink", mouth: "smile", beard: "mustache", hair: "black", color: "gold", hat: "santa", hatColor: "red",
             pants: "pants", pantsColor: "green", shoes: "sneakers", shoesColor: "red", move: "uppercut" },
-          { skin: "peach", eyes: "hearts", mouth: "tongue", cheeks: "freckles", hair: "ginger", color: "pink", hat: "catears",
+          { skin: "peach", eyes: "hearts", mouth: "tongue", hair: "ginger", color: "pink", hat: "catears",
             hatColor: "pink", shoes: "boots", shoesColor: "white", move: "slide" },
         ];
         var n = w < 500 ? 3 : cast.length;
@@ -387,19 +390,20 @@
 
       // ── the editor ──
       var HEAD = 64;
-      var FACE_PARTS = ["eyes", "brows", "mouth", "glasses", "beard", "cheeks"];
+      var FACE_PARTS = ["eyes", "brows", "mouth", "glasses", "beard", "scar"];
 
       function openEditor(l) {
         look = G.sanitize(l);
         saved = JSON.stringify(look);
         var fresh = look.auto;
-        // Never made a face: start from a random one, and a whole outfit too
-        // if they have nothing on yet.
+        // Never made a face: their Twitch picture (by request), a random
+        // outfit if they have nothing on yet, and a random face waiting for
+        // when they pick "Drawn face".
+        autoFace = fresh;
         if (fresh) {
-          var r = G.randomLook(), bare = look.hat === "none" && look.pants === "none" && look.shoes === "none"
+          var bare = look.hat === "none" && look.pants === "none" && look.shoes === "none"
             && look.move === "none" && !look.color;
-          if (bare) look = r;
-          else FACE_PARTS.concat(["skin", "hair"]).forEach(function (k) { look[k] = r[k]; });
+          if (bare) { look = G.randomLook(); look.head = "twitch"; }
         }
         look.auto = false;
         $("panel").classList.remove("signing");
@@ -428,7 +432,7 @@
         var old = stage.figs.get("me");
         var x = old ? old.x : $("stage").clientWidth * 0.4, dir = old ? old.dir : 1;
         stage.remove("me");
-        var s = stage.add("me", { name: me.name, login: me.login }, HEAD, look);
+        var s = stage.add("me", { name: me.name, login: me.login, img: me.img }, HEAD, look);
         s.x = x; s.dir = dir; s.moveAt = Date.now() + 2500;
         s.fig.el.style.zIndex = "5";
         s.fig.el.classList.remove("pop");
@@ -457,7 +461,14 @@
       showTab(tabs[0]);
 
       // ── choices ──
+      var autoFace = false;
+      function randomFace() {
+        var r = G.randomLook();
+        FACE_PARTS.concat(["skin", "hair", "beardColor"]).forEach(function (k) { look[k] = r[k]; });
+        look.head = "face"; autoFace = false;
+      }
       function choose(group, key) {
+        if (group === "head" && key === "face" && autoFace) randomFace();
         look[group] = key;
         press(group);
         showRows();
@@ -492,13 +503,12 @@
       }
       function refreshFaces() {
         var skin = (G.SKINS[look.skin] || G.COLORS[look.skin])[1];
-        var rim = look.color ? G.COLORS[look.color][1] : "#C9A84C";
         FACE_PARTS.forEach(function (g) {
           [].forEach.call($("g-" + g).children, function (b) {
             var o = {}; for (var k in look) o[k] = look[k];
             o[g] = b.dataset.key;
             var m = b.firstChild;
-            m.style.background = skin; m.style.borderColor = rim;
+            m.style.background = skin;
             m.textContent = "";
             m.appendChild(G.faceSvg(o));
           });
@@ -509,7 +519,9 @@
       }
       // Each part's colour shows only once the part is picked.
       function showRows() {
-        $("row-hair").hidden = look.brows === "none" && look.beard === "none";
+        $("face-parts").hidden = look.head !== "face";
+        $("row-hair").hidden = look.brows === "none";
+        $("row-beardColor").hidden = look.beard === "none";
         $("row-hatColor").hidden = look.hat === "none";
         $("row-pantsColor").hidden = look.pants === "none";
         $("row-shoesColor").hidden = look.shoes === "none";
@@ -517,15 +529,17 @@
       function swatches(group) {
         Object.keys(G.COLORS).forEach(function (k) { chip(group, k, G.COLORS[k][0], G.COLORS[k][1]); });
       }
-      var GROUPS = ["skin", "eyes", "brows", "mouth", "glasses", "beard", "hair", "cheeks", "color", "text",
+      var GROUPS = ["head", "skin", "eyes", "brows", "mouth", "glasses", "beard", "hair", "beardColor", "scar", "color", "text",
         "hat", "hatColor", "pants", "pantsColor", "shoes", "shoesColor", "move"];
       function buildChoices() {
         GROUPS.forEach(function (g) { $("g-" + g).textContent = ""; });
+        Object.keys(G.HEADS).forEach(function (k) { chip("head", k, G.HEADS[k]); });
         Object.keys(G.SKINS).forEach(function (k) { chip("skin", k, G.SKINS[k][0], G.SKINS[k][1]); });
         swatches("skin");
-        [["eyes", G.EYES], ["brows", G.BROWS], ["mouth", G.MOUTHS], ["glasses", G.GLASSES], ["beard", G.BEARDS], ["cheeks", G.CHEEKS]]
+        [["eyes", G.EYES], ["brows", G.BROWS], ["mouth", G.MOUTHS], ["glasses", G.GLASSES], ["beard", G.BEARDS], ["scar", G.SCARS]]
           .forEach(function (p) { Object.keys(p[1]).forEach(function (k) { faceChip(p[0], k, p[1][k]); }); });
         Object.keys(G.HAIR).forEach(function (k) { chip("hair", k, G.HAIR[k][0], G.HAIR[k][1]); });
+        Object.keys(G.HAIR).forEach(function (k) { chip("beardColor", k, G.HAIR[k][0], G.HAIR[k][1]); });
         chip("color", "", "Gold (the default)", "");
         swatches("color");
         chip("text", "", "White (the default)", "#FFFFFF");
@@ -543,8 +557,7 @@
       }
 
       $("shuffle").addEventListener("click", function () {
-        var r = G.randomLook();
-        FACE_PARTS.concat(["skin", "hair"]).forEach(function (k) { look[k] = r[k]; });
+        randomFace();
         GROUPS.forEach(press); showRows(); refreshFaces(); placeMe(); saveNote("");
       });
 

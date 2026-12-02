@@ -9,7 +9,8 @@
  *    over and push the site.
  *
  * A figure is a drawn face on a stick body. The face is built from parts
- * (skin, eyes, brows, mouth, glasses, facial hair, cheeks, hair colour);
+ * (skin, eyes, brows + their colour, mouth, glasses, facial hair + its
+ * colour, scar); no ring round the head (by request, 2026-12-02);
  * Twitch pictures and uploaded photos were dropped by request (2026-12-02),
  * and someone who never made a face gets one picked from their name. A look
  * from the guys Worker (see sanitize) colours the body and the name and adds a
@@ -46,7 +47,11 @@
   const MOUTHS = { smile: 'Smile', grin: 'Grin', open: 'Shocked', flat: 'Flat', frown: 'Frown', tongue: 'Tongue out', smirk: 'Smirk' };
   const GLASSES = { none: 'None', shades: 'Shades', glasses: 'Glasses', monocle: 'Monocle', patch: 'Eye patch' };
   const BEARDS = { none: 'None', mustache: 'Mustache', handlebar: 'Handlebar', goatee: 'Goatee', beard: 'Beard' };
-  const CHEEKS = { none: 'None', blush: 'Blush', freckles: 'Freckles' };
+  // Scars replaced the cheeks (blush, freckles) by request, 2026-12-02.
+  // The head: their Twitch picture (everyone starts with it, by request
+  // 2026-12-02) or a face built from the parts below.
+  const HEADS = { twitch: 'Twitch picture', face: 'Drawn face' };
+  const SCARS = { none: 'None', eye: 'Eye scar', cheek: 'Cheek scar', cross: 'Cross scar' };
   // The whole faces offered before 2026-12-02 ("head"), as parts.
   const FROM_HEAD = { smile: { eyes: 'dots', mouth: 'smile' }, grin: { eyes: 'dots', mouth: 'grin' },
     cool: { eyes: 'dots', glasses: 'shades', mouth: 'smirk' }, wink: { eyes: 'wink', mouth: 'smile' },
@@ -85,12 +90,15 @@
     const pick = (list, v, d) => list[v] ? v : d;
     const old = COLORS[l.outfit] ? l.outfit : 'red';
     const was = FROM_HEAD[l.head] || {};
+    const auto = l.auto === true || (!EYES[l.eyes] && !FROM_HEAD[l.head]);
     return { color: col(l.color, ''), text: col(l.text, ''),
+      head: l.head === 'face' ? 'face' : l.head === 'twitch' || l.head === 'photo' || auto ? 'twitch' : 'face',
       skin: SKINS[l.skin] || COLORS[l.skin] ? l.skin : 'peach',
       eyes: pick(EYES, l.eyes, was.eyes || 'dots'), brows: pick(BROWS, l.brows, was.brows || 'none'),
       mouth: pick(MOUTHS, l.mouth, was.mouth || 'smile'), glasses: pick(GLASSES, l.glasses, was.glasses || 'none'),
-      beard: pick(BEARDS, l.beard, 'none'), cheeks: pick(CHEEKS, l.cheeks, 'none'), hair: pick(HAIR, l.hair, 'brown'),
-      auto: !EYES[l.eyes] && !FROM_HEAD[l.head],
+      beard: pick(BEARDS, l.beard, 'none'), scar: pick(SCARS, l.scar, 'none'), hair: pick(HAIR, l.hair, 'brown'),
+      beardColor: pick(HAIR, l.beardColor, pick(HAIR, l.hair, 'brown')),
+      auto,
       hat: HATS[l.hat] ? l.hat : 'none', hatColor: col(l.hatColor, old),
       top: TOPS[l.top] ? l.top : 'none', topColor: col(l.topColor, old),
       pants: PANTS[l.pants] ? l.pants : 'none', pantsColor: col(l.pantsColor, 'blue'),
@@ -238,14 +246,14 @@
   .rpp-sp .fig { position:absolute; left:0; top:0; width:100%; height:0; }
   .rpp-sp svg { position:absolute; left:0; top:0; overflow:visible; }
   .rpp-sp .av { position:absolute; top:0; z-index:1; box-sizing:border-box; border-radius:50%;
-    background:#111 center/cover no-repeat; border:4px solid #C9A84C; box-shadow:0 6px 18px rgba(0,0,0,.6); }
+    background:#111 center/cover no-repeat; box-shadow:0 6px 18px rgba(0,0,0,.6); }
   .rpp-sp .hat { z-index:2; }
   .rpp-sp .tag { position:absolute; left:50%; top:0; transform:translateX(-50%); z-index:3;
     color:#FFFFFF; font-weight:700; letter-spacing:.02em; white-space:nowrap; line-height:1.1; }
   .rpp-sp .badge { position:absolute; left:50%; transform:translateX(-50%); z-index:3; line-height:1;
     filter:drop-shadow(0 3px 6px rgba(0,0,0,.7)); }
   .rpp-sp.vip { z-index:1000; }
-  .rpp-sp.vip .av { border-width:6px; box-shadow:0 0 28px rgba(232,204,122,.75), 0 6px 18px rgba(0,0,0,.6); }
+  .rpp-sp.vip .av { box-shadow:0 0 28px rgba(232,204,122,.75), 0 6px 18px rgba(0,0,0,.6); }
   .rpp-sp.pop { animation: rpp-sp-pop .9s ease-out; }
   @keyframes rpp-sp-pop { 0% { opacity:0; } 30% { opacity:1; } 100% { opacity:1; } }
   .rpp-fx { position:absolute; left:0; top:0; pointer-events:none; z-index:1100; }
@@ -385,9 +393,10 @@
       beard: [['hf', 'M6 44 Q6 94 50 99 Q94 94 94 44 Q90 63 78 61 Q66 59 63 71 Q57 81 50 81 Q43 81 37 71 Q34 59 22 61 Q10 63 6 44 Z'],
         ['hf', 'M33 61 Q41 54 50 58 Q59 54 67 61 Q59 64 50 61 Q41 64 33 61 Z']],
     },
-    cheeks: {
-      blush: [['blush', 23, 61, 7], ['blush', 77, 61, 7]],
-      freckles: [['fz', 22, 56], ['fz', 28, 60], ['fz', 21, 63], ['fz', 78, 56], ['fz', 72, 60], ['fz', 79, 63]],
+    scar: {
+      eye: [['sc', 'M28 28 L44 64'], ['st', 'M28 36.6 L34.4 33.8 M31.2 43.8 L37.6 41 M34.4 51 L40.8 48.2 M37.6 58.2 L44 55.4']],
+      cheek: [['sc', 'M64 56 L82 72'], ['st', 'M66.2 62.6 L70.8 57.4 M70.7 66.6 L75.3 61.4 M75.2 70.6 L79.8 65.4']],
+      cross: [['sc', 'M66 57 L80 71 M80 57 L66 71']],
     },
   };
   // A face for someone who never made one: picked from their name, so it
@@ -401,7 +410,7 @@
       mouth: from(['smile', 'smile', 'grin', 'open', 'smirk', 'tongue', 'flat']),
       glasses: from(['none', 'none', 'none', 'none', 'shades', 'glasses']),
       beard: from(['none', 'none', 'none', 'none', 'mustache', 'goatee', 'beard']),
-      hair: from(['black', 'brown', 'brown', 'blonde', 'ginger']) };
+      hair: from(['black', 'brown', 'brown', 'blonde', 'ginger']), scar: 'none' };
   }
   // A random face and outfit: the page's "Mix it up" and a new account's start.
   function randomLook() {
@@ -409,7 +418,7 @@
     const some = (o, none) => rand() < none ? 'none' : any(Object.fromEntries(Object.entries(o).filter(([k]) => k !== 'none')));
     const col = () => any(COLORS);
     return { color: col(), text: '', skin: any(SKINS), eyes: any(EYES), brows: any(BROWS), mouth: any(MOUTHS),
-      glasses: some(GLASSES, 0.6), beard: some(BEARDS, 0.6), cheeks: some(CHEEKS, 0.6), hair: any(HAIR),
+      glasses: some(GLASSES, 0.6), beard: some(BEARDS, 0.6), scar: some(SCARS, 0.75), hair: any(HAIR), beardColor: any(HAIR),
       hat: some(HATS, 0.15), hatColor: col(), pants: some(PANTS, 0.3), pantsColor: col(),
       shoes: some(SHOES, 0.2), shoesColor: col(), move: some(MOVES, 0) };
   }
@@ -417,28 +426,28 @@
     const sv = svgEl('svg', { viewBox: '0 0 100 100', width: '100%', height: '100%' });
     sv.style.position = 'absolute'; sv.style.left = '0'; sv.style.top = '0';
     const ink = '#1B1B1B', hair = (HAIR[look.hair] || HAIR.brown)[1], gold = '#C9A84C';
+    const beard = (HAIR[look.beardColor] || HAIR[look.hair] || HAIR.brown)[1], scar = 'rgba(128,36,36,.85)';
     const draw = (parts) => (parts || []).forEach(([t, a, b, c, d]) => {
       let e;
       if (t === 'c' || t === 'cw') e = svgEl('circle', { cx: a, cy: b, r: c, fill: t === 'cw' ? '#FFFFFF' : ink, stroke: ink, 'stroke-width': t === 'cw' ? 3 : 0 });
       else if (t === 'e') e = svgEl('ellipse', { cx: a, cy: b, rx: c, ry: d, fill: ink });
       else if (t === 'ring' || t === 'gold') e = svgEl('circle', { cx: a, cy: b, r: c, fill: 'rgba(255,255,255,.14)', stroke: t === 'gold' ? gold : ink, 'stroke-width': 3.5 });
-      else if (t === 'blush') e = svgEl('circle', { cx: a, cy: b, r: c, fill: 'rgba(241,91,120,.45)' });
-      else if (t === 'fz') e = svgEl('circle', { cx: a, cy: b, r: 1.7, fill: 'rgba(110,60,30,.7)' });
-      else if (t === 'p' || t === 'h' || t === 't' || t === 'gl') e = svgEl('path', { d: a, fill: 'none',
-        stroke: t === 'h' ? hair : t === 'gl' ? gold : ink, 'stroke-width': t === 'h' ? 6 : t === 't' || t === 'gl' ? 2.5 : 5,
+      else if (t === 'p' || t === 'h' || t === 't' || t === 'gl' || t === 'sc' || t === 'st') e = svgEl('path', { d: a, fill: 'none',
+        stroke: t === 'h' ? hair : t === 'gl' ? gold : t === 'sc' || t === 'st' ? scar : ink,
+        'stroke-width': t === 'h' ? 6 : t === 'sc' ? 3.5 : t === 'st' ? 2 : t === 't' || t === 'gl' ? 2.5 : 5,
         'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
       else e = svgEl('path', { d: a, stroke: ink, 'stroke-linejoin': 'round',
-        fill: t === 'fw' ? '#FFFFFF' : t === 'fk' ? '#F15BB5' : t === 'fr' ? '#E0483E' : t === 'hf' ? hair : ink,
+        fill: t === 'fw' ? '#FFFFFF' : t === 'fk' ? '#F15BB5' : t === 'fr' ? '#E0483E' : t === 'hf' ? beard : ink,
         'stroke-width': t === 'f' ? 0 : t === 'hf' ? 1.5 : 3 });
       sv.appendChild(e);
     });
     // Lower layers first: a beard under the mouth, a mustache over it.
     const under = look.beard === 'beard' || look.beard === 'goatee';
-    draw(PART.cheeks[look.cheeks]);
     if (under) draw(PART.beard[look.beard]);
     draw(PART.mouth[look.mouth]);
     if (!under) draw(PART.beard[look.beard]);
     draw(PART.eyes[look.eyes]);
+    draw(PART.scar[look.scar]);
     draw(PART.brows[look.brows]);
     draw(PART.glasses[look.glasses]);
     return sv;
@@ -521,9 +530,10 @@
     const av = div('av');
     av.style.width = av.style.height = big + 'px';
     av.style.left = Math.round((bw - big) / 2) + 'px';
-    av.style.borderColor = base;
-    if (person.dummy) av.style.background = '#2A2722';
+    if (person.dummy) { av.style.background = '#2A2722'; av.style.border = '4px solid ' + base; }
+    else if (look.head === 'twitch' && person.img) av.style.backgroundImage = `url("${person.img}")`;
     else {
+      // No picture (Kick, a guest): a face, theirs or one from their name.
       if (look.auto) Object.assign(look, nameFace(person.login || person.name));
       av.style.background = (SKINS[look.skin] || COLORS[look.skin])[1];
       av.appendChild(faceSvg(look));
@@ -995,7 +1005,7 @@
     }
   };
 
-  root.RPPGuy = { BODY, LEGS, COLORS, SKINS, HAIR, EYES, BROWS, MOUTHS, GLASSES, BEARDS, CHEEKS, HATS, TOPS, PANTS,
+  root.RPPGuy = { BODY, LEGS, COLORS, SKINS, HEADS, HAIR, EYES, BROWS, MOUTHS, GLASSES, BEARDS, SCARS, HATS, TOPS, PANTS,
     SHOES, MOVES, MOVE, sanitize, create, Stage, faceSvg, nameFace, randomLook,
     poses: { runPose, idlePose, flyPose, mix, JUMP }, movePose };
 })(window);
