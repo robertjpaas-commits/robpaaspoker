@@ -71,9 +71,17 @@
     .bench-layer { position: absolute; left: 0; top: 0; width: 3840px; height: 2160px; pointer-events: none; }
     .countdown { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none;
       font: 700 72px var(--font-figure); color: var(--ink); text-shadow: 0 4px 18px #000; }
-    .keys { margin: 0; font-size: 13px; color: var(--ink-subtle); text-align: center; }
-    .keys kbd { font: 600 12px var(--font-figure); letter-spacing: .06em; color: var(--ink-muted); border: 1px solid var(--hairline-strong);
-      border-radius: 2px; padding: 1px 6px; }
+    /* The key legend (2026-12-02, his ask): one section per action, the keys
+       on top and what they do under them, hairlines between sections. */
+    .keys { margin: 0; padding: 0; list-style: none; display: flex; justify-content: center; }
+    .keys li { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 4px 28px; }
+    .keys li + li { border-left: 1px solid var(--hairline); }
+    .keys .k { display: flex; gap: 6px; }
+    .keys kbd { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+      min-width: 34px; height: 30px; padding: 0 10px; font: 600 13px var(--font-figure); letter-spacing: .06em;
+      color: var(--ink); background: var(--surface-2); border: 1px solid var(--hairline-strong); border-radius: 2px; }
+    .keys kbd.wide { min-width: 96px; }
+    .keys .what { font-size: 13px; font-weight: 500; color: var(--ink-subtle); }
 
     /* Phones: hold the arrows, tap Jump and the move. */
     .pad { display: none; justify-content: space-between; gap: 12px; }
@@ -142,7 +150,11 @@
         <div class="world" id="world"><div class="bar"></div><div class="bench-layer" id="bench-layer"></div></div>
         <div class="countdown" id="countdown" hidden></div>
       </div>
-      <p class="keys"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> run &middot; <kbd>Space</kbd> jump &middot; <kbd>Shift</kbd> your move</p>
+      <ul class="keys" aria-label="Controls">
+        <li><span class="k"><kbd>&larr;</kbd><kbd>&rarr;</kbd></span><span class="what">Run</span></li>
+        <li><span class="k"><kbd class="wide">Space</kbd></span><span class="what">Jump</span></li>
+        <li><span class="k"><kbd>Shift</kbd></span><span class="what">Attack</span></li>
+      </ul>
       <div class="pad" id="pad">
         <div class="grp">
           <button type="button" data-k="l" aria-label="Left">&#9664;</button>
@@ -150,7 +162,7 @@
         </div>
         <div class="grp">
           <button type="button" class="big" data-k="jump">Jump</button>
-          <button type="button" class="big" data-k="atk">Move</button>
+          <button type="button" class="big" data-k="atk">Attack</button>
         </div>
       </div>
     </main>
