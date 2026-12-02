@@ -59,6 +59,19 @@
     @keyframes bulb-twinkle { 0% { opacity: 1; } 50% { opacity: .25; } }
     @media (prefers-reduced-motion: reduce) { .bulbs::before, .bulbs::after { animation: none; } }
 
+    /* The Play door (2026-12-02): under the Leaderboard, to guy/play/, where
+       subs run their guy live. Flat, the site's own look. */
+    .side-doors { display: flex; flex-direction: column; gap: 16px; }
+    .side-doors .board-door { flex: 1; }
+    .play-door { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 24px;
+      background: var(--surface-1); border: 1px solid var(--hairline); border-radius: 4px; text-decoration: none;
+      transition: border-color .15s ease-out; }
+    .play-door:hover { border-color: var(--gold); }
+    .play-door:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+    .play-door-title { font-family: var(--font-display); font-size: 30px; font-weight: 600; line-height: 1; color: var(--ink); }
+    .play-door-sub { font: 600 12px var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-subtle); }
+    .play-door:hover .play-door-sub { color: var(--gold); }
+
     .field { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; }
     .field:first-child { margin-top: 0; }
     .field label { font-size: 13px; font-weight: 500; color: var(--ink-subtle); }
@@ -202,12 +215,18 @@
         </div>
         </section>
 
+        <div class="side-doors">
         <a class="board-door" href="leaderboard/">
           <div class="bulbs" aria-hidden="true"></div>
           <div class="board-door-title">Leaderboard</div>
           <div class="bulbs" aria-hidden="true"></div>
           <div class="board-door-sub">Most kills &middot; Most deaths &rarr;</div>
         </a>
+        <a class="play-door" href="play/">
+          <span class="play-door-title">Play</span>
+          <span class="play-door-sub">Run your guy live &rarr;</span>
+        </a>
+        </div>
       </div>
 
         <!-- The editor: tabs of choices, in place of the doors. -->
@@ -258,7 +277,7 @@
           </div>
           <div class="pane" role="tabpanel" id="pane-move" aria-labelledby="tab-move" hidden>
             <div class="row"><div class="row-label">Move</div><div class="chips" id="g-move"></div>
-              <p class="row-note">On stream it loads about every 30 seconds, and yours goes after the nearest guy to use it. Anyone it hits goes flying.</p></div>
+              <p class="row-note">On stream it loads every 5 seconds, and yours goes after the nearest guy to use it. Anyone it hits goes flying.</p></div>
             <div class="row"><div class="row-label"></div><div><button class="secondary" type="button" id="try">Try the move</button></div></div>
           </div>
 
@@ -271,7 +290,7 @@
 
   </div>
 
-  <script src="rpp_guy.js?v=15"></script>
+  <script src="rpp_guy.js?v=16"></script>
   <script>
     (function () {
       var API = "https://guys.robpaaspoker.com";

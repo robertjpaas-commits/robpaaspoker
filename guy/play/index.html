@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Play &middot; RobPaasPoker</title>
+  <meta name="description" content="Subs of RobPaasPoker on Twitch run their own guy round the stream, live, and fight everyone else's.">
+  <link rel="canonical" href="https://robpaaspoker.com/guy/play/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Play &middot; RobPaasPoker">
+  <meta property="og:description" content="Run your own guy round the stream and fight everyone else's.">
+  <meta property="og:url" content="https://robpaaspoker.com/guy/play/">
+  <link rel="icon" type="image/png" href="../../favicon.png">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../daily/style.css?v=18">
+  <style>
+    /* The play game (2026-12-02, by request). A sub signs in with their
+       Twitch name and /guy PIN and runs their own guy round the stream's
+       table area (black here, no table), live with everyone else on the
+       page and the overlay's computer-run guys (NPCs). The stream shows it
+       after its delay. Space jumps, Shift uses their move (once every 5 s).
+       The room is the guys Worker's /room (C:\StreamScripts\guys-relay); the
+       figures are ../rpp_guy.js, a copy of the overlay's own. */
+    .play-page { display: flex; flex-direction: column; gap: 16px; margin: 8px 0 48px; }
+    .play-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; }
+    .play-label { margin: 0; font: 600 11px var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-subtle); }
+    .play-title { margin: 8px 0 0; font-family: var(--font-display); font-size: 40px; font-weight: 600; line-height: 1.05; color: var(--ink); }
+    .play-title a { color: inherit; text-decoration: none; }
+    .signin { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 13px; font-weight: 500; color: var(--ink-subtle); }
+    .field input { background: var(--surface-2); border: 1px solid var(--hairline-strong); border-radius: 2px;
+      color: var(--ink); font: 500 16px var(--font-body); padding: 10px 12px; min-height: 44px; width: 200px; box-sizing: border-box; }
+    .field input:focus { outline: none; border-color: var(--gold); }
+    .field input.pin { letter-spacing: .4em; font-family: var(--font-figure); font-size: 22px; width: 110px; }
+    .primary { background: var(--gold); color: var(--on-gold); border: 0; border-radius: 2px; cursor: pointer;
+      font: 600 15px var(--font-body); padding: 10px 22px; min-height: 44px; transition: background .15s ease-out; }
+    .primary:hover { background: var(--gold-hover); }
+    .primary:disabled { opacity: .6; cursor: default; }
+    .secondary { background: none; color: var(--ink); border: 1px solid var(--hairline-strong); border-radius: 2px; cursor: pointer;
+      font: 500 14px var(--font-body); padding: 9px 16px; min-height: 40px; }
+    .secondary:hover { border-color: var(--gold); }
+    .note { margin: 0; font-size: 14px; color: var(--ink-muted); }
+    .note a { color: var(--gold); }
+    .playing { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .me-name { font-size: 17px; font-weight: 600; color: var(--ink); }
+    .meter { display: flex; flex-direction: column; gap: 6px; min-width: 170px; }
+    .meter-label { font: 600 11px var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-subtle); }
+    .meter-track { height: 8px; background: var(--surface-2); border: 1px solid var(--hairline); border-radius: 2px; overflow: hidden; }
+    .meter-fill { height: 100%; width: 100%; background: var(--gold); }
+    .meter.ready .meter-label { color: var(--gold); }
+
+    /* Wider than the page column when the window is: centred on it. */
+    .view { position: relative; overflow: hidden; background: #000;
+      border: 1px solid var(--hairline); border-radius: 4px; touch-action: none; user-select: none; -webkit-user-select: none; }
+    .world { position: absolute; left: 0; top: 0; width: 3840px; height: 2160px; transform-origin: 0 0; }
+    .world .bar { position: absolute; left: 980px; top: 2020px; width: 2680px; height: 140px; background: #0b0b0b;
+      border-top: 3px solid var(--gold-dim); box-sizing: border-box; }
+    .countdown { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none;
+      font: 700 72px var(--font-figure); color: var(--ink); text-shadow: 0 4px 18px #000; }
+    .keys { margin: 0; font-size: 13px; color: var(--ink-subtle); text-align: center; }
+    .keys kbd { font: 600 12px var(--font-figure); letter-spacing: .06em; color: var(--ink-muted); border: 1px solid var(--hairline-strong);
+      border-radius: 2px; padding: 1px 6px; }
+
+    /* Phones: hold the arrows, tap Jump and the move. */
+    .pad { display: none; justify-content: space-between; gap: 12px; }
+    .pad .grp { display: flex; gap: 12px; }
+    .pad button { width: 76px; height: 76px; border-radius: 50%; border: 1px solid var(--hairline-strong); background: var(--surface-2);
+      color: var(--ink); font: 600 15px var(--font-body); touch-action: none; user-select: none; -webkit-user-select: none; }
+    .pad button.on { background: var(--gold-wash); border-color: var(--gold); }
+    .pad button.big { width: 88px; height: 88px; }
+    @media (pointer: coarse) { .pad.live { display: flex; } .keys { display: none; } }
+    [hidden] { display: none !important; }
+    @media (max-width: 760px) { .play-title { font-size: 34px; } .field input { width: 160px; } }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <a class="brand-name" href="../../">Rob<span>Paas</span>Poker</a>
+      <div class="brand-rule"></div>
+      <nav class="social-row" aria-label="Social media">
+        <a class="social-icon instagram" href="https://www.instagram.com/robpaaspoker/" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/instagram/FFFFFF" alt="Instagram" loading="lazy"></a>
+        <a class="social-icon x" href="https://x.com/RobPaasPoker" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/x/FFFFFF" alt="X" loading="lazy"></a>
+        <a class="social-icon youtube" href="https://www.youtube.com/@robpaaspoker" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/youtube/FFFFFF" alt="YouTube" loading="lazy"></a>
+        <a class="social-icon facebook" href="https://www.facebook.com/RobertPaasPoker/" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/facebook/FFFFFF" alt="Facebook" loading="lazy"></a>
+        <a class="social-icon twitch" href="https://www.twitch.tv/robpaaspoker" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/twitch/FFFFFF" alt="Twitch" loading="lazy"></a>
+        <a class="social-icon kick" href="https://kick.com/robpaaspoker" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/kick/000000" alt="Kick" loading="lazy"></a>
+        <a class="social-icon discord" href="https://discord.gg/Pz7nrhqhHF" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/discord/FFFFFF" alt="Discord" loading="lazy"></a>
+      </nav>
+    </header>
+
+    <main class="play-page">
+      <div class="play-top">
+        <div>
+          <p class="play-label"><span class="suit">&spades;</span> For Twitch subs</p>
+          <h1 class="play-title">Play</h1>
+        </div>
+        <form class="signin" id="signin" autocomplete="on">
+          <div class="field">
+            <label for="login">Your Twitch name</label>
+            <input id="login" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="26" required>
+          </div>
+          <div class="field">
+            <label for="pin">PIN</label>
+            <input id="pin" class="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="current-password" required>
+          </div>
+          <button class="primary" type="submit" id="go">Play</button>
+        </form>
+        <div class="playing" id="playing" hidden>
+          <div class="me-name" id="me-name"></div>
+          <div class="meter" id="meter">
+            <div class="meter-label" id="meter-label"></div>
+            <div class="meter-track"><div class="meter-fill" id="meter-fill"></div></div>
+          </div>
+          <button class="secondary" type="button" id="leave">Leave</button>
+        </div>
+      </div>
+      <p class="note" id="note" hidden></p>
+
+      <div class="view" id="view" aria-label="The stream's guys, live">
+        <div class="world" id="world"><div class="bar"></div></div>
+        <div class="countdown" id="countdown" hidden></div>
+      </div>
+      <p class="keys"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> run &middot; <kbd>Space</kbd> jump &middot; <kbd>Shift</kbd> your move</p>
+      <div class="pad" id="pad">
+        <div class="grp">
+          <button type="button" data-k="l" aria-label="Left">&#9664;</button>
+          <button type="button" data-k="r" aria-label="Right">&#9654;</button>
+        </div>
+        <div class="grp">
+          <button type="button" class="big" data-k="jump">Jump</button>
+          <button type="button" class="big" data-k="atk">Move</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../rpp_guy.js?v=16"></script>
+  <script>
+  (function () {
+    "use strict";
+    var G = window.RPPGuy, AR = G.ARENA;
+    // Fixed on purpose: a link can't point this page (and the PIN typed into
+    // it) at another server. Test through a local copy with these swapped.
+    var API = "https://guys.robpaaspoker.com";
+    var ROOM = "wss://guys.robpaaspoker.com/room";
+    // The overlay's room, in its 4K pixels: the table area, floor at the top
+    // of the bottom bar, the platforms. The stream's names sit in the band
+    // under the floor, so these do too.
+    var AREA = { left: AR.left, right: AR.right, ground: AR.ground, top: 0, W: 3840, H: 2160,
+      platforms: AR.platforms, jumpH: AR.jumpH, runSpeed: 330 };
+    // Only the band the fighting happens in shows: from VIEW_TOP (above the
+    // highest a cannonball climbs, 60% of the room) to the bottom of the bar,
+    // the table's full width, across the whole window (the 4K room scaled
+    // into a page column made first-month guys about 14 px tall).
+    var VIEW_TOP = 800, VIEW_W = AR.right - AR.left, VIEW_H = 2160 - VIEW_TOP;
+    var NAME_BAND = { nameMax: 20, nameGap: 2 };
+    var MOVE_MS = 5000, RESPAWN_MS = 10000, SEND_MS = 80, STALE_MS = 3000;
+
+    var $ = function (id) { return document.getElementById(id); };
+    var TOUCH = window.matchMedia("(pointer: coarse)").matches;
+    var view = $("view"), world = $("world");
+    G.drawPlatforms(world, AREA);
+
+    var ws = null, role = "", wantPlay = false, pin = "", away = false;
+    var me = null, you = null, mine = null, youTimer = 0, backAt = 0;
+    var players = new Map(), roster = {}, looks = {}, bursts = [];
+    var input = { l: false, r: false, jump: false, atk: false };
+
+    var stage = new G.Stage(world, AREA, { place: "bar", moveEvery: MOVE_MS,
+      onBurst: function (b) { if (role === "play" && mine) bursts.push(b); },
+      onRemoteHit: function (s, by, power) { send({ t: "hit", to: s.key, by: G.Stage.wireBy(by), p: power }); },
+      onDie: function (s) {
+        if (s !== mine) return;
+        var k = s.killer && s.killer.who ? s.killer.who : null;
+        send({ t: "ko", killer: k });
+        stage.remove(s.key); mine = null;
+        backAt = Date.now() + RESPAWN_MS;
+      } });
+
+    // ── fitting the view ─────────────────────────────────────────────────────
+    function fit() {
+      var wide = Math.max(280, document.documentElement.clientWidth - 32);
+      // On a phone the page scrolls to the view on Play (see showPlaying), so
+      // it only leaves room for the buttons under it.
+      var tall = Math.max(200, window.innerHeight - (TOUCH ? 124 : 240));
+      var k = Math.min(wide / VIEW_W, tall / VIEW_H);
+      var w = Math.floor(VIEW_W * k);
+      view.style.width = w + "px";
+      view.style.height = Math.floor(VIEW_H * k) + "px";
+      view.style.marginLeft = "calc(50% - " + (w / 2) + "px)";
+      world.style.transform = "scale(" + k + ") translate(" + (-AR.left) + "px, " + (-VIEW_TOP) + "px)";
+    }
+    window.addEventListener("resize", fit);
+    fit();
+
+    // ── looks ────────────────────────────────────────────────────────────────
+    function refreshLooks() {
+      fetch(API + "/guys.json?t=" + Date.now()).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { if (d && typeof d === "object") looks = d; }).catch(function () {});
+    }
+    refreshLooks();
+    setInterval(refreshLooks, 60000);
+
+    // ── the room ─────────────────────────────────────────────────────────────
+    function send(m) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); }
+    function connect() {
+      if (ws || away) return;
+      var sock = new WebSocket(ROOM);
+      ws = sock; role = "";
+      sock.onopen = function () {
+        if (wantPlay) sock.send(JSON.stringify({ t: "auth", role: "play", login: $("login").value.trim(), pin: pin }));
+        else sock.send(JSON.stringify({ t: "auth", role: "watch" }));
+      };
+      sock.onmessage = function (ev) { var m; try { m = JSON.parse(ev.data); } catch (e) { return; } onMsg(m); };
+      sock.onclose = function () {
+        if (ws !== sock) return;
+        ws = null; role = "";
+        dropMine();
+        if (!away) setTimeout(connect, 1500);
+      };
+      sock.onerror = function () {};
+    }
+    setInterval(function () { if (ws && ws.readyState === 1) ws.send("ping"); }, 30000);
+
+    function onMsg(m) {
+      if (!m || typeof m !== "object") return;
+      if (m.t === "hello") {
+        role = m.role;
+        setPlayers(m.players);
+        if (m.role === "play") {
+          me = { key: m.you, login: m.login, name: m.name, months: m.months || 1, img: m.img || "", look: m.look };
+          if (m.look) looks[m.login] = m.look;
+          try { localStorage.setItem("rpp-guy-login", m.login); } catch (e) {}
+          showPlaying(true);
+          // The overlay hands over the guy where it stands; off stream, or
+          // if it doesn't answer, they drop in.
+          clearTimeout(youTimer);
+          if (m.host) youTimer = setTimeout(function () { spawn(you || {}); }, 1500);
+          else spawn(you || {});
+        }
+      } else if (m.t === "denied") {
+        wantPlay = false; pin = "";
+        $("go").disabled = false;
+        say(deniedText(m));
+        if (ws) ws.close();
+      } else if (m.t === "replaced") {
+        wantPlay = false; pin = "";
+        showPlaying(false);
+        say("You're playing in another tab.");
+      } else if (m.t === "players") {
+        setPlayers(m.list);
+      } else if (m.t === "roster") {
+        if (m.g && typeof m.g === "object") roster = m.g;
+      } else if (m.t === "you") {
+        clearTimeout(youTimer);
+        you = { size: +m.size || 0, maxHp: +m.maxHp || 0, img: m.img || "", crown: !!m.crown, gem: !!m.gem };
+        spawn({ size: you.size, maxHp: you.maxHp, hp: +m.hp || 0, x: m.x, air: +m.air || 0, dir: m.dir,
+          img: you.img, crown: you.crown, gem: you.gem });
+      } else if (m.t === "s") {
+        // Every NPC the overlay runs: any it no longer sends has gone (to its bench).
+        var keep = {};
+        (Array.isArray(m.g) ? m.g : []).forEach(function (g) {
+          if (!g || !g.k || (me && g.k === me.key) || players.has(g.k)) return;
+          keep[g.k] = 1;
+          puppet(g.k, g.z, true);
+          stage.feed(g.k, g);
+        });
+        stage.figs.forEach(function (s, k) { if (s.src === "host" && !keep[k]) stage.remove(k); });
+        playBursts(m.b);
+      } else if (m.t === "p") {
+        var g = Array.isArray(m.g) && m.g[0];
+        if (!g || !g.k || (me && g.k === me.key)) return;
+        puppet(g.k, g.z, false);
+        stage.feed(g.k, g);
+        playBursts(m.b);
+      } else if (m.t === "hit") {
+        if (me && m.to === me.key) stage.hitFrom(m.to, m.by, m.p);
+      }
+    }
+    var KINDS = { pop: 1, dust: 1, ring: 1, blast: 1, swish: 1 };
+    function playBursts(list) {
+      (Array.isArray(list) ? list : []).slice(0, 60).forEach(function (b) {
+        if (Array.isArray(b) && KINDS[b[0]]) stage.burst(b[0], +b[1] || 0, +b[2] || 0, Math.min(800, +b[3] || 0), +b[4] || 1, true);
+      });
+    }
+    function setPlayers(list) {
+      players = new Map();
+      (Array.isArray(list) ? list : []).forEach(function (p) { if (p && p.k) players.set(p.k, p); });
+      // A player gone: their guy goes (the overlay's NPC takes over there).
+      stage.figs.forEach(function (s, k) { if (s.src === "play" && !players.has(k)) stage.remove(k); });
+    }
+
+    // Someone else's guy, drawn from their screen's snapshots. Made again
+    // when their size, look or NPC-ness changes.
+    function puppet(k, z, npc) {
+      z = Math.max(8, Math.min(600, +z || 44));
+      var s = stage.figs.get(k), r = roster[k] || {}, pl = players.get(k) || {};
+      var login = r.login || pl.login || String(k).split(":")[1] || "";
+      var look = looks[login] || null;
+      var sig = [z, npc ? 1 : 0, r.name || pl.name || "", r.img || "", r.crown ? 1 : 0, r.gem ? 1 : 0, JSON.stringify(look)].join("|");
+      if (s && s.sig === sig) return s;
+      if (s) stage.remove(k);
+      var person = Object.assign({ name: r.name || pl.name || login, login: login, img: r.img || "",
+        crown: !!r.crown, gem: !!r.gem, kind: r.kind || "", npc: npc }, NAME_BAND);
+      s = stage.add(k, person, z, look, { remote: true, sig: sig, src: npc ? "host" : "play" });
+      s.fig.el.style.zIndex = r.crown || r.gem ? "" : String(Math.max(2, 1000 - s.big));
+      return s;
+    }
+    // Staleness: a screen that stopped sending (closed, asleep).
+    setInterval(function () {
+      var now = performance.now();
+      stage.figs.forEach(function (s, k) {
+        if (!s.remote) return;
+        var last = s.snaps.length ? s.snaps[s.snaps.length - 1].at : 0;
+        if (last && now - last > STALE_MS) stage.remove(k);
+      });
+    }, 1000);
+
+    // Your guy: from the overlay's handover (size, health, where it stood),
+    // or the overlay's sizes for your months, dropping in.
+    function spawn(o) {
+      if (!me || role !== "play") return;
+      clearTimeout(youTimer);
+      stage.remove(me.key);
+      var months = Math.max(1, me.months || 1);
+      var size = o.size || Math.round(88 * 0.5 * (1 + 0.5 * (months - 1)));
+      var maxHp = o.maxHp || (3 + months - 1);
+      var person = Object.assign({ name: me.name, login: me.login, img: o.img || me.img || "",
+        crown: !!o.crown, gem: !!o.gem, npc: false }, NAME_BAND);
+      var extra = { ctrl: true, maxHp: maxHp, hp: o.hp || maxHp, who: { login: me.login, name: me.name },
+        moveAt: 0, input: input };
+      if (o.x != null && isFinite(+o.x)) { extra.x = +o.x; extra.dir = o.dir < 0 ? -1 : 1; extra.air = Math.max(0, +o.air || 0); }
+      else extra.drop = 0;
+      mine = stage.add(me.key, person, size, looks[me.login] || me.look, extra);
+      mine.fig.el.style.zIndex = "1001";
+      backAt = 0;
+    }
+    function dropMine() {
+      clearTimeout(youTimer);
+      if (me) stage.remove(me.key);
+      mine = null; backAt = 0;
+    }
+    // Your guy, ~12 times a second.
+    setInterval(function () {
+      if (role !== "play" || !mine) { bursts = []; return; }
+      var n = stage.snap(mine);
+      if (n) send({ t: "s", g: [n], b: bursts });
+      bursts = [];
+    }, SEND_MS);
+
+    // ── drawing, the move meter, the respawn count ─────────────────────────
+    function frame() {
+      stage.tick();
+      if (backAt) {
+        var left = Math.ceil((backAt - Date.now()) / 1000);
+        if (left <= 0) { backAt = 0; spawn({ size: you && you.size, maxHp: you && you.maxHp, img: you && you.img,
+          crown: you && you.crown, gem: you && you.gem }); }
+        $("countdown").hidden = left <= 0;
+        $("countdown").textContent = String(Math.max(0, left));
+      } else $("countdown").hidden = true;
+      if (mine) {
+        var mv = mine.fig.look.move, wait = Math.max(0, mine.moveAt - Date.now());
+        $("meter-label").textContent = (G.MOVES[mv] || "Move") + (wait ? " " + Math.ceil(wait / 1000) : "");
+        $("meter-fill").style.width = (100 * (1 - wait / MOVE_MS)) + "%";
+        $("meter").classList.toggle("ready", !wait);
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+
+    // ── keys and the phone pad ──────────────────────────────────────────────
+    var typing = function (e) { var t = e.target; return t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA"); };
+    document.addEventListener("keydown", function (e) {
+      if (!mine || typing(e)) return;
+      var c = e.code;
+      if (c === "ArrowLeft" || c === "KeyA") input.l = true;
+      else if (c === "ArrowRight" || c === "KeyD") input.r = true;
+      else if (c === "Space" || c === "ArrowUp" || c === "KeyW") { if (!e.repeat) input.jump = true; }
+      else if (c === "ShiftLeft" || c === "ShiftRight") { if (!e.repeat) input.atk = true; }
+      else return;
+      e.preventDefault();
+    });
+    document.addEventListener("keyup", function (e) {
+      var c = e.code;
+      if (c === "ArrowLeft" || c === "KeyA") input.l = false;
+      else if (c === "ArrowRight" || c === "KeyD") input.r = false;
+    });
+    window.addEventListener("blur", function () { input.l = input.r = false; });
+    Array.prototype.forEach.call(document.querySelectorAll("#pad button"), function (b) {
+      var k = b.getAttribute("data-k");
+      var down = function (e) {
+        e.preventDefault(); b.classList.add("on");
+        if (k === "l" || k === "r") input[k] = true; else input[k] = true;
+      };
+      var up = function () { b.classList.remove("on"); if (k === "l" || k === "r") input[k] = false; };
+      b.addEventListener("pointerdown", down);
+      b.addEventListener("pointerup", up);
+      b.addEventListener("pointercancel", up);
+      b.addEventListener("pointerleave", up);
+      b.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    });
+
+    // ── signing in ──────────────────────────────────────────────────────────
+    try { $("login").value = localStorage.getItem("rpp-guy-login") || ""; } catch (e) {}
+    if ($("login").value) $("pin").focus();
+    function say(text, html) {
+      var n = $("note");
+      n.hidden = !text;
+      if (html) n.innerHTML = text; else n.textContent = text || "";
+    }
+    function deniedText(m) {
+      if (m.error === "not-a-sub") return "That name isn't on the sub list.";
+      if (m.error === "bad-name") return "That isn't a Twitch name.";
+      if (m.error === "no-account") { say('No PIN yet. Set one on <a href="../">Customize your guy</a> first.', true); return $("note").textContent; }
+      if (m.error === "wrong-pin") return m.left > 0 ? "Wrong PIN. " + m.left + (m.left === 1 ? " try" : " tries") + " left." : "Wrong PIN.";
+      if (m.error === "locked") return "Too many wrong PINs. Try again in " + m.minutes + " min.";
+      return "Couldn't sign in. Try again.";
+    }
+    function showPlaying(on) {
+      $("signin").hidden = on; $("playing").hidden = !on;
+      $("pad").classList.toggle("live", on);
+      if (on) {
+        $("me-name").textContent = me ? me.name : ""; say(""); $("pin").value = "";
+        if (document.activeElement) document.activeElement.blur();
+        if (TOUCH) view.scrollIntoView({ block: "start", behavior: "smooth" });
+      }
+      $("go").disabled = false;
+    }
+    $("signin").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var p = $("pin").value.trim();
+      if (!/^\d{4}$/.test(p)) { say("Your PIN is 4 digits."); return; }
+      pin = p; wantPlay = true; you = null;
+      $("go").disabled = true; say("");
+      if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: "auth", role: "play", login: $("login").value.trim(), pin: pin }));
+      else connect();
+    });
+    $("leave").addEventListener("click", function () {
+      wantPlay = false; pin = ""; me = null; you = null;
+      dropMine();
+      showPlaying(false);
+      if (ws) ws.close();
+    });
+
+    // Away from the tab: off the room (the overlay's NPC takes your guy over),
+    // back on when you return.
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) { away = true; input.l = input.r = false; if (ws) ws.close(); }
+      else { away = false; connect(); }
+    });
+    connect();
+  })();
+  </script>
+</body>
+</html>

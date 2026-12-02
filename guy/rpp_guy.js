@@ -185,6 +185,21 @@
     splash:     { ms: 0,    hit: [2, 2],       reach: [0, 0],      power: 0.95, go: 0, calm: true, both: true, up: 1.2 },
   };
   const SPLASH = 9, BLAST = 7;
+  // The room on the overlay (4K px): the table area, its floor the top of the
+  // bottom bar, and the platforms over it (2026-12-02, by request: a couple to
+  // jump onto, for the robpaaspoker.com/guy/play game). h: height of the top
+  // above the floor. jumpH: how high a full jump goes (both low platforms from
+  // the floor, the high one only from a low one: it overlaps their inner ends
+  // by 40 px, so it's a jump straight up from there; a jump only carries about
+  // 210 px sideways, and a gap of 310 couldn't be crossed). The overlay and the
+  // play page both use this, so the two stay the same room.
+  const ARENA = { left: 980, right: 3660, ground: 2020, jumpH: 260,
+    platforms: [{ left: 1600, right: 2140, h: 210 }, { left: 2100, right: 2540, h: 420 },
+      { left: 2500, right: 3040, h: 210 }] };
+  // A pose's numbers, in the order a snapshot sends them.
+  const NET_P = ['lean', 'tA', 'kA', 'tB', 'kB', 'uA', 'fA', 'uB', 'fB'];
+  // Remote guys are drawn this far behind their newest update, between two.
+  const NET_LAG = 140;
   const CHAMBER = { lean: -0.1, tA: 1.5, kA: 2.2, tB: -0.05, kB: 0.15, uA: 0.9, fA: 2.4, uB: 0.5, fB: 2.0 };
   const KICK = { lean: -0.45, tA: 1.75, kA: 0, tB: -0.15, kB: 0.05, uA: 0.6, fA: 1.9, uB: -0.9, fB: -0.4 };
   const TUCK = { lean: 0.3, tA: 1.6, kA: 2.4, tB: 1.4, kB: 2.3, uA: 1.0, fA: 2.0, uB: 1.0, fB: 2.0 };
@@ -318,6 +333,13 @@
   .rpp-fx.fire { border-radius:50%;
     background:radial-gradient(circle, #FFF4B0 0%, #FFD23F 30%, #F08A24 55%, rgba(224,72,62,.55) 70%, rgba(224,72,62,0) 72%); }
   .rpp-fx.dizzy { line-height:1; }
+  /* "NPC" under the name of a guy nobody is playing (2026-12-02, by request). */
+  .rpp-sp .tag { text-align:center; }
+  .rpp-sp .tag .npc { font-size:.62em; letter-spacing:.2em; opacity:.8; line-height:1; }
+  .rpp-sp.bench .tag .npc { display:none; }
+  /* The platforms (ARENA). */
+  .rpp-plat { position:absolute; height:14px; border-radius:3px; pointer-events:none;
+    background:linear-gradient(#E8CC7A, #C9A84C 45%, #7A5E28); box-shadow:0 6px 14px rgba(0,0,0,.65); }
   `;
     document.head.appendChild(s);
   }
@@ -657,6 +679,7 @@
       tag.textContent = String(person.name);
       el.appendChild(tag);
     }
+    let npcEl = null;
 
     // Above the head (and hat, and crown): the health bar, and above that a
     // note (the bench's respawn countdown).
@@ -777,6 +800,12 @@
         if (!noteEl) { noteEl = div('note'); noteEl.style.top = (hpTop - 8) + 'px'; el.appendChild(noteEl); }
         if (noteEl.textContent !== text) noteEl.textContent = text;
       },
+      // "NPC" under the name: on for a guy the computer runs.
+      setNpc(on) {
+        if (!tag || !on === !npcEl) return;
+        if (on) { npcEl = div('npc'); npcEl.textContent = 'NPC'; tag.appendChild(npcEl); }
+        else { npcEl.remove(); npcEl = null; }
+      },
       // Where the name goes, in px below the top of the head.
       nameAt(px) {
         if (!tag) return;
@@ -784,6 +813,7 @@
         if (v !== tagAt) { tagAt = v; tag.style.top = v + 'px'; }
       },
     };
+    if (person.npc) fig_.setNpc(true);
     return fig_;
   }
 
@@ -803,6 +833,11 @@
     this.onDie = opts && opts.onDie;
     // fight: everyone goes after someone (see the running part of tick).
     this.fight = !!(opts && opts.fight);
+    // The play game (2026-12-02): onBurst([kind, x, y, size, dir]) for each
+    // effect to pass on to the other screens, and onRemoteHit(s, by, power)
+    // when a figure here hits one another screen runs (extra.remote).
+    this.onBurst = opts && opts.onBurst;
+    this.onRemoteHit = opts && opts.onRemoteHit;
     this.figs = new Map();
     this.last = performance.now();
   }
@@ -817,8 +852,11 @@
       vy: (rand() < 0.5 ? -1 : 1) * (100 + rand() * 120) * this.scale,
       phase: rand() * Math.PI * 2, act: 1, wave: false, pauseUntil: 0,
       jumpAt: t + 1500 + rand() * 6000, jumpT: -1, rot: 0, air: 0,
-      move: null, moveAt: t + rand() * this.moveEvery, fly: null, down: null, fx: {} }, extra || {});
-    if (this.place === 'screen') s.y = (A.top || 0) + 200 * this.scale + rand() * Math.max(1, A.H - 600 * this.scale);
+      move: null, moveAt: t + rand() * this.moveEvery, fly: null, down: null, fx: {}, vy: 0 }, extra || {});
+    // extra.remote: another screen runs this one; it's only drawn here, from
+    // the snapshots fed in (feed). extra.ctrl: a player steers it (s.input).
+    if (s.remote) { s.snaps = []; s.drop = null; g.el.style.opacity = '0'; }
+    else if (this.place === 'screen') s.y = (A.top || 0) + 200 * this.scale + rand() * Math.max(1, A.H - 600 * this.scale);
     // extra.bench: stands greyed out where it's put (s.x) until wake().
     else if (s.bench) { s.drop = null; g.el.classList.add('bench'); }
     // extra.leap {depth, height}: jumps up from depth px below the ground to
@@ -873,7 +911,10 @@
     s.jumpT = -1; s.pauseUntil = 0;
   };
 
-  Stage.prototype.burst = function (kind, x, y, size, dir) {
+  // quiet: drawn here only (effects every screen makes for itself, and ones
+  // that came from another screen).
+  Stage.prototype.burst = function (kind, x, y, size, dir, quiet) {
+    if (!quiet && this.onBurst) this.onBurst([kind, Math.round(x), Math.round(y), Math.round(size), dir < 0 ? -1 : 1]);
     const e = document.createElement('div');
     e.className = 'rpp-fx ' + (kind === 'dust' ? 'dust' : kind === 'ring' ? 'ring' : 'pop');
     e.style.left = x.toFixed(1) + 'px'; e.style.top = y.toFixed(1) + 'px';
@@ -903,6 +944,8 @@
     setTimeout(() => e.remove(), 700);
   };
   Stage.prototype.knock = function (s, by, power) {
+    // One another screen runs: that screen takes the hit (hitFrom there).
+    if (s.remote) { if (this.onRemoteHit) this.onRemoteHit(s, by, power); return; }
     // Farther the bigger the hitter is than them.
     const ratio = clamp(by.big / s.big, 0.35, 4), sc = this.scale;
     const M = by.move && MOVE[by.move.name];
@@ -912,7 +955,7 @@
     s.dir = -dir;
     s.fly = { vx: dir * (460 + 180 * rand()) * power * ratio * sc * side,
       vy: (900 + 250 * rand()) * power * Math.sqrt(ratio) * sc * upK, vr: dir * (540 + 360 * rand()) };
-    s.move = null; s.down = null; s.jumpT = -1; s.air = Math.max(s.air, 1);
+    s.move = null; s.down = null; s.jumpT = -1; s.air += 1; s.vy = 0;
     const g = s.fig;
     if (s.maxHp && !s.dying) {
       // Hitter's size over theirs, rounded, at least 1: same size 1, double 2, triple 3.
@@ -933,17 +976,20 @@
     opt = opt || {};
     const A = this.area, D = s.big, cx = s.x + s.bw / 2, R = D * (opt.reach || SPLASH);
     const self = opt.self == null ? 1 : opt.self;
-    this.burst('ring', cx, A.ground, R * 2, 1);
+    // On a platform it goes off up there, and only reaches so far up or down.
+    const gy = A.ground - (s.air || 0);
+    this.burst('ring', cx, gy, R * 2, 1);
     if (opt.boom) {
-      this.burst('blast', cx, A.ground - D * 0.7, D * 2.4, 1);
-      this.burst('blast', cx, A.ground - D * 0.7, D * 2.4, -1);
-      this.burst('pop', cx, A.ground - D * 1.1, D * 3, 1);
-    } else this.burst('pop', cx, A.ground - D * 0.3, D * 1.8, 1);
-    for (let i = 0; i < 4; i++) { this.burst('dust', cx, A.ground, D * 2, 1); this.burst('dust', cx, A.ground, D * 2, -1); }
+      this.burst('blast', cx, gy - D * 0.7, D * 2.4, 1);
+      this.burst('blast', cx, gy - D * 0.7, D * 2.4, -1);
+      this.burst('pop', cx, gy - D * 1.1, D * 3, 1);
+    } else this.burst('pop', cx, gy - D * 0.3, D * 1.8, 1);
+    for (let i = 0; i < 4; i++) { this.burst('dust', cx, gy, D * 2, 1); this.burst('dust', cx, gy, D * 2, -1); }
     const was = s.move;
     s.move = { name: 'splash', hit: new Set() };
     for (const b of list) {
       if (b === s || b.fly || b.drop || b.climb || b.ball || b.bench || b.dying) continue;
+      if (Math.abs((b.air || 0) - (s.air || 0)) > R * 0.35) continue;
       if (Math.abs((b.x + b.bw / 2) - cx) < R + b.bw / 2) this.knock(b, s, MOVE.splash.power);
     }
     s.move = was;
@@ -958,15 +1004,166 @@
     }
   };
   Stage.prototype._top = function (s) { return s.drawTop || 0; };
-  // The closest other figure standing on the ground, within range px.
-  Stage.prototype._nearest = function (s, range) {
+  // The closest other figure standing on the ground, within range px (and
+  // within vert px up or down, if given).
+  Stage.prototype._nearest = function (s, range, vert) {
     let best = null, bd = range;
     for (const b of this.figs.values()) {
       if (b === s || b.fly || b.drop || b.down || b.climb || b.ball || b.bench || b.dying) continue;
+      if (vert != null && Math.abs((b.air || 0) - (s.air || 0)) > vert) continue;
       const d = Math.abs((b.x + b.bw / 2) - (s.x + s.bw / 2));
       if (d < bd) { bd = d; best = b; }
     }
     return best;
+  };
+
+  // ── platforms, jumps ───────────────────────────────────────────────────────
+  // s.air is the height of the feet over the floor; a platform's top is at h.
+  // The highest floor under s's middle at or below height h (0: the floor).
+  // Platforms are one-way: up through from below, land on from above.
+  Stage.prototype._floor = function (s, h) {
+    const P = this.area.platforms;
+    let best = 0;
+    if (P) {
+      const cx = s.x + s.bw / 2;
+      for (const p of P) if (cx >= p.left && cx <= p.right && p.h <= h + 0.5 && p.h > best) best = p.h;
+    }
+    return best;
+  };
+  Stage.prototype._airborne = function (s) { return s.vy > 0 || s.air > this._floor(s, s.air) + 0.5; };
+  // Gravity for one on their feet (or jumping, or off a ledge): lands on the
+  // floor or a platform. True while in the air.
+  Stage.prototype._fall = function (s, dt, G) {
+    if (!this._airborne(s)) { s.air = this._floor(s, s.air); s.vy = 0; return false; }
+    const was = s.air;
+    s.vy -= G * dt; s.air += s.vy * dt;
+    const fl = this._floor(s, was);
+    if (s.vy <= 0 && s.air <= fl) {
+      s.air = fl; s.vy = 0;
+      if (was - fl > 60 * this.scale) this.burst('dust', s.x + s.bw / 2, this.area.ground - fl, s.big, 1, true);
+      return false;
+    }
+    return true;
+  };
+  // full: as high as a platform jump (ARENA.jumpH); otherwise the little hop.
+  Stage.prototype._jump = function (s, full) {
+    const G = 2600 * this.scale, A = this.area;
+    const h = full && A.jumpH ? A.jumpH : s.big * 1.3;
+    s.vy = Math.sqrt(2 * G * h); s.air += 0.6;
+  };
+  // A platform over them that a full jump reaches.
+  Stage.prototype._under = function (s) {
+    const A = this.area, P = A.platforms;
+    if (!P || !A.jumpH) return false;
+    const cx = s.x + s.bw / 2;
+    return P.some(p => cx >= p.left + 10 && cx <= p.right - 10 && p.h > s.air + 5 && p.h - s.air < A.jumpH - 10);
+  };
+  // On a platform: the way to its nearer end (to drop off it).
+  Stage.prototype._edgeDir = function (s) {
+    const cx = s.x + s.bw / 2;
+    const p = (this.area.platforms || []).find(q => Math.abs(q.h - s.air) < 1 && cx >= q.left && cx <= q.right);
+    return p ? (cx - p.left < p.right - cx ? -1 : 1) : s.dir;
+  };
+
+  // ── across screens (robpaaspoker.com/guy/play, 2026-12-02) ────────────────
+  // Each figure is run by one screen: the overlay runs the computer's (NPCs),
+  // a player's browser runs theirs. The others draw it from snapshots, about
+  // 12 a second, and a hit on it goes to the screen that runs it.
+  // snap(s): what one figure looks like this frame, for the other screens.
+  Stage.prototype.snap = function (s) {
+    const N = s.net;
+    if (!N) return null;
+    const r1 = v => Math.round(v * 10) / 10;
+    const st = (s.fly ? 'F' : '') + (s.down ? 'D' : '') + (s.ball ? 'B' : '') + (s.climb ? 'C' : '') +
+      (s.dying ? 'X' : '') + (s.drop ? 'V' : '') + (N.hide ? 'H' : '');
+    return { k: s.key, z: s.size, x: r1(N.x), y: r1(N.y), a: r1(s.air || 0), d: N.d, r: Math.round(N.r),
+      n: Math.round(N.n), f: N.f || 0, h: s.hp || 0, m: s.maxHp || 0, st,
+      P: NET_P.map(n => Math.round(N.P[n] * 100) / 100) };
+  };
+  // A snapshot for a remote figure.
+  Stage.prototype.feed = function (key, snap) {
+    const s = this.figs.get(key);
+    if (!s || !s.remote || !snap || !Array.isArray(snap.P)) return;
+    snap.at = performance.now();
+    s.snaps.push(snap);
+    if (s.snaps.length > 30) s.snaps.splice(0, s.snaps.length - 30);
+  };
+  // Another screen's figure hit one of ours. by: {k, big, size, dir, x, bw,
+  // mv, who} as onRemoteHit's caller sent it. False if it can't be hit now.
+  Stage.prototype.hitFrom = function (key, by, power) {
+    const s = this.figs.get(key);
+    if (!s || s.remote || !by || s.fly || s.drop || s.climb || s.ball || s.bench || s.dying) return false;
+    const num = (v, d) => (isFinite(+v) ? +v : d);
+    const proxy = { key: String(by.k || ''), big: clamp(num(by.big, s.big), 8, 600), size: clamp(num(by.size, s.size), 8, 600),
+      dir: num(by.dir, 1) < 0 ? -1 : 1, x: num(by.x, s.x), bw: num(by.bw, s.bw),
+      move: MOVE[by.mv] ? { name: by.mv } : null, who: by.who && by.who.login ? by.who : null, remote: true };
+    this.knock(s, proxy, clamp(num(power, 1), 0, 2));
+    return true;
+  };
+  // What onRemoteHit sends for the hitter.
+  Stage.wireBy = function (by) {
+    return { k: by.key, big: Math.round(by.big), size: Math.round(by.size || by.big), dir: by.dir, x: Math.round(by.x),
+      bw: Math.round(by.bw), mv: by.move ? by.move.name : '', who: by.who || null };
+  };
+  // Draws a remote figure NET_LAG ms behind its newest snapshot, between the
+  // two either side of then. Its state flags (flying, down...) are copied so
+  // the figures here treat it as they would one of their own.
+  Stage.prototype._puppet = function (s, t) {
+    const B = s.snaps, g = s.fig;
+    if (!B.length) return;
+    const rt = performance.now() - NET_LAG;
+    while (B.length > 2 && B[1].at <= rt) B.shift();
+    const a = B[0], b = B[1] || B[0];
+    let k = b === a ? 1 : clamp((rt - a.at) / Math.max(1, b.at - a.at), 0, 1);
+    if (Math.abs(b.x - a.x) > 300 || Math.abs(b.y - a.y) > 300) k = 1;    // a respawn: no slide across
+    const L = B[B.length - 1], lerp = (u, v) => u + (v - u) * k;
+    const P = {};
+    NET_P.forEach((n, i) => { P[n] = lerp(+a.P[i] || 0, +b.P[i] || 0); });
+    const x = lerp(a.x, b.x), y = lerp(a.y, b.y);
+    s.x = x; s.air = lerp(a.a, b.a); s.dir = b.d < 0 ? -1 : 1; s.rot = lerp(a.r, b.r);
+    const st = String(L.st || '');
+    s.fly = st.includes('F') ? (s.fly || {}) : null;
+    s.down = st.includes('D') ? (s.down || {}) : null;
+    s.ball = st.includes('B') ? (s.ball || {}) : null;
+    s.climb = st.includes('C') ? (s.climb || {}) : null;
+    s.drop = st.includes('V') ? (s.drop || {}) : null;
+    s.dying = st.includes('X');
+    if (L.m && (L.h !== s.hp || L.m !== s.maxHp)) { s.hp = L.h; s.maxHp = L.m; g.setHealth(L.h, L.m); }
+    const hide = st.includes('H') ? '0' : '';
+    if (g.el.style.opacity !== hide) g.el.style.opacity = hide;
+    g.draw(P, b.d, t, 0.5);
+    g.rotate(s.rot);
+    g.nameAt(lerp(a.n, b.n));
+    g.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+    s.drawTop = y;
+    if (s.down && !s.dying && !s.fx.dizzy) {
+      s.fx.dizzy = document.createElement('div'); s.fx.dizzy.className = 'rpp-fx dizzy';
+      s.fx.dizzy.textContent = '\u{1F4AB}'; s.fx.dizzy.style.fontSize = Math.round(s.big * 0.45) + 'px'; this.layer.appendChild(s.fx.dizzy);
+    } else if ((!s.down || s.dying) && s.fx.dizzy) { s.fx.dizzy.remove(); s.fx.dizzy = null; }
+    s.fxKind = b.f || null;
+    this._fx(s, x, y, t);
+  };
+  // A player's guy (extra.ctrl): s.input {l, r, jump, atk}; jump and atk are
+  // presses, used up here. The move goes once every moveEvery ms, counted
+  // from the press (2026-12-02, by request: Shift, once every 5 s).
+  Stage.prototype._drive = function (s, t, dt, lo, hi, G) {
+    const I = s.input || (s.input = {}), D = s.big, mv = s.fig.look.move;
+    const want = (I.r ? 1 : 0) - (I.l ? 1 : 0);
+    const onFeet = !this._airborne(s);
+    if (I.jump) { I.jump = false; if (onFeet) this._jump(s, true); }
+    if (I.atk) {
+      I.atk = false;
+      if (t >= s.moveAt && MOVE[mv]) { s.moveAt = t + this.moveEvery; this.play(s.key, mv); }
+    }
+    const speed = (this.area.runSpeed || 330) * this.scale;
+    if (want) { s.dir = want; s.x += want * speed * dt; s.phase += dt * speed / D * Math.PI * 2 * 0.5; }
+    s.x = clamp(s.x, lo, hi);
+    s.act += ((want ? 1 : 0) - s.act) * Math.min(1, dt * 10);
+    const inAir = this._fall(s, dt, G);
+    let P = mix(idlePose(t, false), runPose(s.phase), s.act);
+    if (inAir) P = mix(P, JUMP, 0.85);
+    s.fxKind = null;
+    return { P, lift: inAir ? 0 : s.act * Math.abs(Math.sin(s.phase)) * D * 0.05, flow: s.act };
   };
 
   Stage.prototype.tick = function () {
@@ -976,6 +1173,7 @@
     const list = [...this.figs.values()];
     for (const s of list) {
       const g = s.fig, D = s.big;
+      if (s.remote) { this._puppet(s, t); continue; }
       const lo = A.left + 10, hi = A.right - s.bw - 10;
       let x, y, rot = 0;
       if (this.place === 'screen') {
@@ -1008,13 +1206,16 @@
         const Dr = s.drop;
         if (t >= Dr.at) {
           g.el.style.visibility = '';
+          const was = s.air;
           Dr.vy -= G * dt; s.air += Dr.vy * dt;
-          if (s.air <= 0 && Dr.vy <= 0) {
-            s.air = 0; s.drop = null; s.landT = t; s.pauseUntil = t + 700; s.act = 0;
-            this.burst('dust', s.x + s.bw / 2, A.ground, D * 1.4, 1);
-            this.burst('dust', s.x + s.bw / 2, A.ground, D * 1.4, -1);
+          const fl = this._floor(s, was);
+          if (s.air <= fl && Dr.vy <= 0) {
+            s.air = fl; s.drop = null; s.landT = t; s.pauseUntil = t + 700; s.act = 0;
+            this.burst('dust', s.x + s.bw / 2, A.ground - fl, D * 1.4, 1);
+            this.burst('dust', s.x + s.bw / 2, A.ground - fl, D * 1.4, -1);
             for (const b of list) {
               if (b === s || b.fly || b.drop || b.climb || b.ball || b.bench || b.dying) continue;
+              if (Math.abs((b.air || 0) - fl) > D) continue;
               if (Math.abs((b.x + b.bw / 2) - (s.x + s.bw / 2)) < (D + b.big) * 0.45) {
                 s.move = { name: 'doublejump', hit: new Set() };
                 this.knock(b, s, 0.7);
@@ -1031,32 +1232,34 @@
         P = mix(LAND, idlePose(t, false), ease((t - s.landT) / 450)); flow = 0;
       } else if (s.fly) {
         // Knocked flying: tumbling, bouncing off the ends, then down.
-        const F = s.fly;
+        const F = s.fly, was = s.air;
         s.x += F.vx * dt; s.air += F.vy * dt; F.vy -= G * dt; s.rot += F.vr * dt;
         // Only bounce when heading into an end: one falling off a wall starts
         // past it and drifts back in.
         if (s.x < lo && F.vx <= 0) { s.x = lo; F.vx = Math.abs(F.vx) * 0.6; F.vr = -F.vr; }
         if (s.x > hi && F.vx >= 0) { s.x = hi; F.vx = -Math.abs(F.vx) * 0.6; F.vr = -F.vr; }
-        if (s.air <= 0 && F.vy < 0) {
-          s.air = 0;
+        const fl = this._floor(s, was);
+        if (s.air <= fl && F.vy < 0) {
+          s.air = fl;
           if (Math.abs(F.vy) > 520 * this.scale) { F.vy = -F.vy * 0.35; F.vx *= 0.55; F.vr *= 0.5; }
           else {
             s.fly = null; s.rot = F.vx > 0 ? 90 : -90; s.down = { t0: t };
-            this.burst('dust', s.x + s.bw / 2, A.ground, D, 1);
-            this.burst('dust', s.x + s.bw / 2, A.ground, D, -1);
+            this.burst('dust', s.x + s.bw / 2, A.ground - fl, D, 1);
+            this.burst('dust', s.x + s.bw / 2, A.ground - fl, D, -1);
           }
         }
         s.phase += dt * 16;
         P = flyPose(s.phase); flow = 1; rot = s.rot;
       } else if (s.ball) {
         // Cannonball off the wall: tucked and spinning, then the splash.
-        const B = s.ball;
+        const B = s.ball, was = s.air;
         s.x += B.vx * dt; s.air += B.vy * dt; B.vy -= G * dt; s.rot += B.vr * dt;
         if (s.x < lo && B.vx < 0) { s.x = lo; B.vx = -B.vx * 0.5; }
         if (s.x > hi && B.vx > 0) { s.x = hi; B.vx = -B.vx * 0.5; }
         P = TUCK; rot = s.rot; flow = 1;
-        if (s.air <= 0 && B.vy < 0) {
-          s.air = 0; s.ball = null; s.rot = 0; rot = 0;
+        const fl = this._floor(s, was);
+        if (s.air <= fl && B.vy < 0) {
+          s.air = fl; s.ball = null; s.rot = 0; rot = 0;
           s.landT = t; s.pauseUntil = t + 900; s.act = 0;
           this.splash(s, list, t);
         }
@@ -1070,7 +1273,7 @@
           rot = s.rot;
           if (k >= 1 && !s.dead) {
             s.dead = true;
-            this.burst('pop', s.x + s.bw / 2, A.ground - D * 0.4, D * 1.6, 1);
+            this.burst('pop', s.x + s.bw / 2, A.ground - s.air - D * 0.4, D * 1.6, 1);
             g.el.style.transition = 'opacity .3s'; g.el.style.opacity = '0';
             if (this.onDie) setTimeout(() => this.onDie(s), 300);
           }
@@ -1102,7 +1305,7 @@
             s.climb = null; s.air = C.h; s.dir = -C.side;
             s.ball = { vx: -C.side * (520 + 300 * rand()) * this.scale, vy: 380 * this.scale,
               vr: -C.side * (620 + 200 * rand()) };
-            s.moveAt = t + this.moveEvery * (0.8 + rand() * 0.4);
+            if (!s.ctrl) s.moveAt = t + this.moveEvery * (0.8 + rand() * 0.4);
           }
         }
         lift = s.climb ? C.h : 0;
@@ -1118,10 +1321,14 @@
           const o = movePose(s.move.name, Math.min(k, 0.999), idlePose(t, false), t);
           P = o.P; lift = o.lift * D; rot = o.rot * s.dir; flow = 0.6 + o.vx / 10; face = o.face || 1;
           s.x = clamp(s.x + s.dir * o.vx * D * dt, lo, hi);
+          // Used in the air or slid off a platform: still falling.
+          this._fall(s, dt, G);
           s.fxKind = o.fx;
           if (hitting) {
             for (const b of list) {
               if (b === s || b.fly || b.drop || b.climb || b.ball || b.bench || b.dying || s.move.hit.has(b)) continue;
+              // Only someone at about their height (not on a platform overhead).
+              if (Math.abs((b.air || 0) - (s.air || 0)) > (D + b.big) * 0.75) continue;
               const d = ((b.x + b.bw / 2) - (s.x + s.bw / 2)) * s.dir;
               if (d >= M.reach[0] * D - b.big * 0.25 && d <= M.reach[1] * D + b.big * 0.25) {
                 s.move.hit.add(b);
@@ -1133,12 +1340,18 @@
             // The fetal position goes off: a blast a bit smaller than the
             // cannonball's, then back on their feet out of a crouch.
             if (s.move.name === 'fetal') { this.splash(s, list, t, { reach: BLAST, self: 0, boom: true }); s.landT = t; s.pauseUntil = t + 700; }
-            s.move = null; s.fxKind = null; s.moveAt = t + this.moveEvery * (0.8 + rand() * 0.4);
+            s.move = null; s.fxKind = null;
+            if (!s.ctrl) s.moveAt = t + this.moveEvery * (0.8 + rand() * 0.4);
           }
         } else {
           s.fxKind = null;
           P = idlePose(t, false);
         }
+      }
+      if (!P && s.ctrl && !s.wallGo) {
+        // A player's guy: their keys, not the computer.
+        const r = this._drive(s, t, dt, lo, hi, G);
+        P = r.P; lift = r.lift; flow = r.flow;
       }
       if (!P) {
         // Running along the ground: the odd stop (sometimes with a wave), the
@@ -1156,13 +1369,15 @@
         s.chase = false;
         let pace = 1, flee = false;
         const loaded = mv !== 'none' && MOVE[mv] && t > s.moveAt;
-        if (loaded && s.jumpT < 0 && !s.wallGo) {
+        const airNow = this._airborne(s);
+        let prey = null;
+        if (loaded && !airNow && !s.wallGo) {
           const M = MOVE[mv];
-          const prey = this.fight ? this._nearest(s, A.right - A.left) : null;
-          if (M.wall || (M.calm && (!prey || this._nearest(s, BLAST * D * 0.5)))) this.play(s.key, mv);
+          prey = this.fight ? this._nearest(s, A.right - A.left) : null;
+          if (M.wall || (M.calm && (!prey || this._nearest(s, BLAST * D * 0.5, BLAST * D * 0.3)))) this.play(s.key, mv);
           else if (M.calm) s.chase = true;
           else {
-            const tg = this._nearest(s, M.go * D + (s.bw / 2) * 0.2);
+            const tg = this._nearest(s, M.go * D + (s.bw / 2) * 0.2, D * 1.5);
             if (tg) {
               s.dir = (tg.x + tg.bw / 2) >= (s.x + s.bw / 2) ? 1 : -1;
               // The one about to be hit stops until it lands, so it can't
@@ -1171,7 +1386,13 @@
               this.play(s.key, mv);
             } else if (prey) s.chase = true;
           }
-          if (s.chase) { s.dir = (prey.x + prey.bw / 2) >= (s.x + s.bw / 2) ? 1 : -1; pace = 2.2; s.wave = false; }
+          if (s.chase) {
+            s.dir = (prey.x + prey.bw / 2) >= (s.x + s.bw / 2) ? 1 : -1; pace = 2.2; s.wave = false;
+            // Up on a platform: jump when under them. Below: off the end.
+            const up = (prey.air || 0) - (s.air || 0), dx = Math.abs((prey.x + prey.bw / 2) - (s.x + s.bw / 2));
+            if (up > 40 && dx < Math.max(prey.bw, s.bw) && this._under(s)) this._jump(s, true);
+            else if (up < -40 && dx < D * 2.5) s.dir = this._edgeDir(s);
+          }
         } else if (this.fight && !loaded && !s.move && !s.wallGo && !s.climb) {
           // Away from whoever is closest, if they're within 5 head widths.
           const cx = s.x + s.bw / 2;
@@ -1187,7 +1408,7 @@
               s.dir = (th.x + th.bw / 2) > cx ? -1 : 1;
               if ((s.dir < 0 && s.x <= lo + 4) || (s.dir > 0 && s.x >= hi - 4)) {
                 s.dir = -s.dir; s.turnUntil = t + 1500;
-                if (s.jumpT < 0) s.jumpT = t;
+                if (!this._airborne(s)) this._jump(s, false);
               }
             }
           }
@@ -1222,15 +1443,15 @@
         s.act += ((moving ? 1 : 0) - s.act) * Math.min(1, dt * 8);
         P = mix(idlePose(t, s.wave && t < (s.waveUntil || 0)), runPose(s.phase), s.act);
         lift = s.act * Math.abs(Math.sin(s.phase)) * D * 0.05;
-        if (t > s.jumpAt && s.jumpT < 0) s.jumpT = t;
-        if (s.jumpT >= 0) {
-          const j = (t - s.jumpT) / 900;
-          if (j >= 1) { s.jumpT = -1; s.jumpAt = t + 3000 + rand() * 7000; }
-          else {
-            P = mix(P, JUMP, Math.min(1, Math.sin(j * Math.PI) * 2.2));
-            lift += Math.sin(j * Math.PI) * D * 1.3;
-          }
+        // Jumps are real now (2026-12-02, platforms): up, gravity, land on
+        // the floor or a platform; walking off one, they fall. Every 3-10 s a
+        // hop, and under a platform mostly a full jump up onto it.
+        const inAir = this._fall(s, dt, G);
+        if (!inAir && t > s.jumpAt) {
+          this._jump(s, this._under(s) && rand() < 0.7);
+          s.jumpAt = t + 3000 + rand() * 7000;
         }
+        if (inAir) { P = mix(P, JUMP, 0.85); lift = 0; }
         flow = s.act;
         s.fxKind = null;
       }
@@ -1245,9 +1466,13 @@
       s.drawTop = y;
       // Under the feet (in the air too); lying down, on the ground.
       const fn = s.fly || s.ball ? 0 : fr;
-      g.nameAt(foot * (1 - fn) + (A.ground - y) * fn);
+      const nAt = foot * (1 - fn) + (A.ground - s.air - y) * fn;
+      g.nameAt(nAt);
       g.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
       this._fx(s, x, y, t);
+      // What the other screens draw of it (snap).
+      s.net = { x, y, d: s.dir * face, r: rot, P, n: nAt, f: s.fxKind,
+        hide: !!s.dead || g.el.style.visibility === 'hidden' };
     }
   };
 
@@ -1263,24 +1488,24 @@
       e.style.width = e.style.height = (r * 2).toFixed(1) + 'px';
       e.style.transform = `translate(${(x + p.hA.x - r).toFixed(1)}px, ${(y + p.hA.y - r).toFixed(1)}px)`;
     } else if (s.fx.fire) { s.fx.fire.remove(); s.fx.fire = null; }
-    if (kind === 'blast' && !s.blasted) { s.blasted = true; this.burst('blast', x + p.hA.x + s.dir * D * 0.5, y + p.hA.y, D, s.dir); }
+    if (kind === 'blast' && !s.blasted) { s.blasted = true; this.burst('blast', x + p.hA.x + s.dir * D * 0.5, y + p.hA.y, D, s.dir, true); }
     if (kind !== 'blast' && kind !== 'charge') s.blasted = false;
     if (kind === 'swish' && !s.swished) {
       s.swished = true;
       const at = s.move && s.move.name === 'uppercut' ? p.hA : p.fA;
-      this.burst('swish', x + at.x, y + at.y, D, s.dir);
+      this.burst('swish', x + at.x, y + at.y, D, s.dir, true);
     }
     if (kind === 'slam' && !s.slammed) {
       s.slammed = true;
       const gx = x + s.bw / 2, gy = y + Math.max(p.fA.y, p.fB.y);
-      for (let i = 0; i < 3; i++) { this.burst('dust', gx, gy, D * 1.6, 1); this.burst('dust', gx, gy, D * 1.6, -1); }
-      this.burst('pop', gx, gy, D * 1.4, 1);
+      for (let i = 0; i < 3; i++) { this.burst('dust', gx, gy, D * 1.6, 1, true); this.burst('dust', gx, gy, D * 1.6, -1, true); }
+      this.burst('pop', gx, gy, D * 1.4, 1, true);
     }
     if (kind !== 'slam') s.slammed = false;
     if (kind !== 'swish') s.swished = false;
     if (kind === 'dust' && (!s.dustAt || t - s.dustAt > 45)) {
       s.dustAt = t;
-      this.burst('dust', x + (p.fA.x + p.fB.x) / 2, y + Math.max(p.fA.y, p.fB.y), D, s.dir);
+      this.burst('dust', x + (p.fA.x + p.fB.x) / 2, y + Math.max(p.fA.y, p.fB.y), D, s.dir, true);
     }
     if (s.fx.dizzy) {
       const e = s.fx.dizzy;
@@ -1289,7 +1514,20 @@
     }
   };
 
+  // The platforms of an area, drawn into layer (the same coordinates as the
+  // figures). Returns the elements, to show or hide.
+  function drawPlatforms(layer, area) {
+    css();
+    return (area.platforms || []).map(p => {
+      const e = div('rpp-plat');
+      e.style.left = p.left + 'px'; e.style.width = (p.right - p.left) + 'px';
+      e.style.top = (area.ground - p.h) + 'px';
+      layer.appendChild(e);
+      return e;
+    });
+  }
+
   root.RPPGuy = { BODY, LEGS, COLORS, SKINS, HEADS, HAIR, EYES, BROWS, MOUTHS, GLASSES, BEARDS, SCARS, HATS, TOPS, PANTS,
-    SHOES, MOVES, MOVE, HEAD, sanitize, create, Stage, faceSvg, nameFace, nameMove, randomLook,
+    SHOES, MOVES, MOVE, HEAD, ARENA, sanitize, create, Stage, faceSvg, nameFace, nameMove, randomLook, drawPlatforms,
     poses: { runPose, idlePose, flyPose, mix, JUMP }, movePose };
 })(window);
