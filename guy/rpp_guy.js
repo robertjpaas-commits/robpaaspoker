@@ -281,7 +281,16 @@
   .rpp-sp { transition: filter .9s ease, opacity .9s ease; }
   .rpp-sp.bench { filter: grayscale(1) brightness(.75); opacity: .5; }
   .rpp-sp.bench .tag { font-size: 18px !important; color: #D8D8D8 !important; }
-  .rpp-sp.bench .badge { display: none; }
+  .rpp-sp.bench .badge, .rpp-sp.bench .hp { display: none; }
+  /* Health: one segment per point (2026-12-02, by request). */
+  .rpp-sp .hp { position:absolute; left:50%; transform:translateX(-50%); z-index:3; display:flex; gap:3px;
+    padding:3px; background:rgba(0,0,0,.8); border-radius:2px; }
+  .rpp-sp .hp .seg { height:9px; background:rgba(255,255,255,.16); }
+  .rpp-sp .hp .seg.on { background:#4CAF7D; }
+  .rpp-sp .hp .seg.low { background:#E0483E; }
+  .rpp-sp .note { position:absolute; left:50%; transform:translateX(-50%); z-index:3; white-space:nowrap;
+    font-weight:700; font-size:22px; line-height:1; color:#FFFFFF;
+    text-shadow:0 0 3px #000, 0 0 3px #000, 0 2px 4px #000; }
   @keyframes rpp-sp-pop { 0% { opacity:0; } 30% { opacity:1; } 100% { opacity:1; } }
   .rpp-fx { position:absolute; left:0; top:0; pointer-events:none; z-index:1100; }
   .rpp-fx.pop { animation: rpp-fx-pop .42s ease-out forwards; }
@@ -632,6 +641,11 @@
       el.appendChild(tag);
     }
 
+    // Above the head (and hat, and crown): the health bar, and above that a
+    // note (the bench's respawn countdown).
+    const hpTop = Math.round(hOff - up - (vip ? hd * 0.5 : 0) - 20);
+    let hpEl = null, noteEl = null;
+
     let lastDir = 0;
     const f = v => v.x.toFixed(1) + ' ' + v.y.toFixed(1);
     const fig_ = {
@@ -730,6 +744,22 @@
         return Math.max(fA.y, fB.y) + (P.shoe ? shoeW / 2 + 2 : sw / 2);
       },
       rotate(deg) { fig.style.transform = deg ? `rotate(${deg.toFixed(1)}deg)` : ''; },
+      // hp of max as segments; no max, no bar.
+      setHealth(hp, max) {
+        if (!max) { if (hpEl) { hpEl.remove(); hpEl = null; } return; }
+        if (!hpEl) { hpEl = div('hp'); hpEl.style.top = hpTop + 'px'; el.appendChild(hpEl); }
+        if (hpEl.childElementCount !== max) { hpEl.innerHTML = ''; for (let i = 0; i < max; i++) hpEl.appendChild(div('seg')); }
+        const w = Math.max(4, Math.min(12, Math.floor(130 / max) - 3)) + 'px';
+        [...hpEl.children].forEach((c, i) => {
+          c.style.width = w;
+          c.className = 'seg' + (i < hp ? (hp === 1 && max > 1 ? ' low' : ' on') : '');
+        });
+      },
+      setNote(text) {
+        if (!text) { if (noteEl) { noteEl.remove(); noteEl = null; } return; }
+        if (!noteEl) { noteEl = div('note'); noteEl.style.top = (hpTop - 8) + 'px'; el.appendChild(noteEl); }
+        if (noteEl.textContent !== text) noteEl.textContent = text;
+      },
       // Where the name goes, in px below the top of the head.
       nameAt(px) {
         if (!tag) return;
@@ -749,13 +779,17 @@
     this.place = (opts && opts.place) || 'bar';
     this.moveEvery = (opts && opts.moveEvery) || 120000;
     this.scale = (opts && opts.scale) || 1;
+    // Health (extra.maxHp on add): onHurt(s, dmg) after each hit, onDie(s)
+    // once one at 0 has lain dazed; the caller takes them off.
+    this.onHurt = opts && opts.onHurt;
+    this.onDie = opts && opts.onDie;
     this.figs = new Map();
     this.last = performance.now();
   }
   Stage.prototype.add = function (key, person, size, look, extra) {
     const A = this.area, g = create(person, size, look);
     const t = Date.now();
-    const s = Object.assign({ key, fig: g, big: g.big, bw: g.bw,
+    const s = Object.assign({ key, fig: g, big: g.big, bw: g.bw, size,
       x: A.left + 20 + rand() * Math.max(1, A.right - A.left - g.bw - 40),
       y: A.top || 0, dir: rand() < 0.5 ? -1 : 1,
       speed: (60 + rand() * 70) * Math.sqrt(size / 88) * this.scale,
@@ -767,12 +801,20 @@
     if (this.place === 'screen') s.y = (A.top || 0) + 200 * this.scale + rand() * Math.max(1, A.H - 600 * this.scale);
     // extra.bench: stands greyed out where it's put (s.x) until wake().
     else if (s.bench) { s.drop = null; g.el.classList.add('bench'); }
+    // extra.leap {depth, height}: jumps up from depth px below the ground to
+    // height px above it, then lands (out of the overlay's pen onto the bar).
+    else if (s.leap) {
+      const G = 2600 * this.scale, L = s.leap;
+      s.drop = { at: t, vy: Math.sqrt(2 * G * (L.depth + L.height)) };
+      s.air = -L.depth; s.leap = null;
+    }
     // extra.drop: ms from now until they fall in from above the top edge.
     else if (s.drop != null) {
       s.drop = { at: t + (+s.drop || 0), vy: 0 };
       s.air = A.ground + 80 * this.scale + 60;
       g.el.style.visibility = 'hidden';
     }
+    if (s.maxHp) { s.hp = Math.max(1, Math.min(s.maxHp, s.hp == null ? s.maxHp : s.hp)); g.setHealth(s.hp, s.maxHp); }
     g.draw(idlePose(0, false), s.dir, t, 0);
     g.el.classList.add('pop');
     this.layer.appendChild(g.el);
@@ -849,6 +891,14 @@
       vy: (900 + 250 * rand()) * power * Math.sqrt(ratio) * sc * upK, vr: dir * (540 + 360 * rand()) };
     s.move = null; s.down = null; s.jumpT = -1; s.air = Math.max(s.air, 1);
     const g = s.fig;
+    if (s.maxHp && !s.dying) {
+      // Hitter's size over theirs, rounded, at least 1: same size 1, double 2, triple 3.
+      const dmg = Math.max(1, Math.round((by.size || by.big) / (s.size || s.big)));
+      s.hp = Math.max(0, s.hp - dmg);
+      g.setHealth(s.hp, s.maxHp);
+      if (s.hp <= 0) s.dying = true;
+      if (this.onHurt) this.onHurt(s, dmg);
+    }
     this.burst('pop', s.x + s.bw / 2, this._top(s) + g.big * 0.9, by.big * 1.2, dir);
   };
   Stage.prototype._top = function (s) { return s.drawTop || 0; };
@@ -856,7 +906,7 @@
   Stage.prototype._nearest = function (s, range) {
     let best = null, bd = range;
     for (const b of this.figs.values()) {
-      if (b === s || b.fly || b.drop || b.down || b.climb || b.bench) continue;
+      if (b === s || b.fly || b.drop || b.down || b.climb || b.bench || b.dying) continue;
       const d = Math.abs((b.x + b.bw / 2) - (s.x + s.bw / 2));
       if (d < bd) { bd = d; best = b; }
     }
@@ -903,12 +953,12 @@
         if (t >= Dr.at) {
           g.el.style.visibility = '';
           Dr.vy -= G * dt; s.air += Dr.vy * dt;
-          if (s.air <= 0) {
+          if (s.air <= 0 && Dr.vy <= 0) {
             s.air = 0; s.drop = null; s.landT = t; s.pauseUntil = t + 700; s.act = 0;
             this.burst('dust', s.x + s.bw / 2, A.ground, D * 1.4, 1);
             this.burst('dust', s.x + s.bw / 2, A.ground, D * 1.4, -1);
             for (const b of list) {
-              if (b === s || b.fly || b.drop || b.climb || b.bench) continue;
+              if (b === s || b.fly || b.drop || b.climb || b.bench || b.dying) continue;
               if (Math.abs((b.x + b.bw / 2) - (s.x + s.bw / 2)) < (D + b.big) * 0.45) {
                 s.move = { name: 'doublejump', hit: new Set() };
                 this.knock(b, s, 0.7);
@@ -946,7 +996,17 @@
         // Lying dazed, then up again.
         const k = (t - s.down.t0) / 1400;
         P = idlePose(t, false);
-        if (k < 1) rot = s.rot;
+        if (s.dying) {
+          // Out of health: lies there, then a puff and off (the caller sends
+          // them back to the bench).
+          rot = s.rot;
+          if (k >= 1 && !s.dead) {
+            s.dead = true;
+            this.burst('pop', s.x + s.bw / 2, A.ground - D * 0.4, D * 1.6, 1);
+            g.el.style.transition = 'opacity .3s'; g.el.style.opacity = '0';
+            if (this.onDie) setTimeout(() => this.onDie(s), 300);
+          }
+        } else if (k < 1) rot = s.rot;
         else if (k < 1.3) rot = s.rot * (1 - ease((k - 1) / 0.3));
         else { s.down = null; s.rot = 0; s.pauseUntil = t + 400; }
         if (k < 1.1) {
@@ -994,7 +1054,7 @@
           s.fxKind = o.fx;
           if (hitting) {
             for (const b of list) {
-              if (b === s || b.fly || b.drop || b.climb || b.bench || s.move.hit.has(b)) continue;
+              if (b === s || b.fly || b.drop || b.climb || b.bench || b.dying || s.move.hit.has(b)) continue;
               const d = ((b.x + b.bw / 2) - (s.x + s.bw / 2)) * s.dir;
               if (d >= M.reach[0] * D - b.big * 0.25 && d <= M.reach[1] * D + b.big * 0.25) {
                 s.move.hit.add(b);
