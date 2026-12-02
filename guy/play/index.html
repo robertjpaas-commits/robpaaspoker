@@ -25,14 +25,17 @@
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0);
       white-space: nowrap; border: 0; }
     /* Signed out: the sign-in centred. Playing (2026-12-02, by request): your
-       name and your move centred, Leave top right. */
+       move and Ready at the top left, your name in the middle, Leave at the
+       top right, the bar as wide as the view (fit() sizes both). */
     .play-top { position: relative; display: flex; align-items: flex-end; justify-content: center; min-height: 72px; }
-    .leave { position: absolute; right: 0; top: 0; }
+    .play-top.on { align-items: center; min-height: 64px; }
+    .leave { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
     .signin { display: flex; align-items: flex-end; justify-content: center; gap: 12px; flex-wrap: wrap; }
     .field { display: flex; flex-direction: column; gap: 6px; }
     .field label { font-size: 13px; font-weight: 500; color: var(--ink-subtle); }
+    /* Both boxes 44 px tall (the PIN's bigger digits made it taller). */
     .field input { background: var(--surface-2); border: 1px solid var(--hairline-strong); border-radius: 2px;
-      color: var(--ink); font: 500 16px var(--font-body); padding: 10px 12px; min-height: 44px; width: 200px; box-sizing: border-box; }
+      color: var(--ink); font: 500 16px var(--font-body); padding: 0 12px; height: 44px; width: 200px; box-sizing: border-box; }
     .field input:focus { outline: none; border-color: var(--gold); }
     .field input.pin { letter-spacing: .4em; font-family: var(--font-figure); font-size: 22px; width: 110px; }
     .primary { background: var(--gold); color: var(--on-gold); border: 0; border-radius: 2px; cursor: pointer;
@@ -44,7 +47,8 @@
     .secondary:hover { border-color: var(--gold); }
     .note { margin: 0; font-size: 14px; color: var(--ink-muted); }
     .note a { color: var(--gold); }
-    .playing { display: flex; align-items: center; justify-content: center; gap: 12px 24px; flex-wrap: wrap; }
+    .playing { display: flex; align-items: center; justify-content: center; }
+    .playing .meter { position: absolute; left: 0; top: 50%; transform: translateY(-50%); }
     .me-name { font-size: 20px; font-weight: 600; color: var(--ink); }
     .meter { display: flex; flex-direction: column; gap: 6px; min-width: 210px; }
     /* Your move: pick another any time while playing (saved to your guy). */
@@ -64,6 +68,7 @@
     .world { position: absolute; left: 0; top: 0; width: 3840px; height: 2160px; transform-origin: 0 0; }
     .world .bar { position: absolute; left: 980px; top: 2020px; width: 2680px; height: 140px; background: #0b0b0b;
       border-top: 3px solid var(--gold-dim); box-sizing: border-box; }
+    .bench-layer { position: absolute; left: 0; top: 0; width: 3840px; height: 2160px; pointer-events: none; }
     .countdown { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none;
       font: 700 72px var(--font-figure); color: var(--ink); text-shadow: 0 4px 18px #000; }
     .keys { margin: 0; font-size: 13px; color: var(--ink-subtle); text-align: center; }
@@ -79,7 +84,13 @@
     .pad button.big { width: 88px; height: 88px; }
     @media (pointer: coarse) { .pad.live { display: flex; } .keys { display: none; } }
     [hidden] { display: none !important; }
-    @media (max-width: 760px) { .field input { width: 160px; } .play-top.on { padding-top: 52px; } }
+    /* Narrow: the move and Leave on one row, your name under them. */
+    @media (max-width: 760px) {
+      .field input { width: 160px; }
+      .play-top.on { padding-top: 56px; }
+      .playing .meter { top: 0; transform: none; min-width: 0; width: calc(100% - 110px); }
+      .leave { top: 0; transform: none; }
+    }
   </style>
 </head>
 <body>
@@ -128,7 +139,7 @@
       <p class="note" id="note" hidden></p>
 
       <div class="view" id="view" aria-label="The stream's guys, live">
-        <div class="world" id="world"><div class="bar"></div></div>
+        <div class="world" id="world"><div class="bar"></div><div class="bench-layer" id="bench-layer"></div></div>
         <div class="countdown" id="countdown" hidden></div>
       </div>
       <p class="keys"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> run &middot; <kbd>Space</kbd> jump &middot; <kbd>Shift</kbd> your move</p>
@@ -169,7 +180,7 @@
 
     var $ = function (id) { return document.getElementById(id); };
     var TOUCH = window.matchMedia("(pointer: coarse)").matches;
-    var view = $("view"), world = $("world");
+    var view = $("view"), world = $("world"), topBar = document.querySelector(".play-top");
     G.drawPlatforms(world, AREA);
 
     var ws = null, role = "", wantPlay = false, pin = "", away = false;
@@ -199,6 +210,8 @@
       view.style.width = w + "px";
       view.style.height = Math.floor(VIEW_H * k) + "px";
       view.style.marginLeft = "calc(50% - " + (w / 2) + "px)";
+      topBar.style.width = w + "px";
+      topBar.style.marginLeft = view.style.marginLeft;
       world.style.transform = "scale(" + k + ") translate(" + (-AR.left) + "px, " + (-VIEW_TOP) + "px)";
     }
     window.addEventListener("resize", fit);
@@ -262,6 +275,7 @@
         setPlayers(m.list);
       } else if (m.t === "roster") {
         if (m.g && typeof m.g === "object") roster = m.g;
+        if (Array.isArray(m.bench)) setBench(m.bench, m.pen);
       } else if (m.t === "you") {
         clearTimeout(youTimer);
         you = { size: +m.size || 0, maxHp: +m.maxHp || 0, img: m.img || "", crown: !!m.crown, gem: !!m.gem };
@@ -300,6 +314,45 @@
       // A player gone: their guy goes (the overlay's NPC takes over there).
       stage.figs.forEach(function (s, k) { if (s.src === "play" && !players.has(k)) stage.remove(k); });
     }
+
+    // ── the bench (2026-12-02, by request) ──────────────────────────────────
+    // The overlay's bench, greyed out where it stands in the bar: everyone not
+    // on yet, and anyone knocked out, with their countdown (you too, while
+    // you wait to come back). The overlay says who, where and how big.
+    var bench = null, benchLayer = $("bench-layer");
+    function setBench(list, pen) {
+      if (!bench) {
+        if (!pen || !(pen.right > pen.left)) return;
+        bench = new G.Stage(benchLayer, { left: +pen.left, right: +pen.right, top: +pen.top, ground: +pen.ground, W: 3840, H: 2160 },
+          { place: "bar", moveEvery: MOVE_MS, scale: +pen.scale || 0.6 });
+      }
+      var want = {}, now = Date.now();
+      list.slice(0, 60).forEach(function (e) {
+        if (!e || !e.k || (mine && me && e.k === me.key)) return;
+        var z = Math.max(8, Math.min(200, +e.z || 30)), look = looks[e.login] || null;
+        var sig = [z, e.name || "", e.img || "", e.crown ? 1 : 0, e.gem ? 1 : 0, JSON.stringify(look)].join("|");
+        want[e.k] = 1;
+        var s = bench.figs.get(e.k);
+        if (s && s.sig !== sig) { bench.remove(e.k); s = null; }
+        if (!s) {
+          var person = Object.assign({ name: e.name || e.login || "", login: e.login || "", img: e.img || "",
+            crown: !!e.crown, gem: !!e.gem, kind: e.kind || "" }, NAME_BAND);
+          s = bench.add(e.k, person, z, look, { sig: sig, bench: true, dir: 1, x: +e.x || 0 });
+        }
+        s.x = +e.x || 0; s.benchRow = e.row ? 1 : 0; s.benchLift = +e.lift || 0;
+        s.backAt = e.left > 0 ? now + +e.left : 0;
+      });
+      bench.figs.forEach(function (s, k) { if (!want[k]) bench.remove(k); });
+    }
+    // Their countdowns, once a second.
+    setInterval(function () {
+      if (!bench) return;
+      var now = Date.now();
+      bench.figs.forEach(function (s) {
+        var left = s.backAt ? Math.ceil((s.backAt - now) / 1000) : 0;
+        s.fig.setNote(left > 0 ? String(left) : "");
+      });
+    }, 1000);
 
     // Someone else's guy, drawn from their screen's snapshots. Made again
     // when their size, look or NPC-ness changes.
@@ -362,6 +415,7 @@
     // ── drawing, the move meter, the respawn count ─────────────────────────
     function frame() {
       stage.tick();
+      if (bench) bench.tick();
       if (backAt) {
         var left = Math.ceil((backAt - Date.now()) / 1000);
         if (left <= 0) { backAt = 0; spawn({ size: you && you.size, maxHp: you && you.maxHp, img: you && you.img,
@@ -477,8 +531,10 @@
       else connect();
     });
     $("leave").addEventListener("click", function () {
-      wantPlay = false; pin = ""; me = null; you = null;
+      // Your guy off first: with me gone, dropMine couldn't find it, and it
+      // stood frozen on your screen. The overlay's NPC of you carries on.
       dropMine();
+      wantPlay = false; pin = ""; me = null; you = null;
       showPlaying(false);
       if (ws) ws.close();
     });
