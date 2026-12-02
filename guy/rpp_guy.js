@@ -192,14 +192,15 @@
   // The room on the overlay (4K px): the table area, its floor the top of the
   // bottom bar, and the platforms over it (2026-12-02, by request: a couple to
   // jump onto, for the robpaaspoker.com/guy/play game). h: height of the top
-  // above the floor. jumpH: how high a full jump goes (both low platforms from
-  // the floor, the high one only from a low one: it overlaps their inner ends
-  // by 40 px, so it's a jump straight up from there; a jump only carries about
-  // 210 px sideways, and a gap of 310 couldn't be crossed). The overlay and the
-  // play page both use this, so the two stay the same room.
-  const ARENA = { left: 980, right: 3660, ground: 2020, jumpH: 260,
-    platforms: [{ left: 1600, right: 2140, h: 210 }, { left: 2100, right: 2540, h: 420 },
-      { left: 2500, right: 3040, h: 210 }] };
+  // above the floor. jumpH: how high a jump goes. Same night, his ask ("far
+  // too large"): six small ones, each about 1.5 guys long (200 px), spread
+  // evenly with a platform-sized gap between, all low, and the jump a third of
+  // the first one's 260, just enough to get up. The overlay and the play page
+  // both use this, so the two stay the same room.
+  const ARENA = { left: 980, right: 3660, ground: 2020, jumpH: 87,
+    platforms: [{ left: 1191, right: 1391, h: 60 }, { left: 1603, right: 1803, h: 60 },
+      { left: 2014, right: 2214, h: 60 }, { left: 2426, right: 2626, h: 60 },
+      { left: 2837, right: 3037, h: 60 }, { left: 3249, right: 3449, h: 60 }] };
   // A pose's numbers, in the order a snapshot sends them.
   const NET_P = ['lean', 'tA', 'kA', 'tB', 'kB', 'uA', 'fA', 'uB', 'fB'];
   // Remote guys are drawn this far behind their newest update, between two.
@@ -1052,7 +1053,8 @@
   // full: as high as a platform jump (ARENA.jumpH); otherwise the little hop.
   Stage.prototype._jump = function (s, full) {
     const G = 2600 * this.scale, A = this.area;
-    const h = full && A.jumpH ? A.jumpH : s.big * 1.3;
+    // Where there's a jumpH, no jump goes higher (the idle hop included).
+    const h = A.jumpH ? (full ? A.jumpH : Math.min(A.jumpH, s.big * 1.3)) : s.big * 1.3;
     s.vy = Math.sqrt(2 * G * h); s.air += 0.6;
   };
   // A platform over them that a full jump reaches.
