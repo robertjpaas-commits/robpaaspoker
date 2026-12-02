@@ -59,18 +59,52 @@
     @keyframes bulb-twinkle { 0% { opacity: 1; } 50% { opacity: .25; } }
     @media (prefers-reduced-motion: reduce) { .bulbs::before, .bulbs::after { animation: none; } }
 
-    /* The Play door (2026-12-02): under the Leaderboard, to guy/play/, where
-       subs run their guy live. Flat, the site's own look. */
-    .side-doors { display: flex; flex-direction: column; gap: 16px; }
-    .side-doors .board-door { flex: 1; }
-    .play-door { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 24px;
-      background: var(--surface-1); border: 1px solid var(--hairline); border-radius: 4px; text-decoration: none;
-      transition: border-color .15s ease-out; }
-    .play-door:hover { border-color: var(--gold); }
-    .play-door:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
-    .play-door-title { font-family: var(--font-display); font-size: 30px; font-weight: 600; line-height: 1; color: var(--ink); }
-    .play-door-sub { font: 600 12px var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-subtle); }
-    .play-door:hover .play-door-sub { color: var(--gold); }
+    /* The Play button (2026-12-02, by request: "on top of everything", big,
+       a very dynamic clickable button over the fighting guys). It sits over
+       the top half of the stage, above every figure, and goes to guy/play/.
+       A game button, so it breaks DESIGN.md on purpose (gradient, glow,
+       motion), like the Leaderboard's lights: it floats, a ring pulses out of
+       it, a shine sweeps across, it lifts on hover and presses down on click.
+       Reduced motion keeps it still. The stage clears its own contents, so
+       the button is the stage's sibling, not inside it. */
+    .stage-box { position: relative; }
+    .stage { isolation: isolate; }
+    .play-cta-pos { position: absolute; left: 0; right: 0; top: 26px; z-index: 10; display: flex; justify-content: center;
+      pointer-events: none; animation: cta-float 2.6s ease-in-out infinite; }
+    .play-cta-hold { position: relative; display: inline-flex; pointer-events: auto; }
+    .play-cta-hold::before { content: ""; position: absolute; inset: 0; border-radius: 14px; border: 3px solid #ffd77a;
+      pointer-events: none; animation: cta-ring 2.2s ease-out infinite; }
+    .play-cta { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 6px;
+      padding: 16px 72px 14px; border-radius: 14px; text-decoration: none; color: #1a1408;
+      background: linear-gradient(180deg, #ffe9a8 0%, #e8c766 38%, #c9a84c 70%, #a8873a 100%);
+      border: 2px solid #fff0c2;
+      box-shadow: 0 7px 0 #6b5220, 0 14px 30px rgba(0, 0, 0, .6), 0 0 34px rgba(255, 210, 110, .45);
+      transition: transform .12s ease-out, box-shadow .12s ease-out, filter .12s ease-out; }
+    .play-cta:hover { transform: translateY(-4px) scale(1.05); filter: brightness(1.08);
+      box-shadow: 0 11px 0 #6b5220, 0 20px 36px rgba(0, 0, 0, .6), 0 0 52px rgba(255, 210, 110, .7); }
+    .play-cta:active { transform: translateY(6px) scale(.98); filter: brightness(.97);
+      box-shadow: 0 1px 0 #6b5220, 0 6px 14px rgba(0, 0, 0, .6), 0 0 24px rgba(255, 210, 110, .4); }
+    .play-cta:focus-visible { outline: 3px solid #fff0c2; outline-offset: 5px; }
+    .play-cta-word { position: relative; z-index: 1; font: 700 56px/1 var(--font-figure); letter-spacing: .18em;
+      text-transform: uppercase; padding-left: .18em; text-shadow: 0 1px 0 rgba(255, 245, 210, .7); }
+    .play-cta-sub { position: relative; z-index: 1; font: 700 12px var(--font-body); letter-spacing: .2em;
+      text-transform: uppercase; color: #4a3a14; }
+    .play-cta-shine { position: absolute; top: -20%; bottom: -20%; left: -40%; width: 30%; z-index: 0; pointer-events: none;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .75), rgba(255, 255, 255, 0));
+      transform: skewX(-20deg); animation: cta-shine 3.2s ease-in-out infinite; }
+    @keyframes cta-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+    @keyframes cta-ring { 0% { transform: scale(1); opacity: .85; } 70%, 100% { transform: scale(1.22, 1.5); opacity: 0; } }
+    @keyframes cta-shine { 0%, 55% { left: -40%; } 85%, 100% { left: 120%; } }
+    @media (prefers-reduced-motion: reduce) {
+      .play-cta-pos, .play-cta-hold::before, .play-cta-shine { animation: none; }
+      .play-cta-hold::before, .play-cta-shine { display: none; }
+    }
+    @media (max-width: 760px) {
+      .play-cta-pos { top: 18px; }
+      .play-cta { padding: 12px 48px 10px; }
+      .play-cta-word { font-size: 40px; }
+      .play-cta-sub { font-size: 11px; }
+    }
 
     .field { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; }
     .field:first-child { margin-top: 0; }
@@ -178,7 +212,18 @@
     </header>
 
     <main class="guy-page" id="panel">
-      <div class="guy-box"><div class="stage" id="stage" aria-label="Guys on the stream bar"></div></div>
+      <div class="guy-box stage-box">
+        <div class="stage" id="stage" aria-label="Guys on the stream bar"></div>
+        <div class="play-cta-pos">
+          <div class="play-cta-hold">
+            <a class="play-cta" href="play/">
+              <span class="play-cta-shine" aria-hidden="true"></span>
+              <span class="play-cta-word">Play</span>
+              <span class="play-cta-sub">Run your guy live</span>
+            </a>
+          </div>
+        </div>
+      </div>
 
       <div class="doors" id="doors">
         <section class="guy-box panel-body" aria-labelledby="guy-title">
@@ -215,18 +260,12 @@
         </div>
         </section>
 
-        <div class="side-doors">
         <a class="board-door" href="leaderboard/">
           <div class="bulbs" aria-hidden="true"></div>
           <div class="board-door-title">Leaderboard</div>
           <div class="bulbs" aria-hidden="true"></div>
           <div class="board-door-sub">Most kills &middot; Most deaths &rarr;</div>
         </a>
-        <a class="play-door" href="play/">
-          <span class="play-door-title">Play</span>
-          <span class="play-door-sub">Run your guy live &rarr;</span>
-        </a>
-        </div>
       </div>
 
         <!-- The editor: tabs of choices, in place of the doors. -->
