@@ -198,10 +198,35 @@
   // long (100 px: about 1.5 first-month guys, who are 44 tall and ~70 wide)
   // and a third as thick (5 px). The overlay and the play page both use this,
   // so the two stay the same room.
-  const ARENA = { left: 980, right: 3660, ground: 2020, jumpH: 87,
-    platforms: [{ left: 1241, right: 1341, h: 60 }, { left: 1653, right: 1753, h: 60 },
+  // Later the same night (his ask, on stream too): a zig-zag ladder up each
+  // wall to the top of the overlay and a row of platforms across the top, so
+  // you can climb all the way up and jump across. The play page shows less
+  // than the whole room and pans up as you climb. Rungs are LADDER_STEP
+  // apart (a full jump rises 87: the next rung is reachable, the one after
+  // isn't) in two columns 10 px apart side to side, so each rung needs a
+  // sideways jump, not just Space. The top row's gaps are ~106 px; a running
+  // jump at that height carries ~170, so it takes a run-up but no luck.
+  const LADDER_STEP = 69, LADDER_RUNGS = 27, TOP_ROW = 9, DROP_LAND = 100;
+  const ARENA = (function () {
+    const P = [{ left: 1241, right: 1341, h: 60 }, { left: 1653, right: 1753, h: 60 },
       { left: 2064, right: 2164, h: 60 }, { left: 2476, right: 2576, h: 60 },
-      { left: 2887, right: 2987, h: 60 }, { left: 3299, right: 3399, h: 60 }] };
+      { left: 2887, right: 2987, h: 60 }, { left: 3299, right: 3399, h: 60 }];
+    // Each ladder starts from the first / last low platform (its rung 0) and
+    // zig-zags up beside it, away from the wall: a long-time sub's wide guy
+    // can't get his middle closer to the wall than half his width.
+    for (let k = 1; k < LADDER_RUNGS; k++) {
+      const h = 60 + k * LADDER_STEP, inner = k % 2 === 0;
+      P.push(inner ? { left: 1241, right: 1341, h } : { left: 1131, right: 1231, h });
+      P.push(inner ? { left: 3299, right: 3399, h } : { left: 3409, right: 3509, h });
+    }
+    const topH = 60 + (LADDER_RUNGS - 1) * LADDER_STEP, from = 1341, to = 3299;
+    const gap = (to - from - TOP_ROW * 100) / (TOP_ROW + 1);
+    for (let i = 0; i < TOP_ROW; i++) {
+      const l = Math.round(from + gap + i * (100 + gap));
+      P.push({ left: l, right: l + 100, h: topH });
+    }
+    return { left: 980, right: 3660, ground: 2020, jumpH: 87, platforms: P };
+  })();
   // A pose's numbers, in the order a snapshot sends them.
   const NET_P = ['lean', 'tA', 'kA', 'tB', 'kB', 'uA', 'fA', 'uB', 'fB'];
   // Remote guys are drawn this far behind their newest update, between two.
@@ -1235,7 +1260,9 @@
           g.el.style.visibility = '';
           const was = s.air;
           Dr.vy -= G * dt; s.air += Dr.vy * dt;
-          const fl = this._floor(s, was);
+          // Through the ladders and the top row (2026-12-02): a drop-in lands
+          // on the floor or the low platforms, as it did before them.
+          const fl = this._floor(s, Math.min(was, DROP_LAND));
           if (s.air <= fl && Dr.vy <= 0) {
             s.air = fl; s.drop = null; s.landT = t; s.pauseUntil = t + 700; s.act = 0;
             this.burst('dust', s.x + s.bw / 2, A.ground - fl, D * 1.4, 1);
