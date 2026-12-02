@@ -446,6 +446,15 @@
       o.value = k; o.textContent = G.MOVES[k];
       $("move").appendChild(o);
     });
+    // Opening the list lets go of every held key and pad button: the browser's
+    // pop-up list swallows the key-up, so a key held while clicking it stayed
+    // down and the guy ran off on his own (2026-12-02, his report).
+    function letGo() {
+      input.l = input.r = input.jump = input.atk = false;
+      Array.prototype.forEach.call(document.querySelectorAll("#pad button.on"), function (b) { b.classList.remove("on"); });
+    }
+    $("move").addEventListener("pointerdown", letGo);
+    $("move").addEventListener("focus", letGo);
     $("move").addEventListener("change", function () {
       var mv = $("move").value;
       $("move").blur();
@@ -464,15 +473,21 @@
       }).then(function (d) { if (d && d.look) me.look = d.look; say(""); })
         .catch(function () { say("Your new move works now, but it didn't save. Pick it again in a bit."); });
     });
+    // The move list closed without a pick keeps the keyboard: the game's keys
+    // go back to the game (and leave the list), instead of the arrows paging
+    // through moves (saving each) and Space opening it again.
     document.addEventListener("keydown", function (e) {
-      if (!mine || typing(e)) return;
+      var onMove = e.target === $("move");
+      if (!mine || (typing(e) && !onMove)) return;
       var c = e.code;
       if (c === "ArrowLeft" || c === "KeyA") input.l = true;
       else if (c === "ArrowRight" || c === "KeyD") input.r = true;
       else if (c === "Space" || c === "ArrowUp" || c === "KeyW") { if (!e.repeat) input.jump = true; }
       else if (c === "ShiftLeft" || c === "ShiftRight") { if (!e.repeat) input.atk = true; }
+      else if (c === "ArrowDown" && onMove) { /* would page the list */ }
       else return;
       e.preventDefault();
+      if (onMove) $("move").blur();
     });
     document.addEventListener("keyup", function (e) {
       var c = e.code;
