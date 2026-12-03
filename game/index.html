@@ -601,7 +601,44 @@
         if (m.mine) bombNext = Date.now() + (+m.wait || 120000);
       } else if (m.t === "nobomb") {
         if (m.wait > 0) bombNext = Date.now() + +m.wait;
+      } else if (m.t === "say") {
+        // A chat line over that guy, as on stream. k "*": every guy here
+        // says one of the lines (the Worker's /say test).
+        if (m.k === "*" && Array.isArray(m.lines) && m.lines.length) {
+          var i = 0;
+          stage.figs.forEach(function (s, k) { chatSay(k, String(m.lines[i++ % m.lines.length])); });
+          if (bench) bench.figs.forEach(function (s, k) { if (!stage.figs.has(k)) chatSay(k, String(m.lines[i++ % m.lines.length])); });
+        } else if (typeof m.k === "string") chatSay(m.k, typeof m.text === "string" ? m.text : "");
       }
+    }
+
+    // Chat bubbles (2026-12-03, by request): the overlay sends each line in
+    // Twitch or Kick chat as {t:"say", k, text} ('' takes it off). SAYS
+    // keeps them for their 7 s, so a guy redrawn (bench, handover) keeps
+    // his; bubbles() puts them up and slides one near a wall back inside.
+    var SAYS = {};
+    function chatSay(k, text) {
+      if (!text) {
+        delete SAYS[k];
+        [stage, bench].forEach(function (st) { var s = st && st.figs.get(k); if (s) s.fig.say(""); });
+        return;
+      }
+      SAYS[k] = { text: text.slice(0, 120), until: Date.now() + 7000, fig: null };
+    }
+    function bubbles() {
+      var now = Date.now(), A = stage.area;
+      Object.keys(SAYS).forEach(function (k) {
+        var b = SAYS[k];
+        if (b.until <= now) { delete SAYS[k]; return; }
+        var s = stage.figs.get(k) || (bench && bench.figs.get(k));
+        if (!s) return;
+        if (b.fig !== s.fig) { b.fig = s.fig; s.fig.say(b.text, b.until - now); }
+        var e = s.fig.bubble;
+        if (!e || !stage.figs.has(k)) return;
+        var half = e.offsetWidth / 2, cx = s.x + s.bw / 2;
+        var dx = Math.round(Math.max(A.left + half + 6, Math.min(A.right - half - 6, cx)) - cx);
+        if (e._dx !== dx) { e._dx = dx; e.style.setProperty("--dx", dx + "px"); }
+      });
     }
     var KINDS = { pop: 1, dust: 1, ring: 1, blast: 1, swish: 1 };
     function playBursts(list) {
@@ -872,6 +909,7 @@
       stage.tick();
       camera();
       if (bench) bench.tick();
+      bubbles();
       if (backAt) {
         var left = Math.ceil((backAt - Date.now()) / 1000);
         // Count done: the Respawn button, not a drop-in (2026-12-02, his ask).
