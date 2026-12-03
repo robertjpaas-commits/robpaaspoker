@@ -35,6 +35,18 @@
     .play-top.on { align-items: center; min-height: 64px; }
     .top-right { position: absolute; right: 0; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 24px; }
     .signin { display: flex; align-items: flex-end; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    /* Signed in on this PC but not playing (2026-12-02, his ask): your name,
+       Spawn in and Log out where the sign-in was. */
+    .ready { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; align-self: center; }
+    .ready-name { font: 600 18px var(--font-figure); letter-spacing: .04em; color: var(--ink); }
+    /* The leaders, one line over the view (his ask): the top killer and the
+       most deaths on both boards. */
+    .leaders { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 28px; font-size: 13px; color: var(--ink-subtle); }
+    .ld-group { display: flex; align-items: baseline; gap: 14px; }
+    .ld-label { font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: 11px; color: var(--gold); }
+    .ld-item { display: inline-flex; align-items: baseline; gap: 6px; }
+    .ld-name { color: var(--ink); font-weight: 600; }
+    .ld-n { font: 700 15px var(--font-figure); color: var(--gold); }
     .field { display: flex; flex-direction: column; gap: 6px; }
     .field label { font-size: 13px; font-weight: 500; color: var(--ink-subtle); }
     /* Both boxes 44 px tall (the PIN's bigger digits made it taller). */
@@ -131,17 +143,33 @@
     .pad button.big { width: 88px; height: 88px; }
     @media (pointer: coarse) { .pad.live { display: flex; } .keys { display: none; } }
     [hidden] { display: none !important; }
-    /* Signed out and too narrow for the legend beside the sign-in: it goes on
-       a row of its own. */
-    @media (min-width: 761px) and (max-width: 1250px) {
-      .play-top:not(.on) { flex-wrap: wrap; row-gap: 10px; }
-      .play-top:not(.on) .top-right { position: static; transform: none; flex-basis: 100%; justify-content: center; }
+    /* Three columns from 761 px (2026-12-02: Leaderboard, Customize and
+       Leave made the right end too wide to sit over the middle): the middle
+       holds the sign-in, Spawn in or (playing) the legend, the right the
+       legend (not playing) and the buttons; the meter stays at the left. */
+    @media (min-width: 761px) {
+      .play-top { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; column-gap: 20px; row-gap: 10px; }
+      .play-top.on { align-items: center; }
+      .play-top > .signin, .play-top > .ready, .play-top > .playing { grid-column: 2; grid-row: 1; }
+      .top-right { position: static; transform: none; grid-column: 3; grid-row: 1; justify-self: end; }
+      /* Not playing (sign-in or Spawn in): no meter on the left, so the two
+         halves sit side by side, centred, and wrap when they don't fit. */
+      .play-top:not(.on) { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 10px 40px; }
+      .play-top:not(.on):has(> .ready:not([hidden])) { align-items: center; }
     }
-    /* Narrow: the move and Leave on one row. */
+    /* Too narrow for all of it on one line: the right end goes on a row of
+       its own, centred. */
+    @media (min-width: 761px) and (max-width: 1250px) {
+      .top-right { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
+      .playing .meter { top: 0; transform: none; }
+    }
+    /* Narrow: the move on top, the buttons on a row under it. */
     @media (max-width: 760px) {
       .field input { width: 160px; }
-      .playing .meter { top: 0; transform: none; min-width: 0; width: calc(100% - 110px); }
-      .top-right { top: 0; transform: none; }
+      .play-top { flex-wrap: wrap; row-gap: 10px; }
+      .playing .meter { position: static; transform: none; min-width: 0; width: 100%; }
+      .playing { flex-basis: 100%; }
+      .top-right { position: static; transform: none; flex-basis: 100%; justify-content: center; flex-wrap: wrap; gap: 10px; }
       .keys { display: none; }
     }
   </style>
@@ -181,6 +209,11 @@
           </div>
           <button class="primary" type="submit" id="go">Play</button>
         </form>
+        <div class="ready" id="ready" hidden>
+          <span class="ready-name" id="ready-name"></span>
+          <button class="primary" type="button" id="spawn">Spawn in</button>
+          <button class="secondary" type="button" id="logout">Log out</button>
+        </div>
         <div class="playing" id="playing" hidden>
           <div class="meter" id="meter">
             <div class="move-row">
@@ -199,10 +232,12 @@
           </ul>
           <!-- Back to /guy to change your guy (2026-12-02, his ask). -->
           <!-- Gold, both (2026-12-02, his ask). -->
+          <a class="primary" href="../leaderboard/" id="board" hidden>Leaderboard</a>
           <a class="primary" href="../" id="customize" hidden>Customize your guy</a>
           <button class="primary leave" type="button" id="leave" hidden>Leave</button>
         </div>
       </div>
+      <div class="leaders" id="leaders" hidden></div>
       <p class="note" id="note" hidden></p>
 
       <div class="view" id="view" aria-label="The stream's guys, live">
@@ -261,7 +296,7 @@
     var view = $("view"), world = $("world"), topBar = document.querySelector(".play-top");
     G.drawPlatforms(world, AREA);
 
-    var ws = null, role = "", wantPlay = false, pin = "", away = false;
+    var ws = null, role = "", wantPlay = false, pin = "", away = false, auth = null;
     var me = null, you = null, mine = null, youTimer = 0, backAt = 0;
     var players = new Map(), roster = {}, looks = {}, bursts = [];
     var input = { l: false, r: false, jump: false, atk: false, wave: false };
@@ -344,7 +379,7 @@
       var sock = new WebSocket(ROOM);
       ws = sock; role = "";
       sock.onopen = function () {
-        if (wantPlay) sock.send(JSON.stringify({ t: "auth", role: "play", login: $("login").value.trim(), pin: pin, platform: plat() }));
+        if (wantPlay && auth) sock.send(JSON.stringify(authMsg()));
         else sock.send(JSON.stringify({ t: "auth", role: "watch" }));
       };
       sock.onmessage = function (ev) { var m; try { m = JSON.parse(ev.data); } catch (e) { return; } onMsg(m); };
@@ -371,7 +406,6 @@
             p: m.platform === "kick" ? "kick" : "twitch", f: !!m.follower };
           if (m.look) looks[lk(me.p, m.login)] = m.look;
           try { localStorage.setItem("rpp-guy-login", m.login); localStorage.setItem("rpp-guy-platform", me.p); } catch (e) {}
-          if (pin) keepSession(m.login, me.p, pin);
           showPlaying(true);
           // The overlay hands over the guy where it stands; off stream, or
           // if it doesn't answer, they drop in.
@@ -380,19 +414,20 @@
           else spawn(you || {});
         }
       } else if (m.t === "denied") {
-        dropSession();
-        wantPlay = false; pin = "";
-        $("go").disabled = false;
+        // Only a token that no longer works (PIN reset, logged out elsewhere)
+        // signs you out here.
+        if (m.error === "bad-token" || m.error === "no-account") dropAuth();
+        wantPlay = false;
+        showPlaying(false);
         say(deniedText(m));
         if (ws) ws.close();
       } else if (m.t === "out") {
         // A follower's one life for the day is gone (the room closes them).
-        wantPlay = false; pin = ""; me = null; you = null; backAt = 0;
-        dropSession();
+        wantPlay = false; me = null; you = null; backAt = 0;
         showPlaying(false);
         say("That was your one life for today. Come back tomorrow.");
       } else if (m.t === "replaced") {
-        wantPlay = false; pin = "";
+        wantPlay = false;
         showPlaying(false);
         say("You're playing in another tab.");
       } else if (m.t === "players") {
@@ -741,14 +776,10 @@
       mine.fig.look.move = mv;
       if (me.look) me.look.move = mv;
       if (looks[lk(me.p, me.login)]) looks[lk(me.p, me.login)].move = mv;
-      var who = { login: me.login, pin: pin, platform: me.p };
-      var post = function (path, body) {
-        return fetch(API + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
-          .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw d; return d; }); });
-      };
-      post("/login", who).then(function (d) {
+      var who = { login: me.login, token: auth ? auth.token : "", platform: me.p };
+      api("/login", who).then(function (d) {
         var look = Object.assign({}, d.look || me.look || {}, { move: mv });
-        return post("/save", { login: who.login, pin: who.pin, platform: who.platform, look: look });
+        return api("/save", { login: who.login, token: who.token, platform: who.platform, look: look });
       }).then(function (d) { if (d && d.look) me.look = d.look; say(""); })
         .catch(function () { say("Your new move works now, but it didn't save. Pick it again in a bit."); });
     });
@@ -806,7 +837,8 @@
       fit();
     }
     function deniedText(m) {
-      if (m.error === "not-a-sub") return "That name isn't subbed or following on " + (plat() === "kick" ? "Kick" : "Twitch") + ".";
+      if (m.error === "not-a-sub") return "That name isn't subbed or following on " + ((auth ? auth.p : plat()) === "kick" ? "Kick" : "Twitch") + ".";
+      if (m.error === "bad-token") return "You were signed out. Sign in again.";
       if (m.error === "out-today") return "You've used your one life for today. Come back tomorrow.";
       if (m.error === "bad-name") return "That isn't a Twitch or Kick name.";
       if (m.error === "no-account") { say('No PIN yet. Set one on <a href="../">Customize your guy</a> first.', true); return $("note").textContent; }
@@ -815,10 +847,16 @@
       return "Couldn't sign in. Try again.";
     }
     function showPlaying(on) {
-      $("signin").hidden = on; $("playing").hidden = !on; $("leave").hidden = !on; $("customize").hidden = !on;
+      // Three states: signed out (the sign-in), signed in on this PC (Spawn
+      // in, Log out), playing. Leaderboard and Customize show once signed in.
+      $("signin").hidden = on || !!auth; $("ready").hidden = on || !auth;
+      $("playing").hidden = !on; $("leave").hidden = !on;
+      $("customize").hidden = $("board").hidden = !(on || auth);
+      if (auth) $("ready-name").textContent = auth.name || auth.login;
+      $("spawn").disabled = false;
       document.querySelector(".play-top").classList.toggle("on", on);
       var keys = document.querySelector(".keys");
-      if (on) $("playing").appendChild(keys); else document.querySelector(".top-right").insertBefore(keys, $("customize"));
+      if (on) $("playing").appendChild(keys); else document.querySelector(".top-right").insertBefore(keys, $("board"));
       $("pad").classList.toggle("live", on);
       if (on) {
         say(""); $("pin").value = "";
@@ -830,46 +868,103 @@
     }
     $("signin").addEventListener("submit", function (e) {
       e.preventDefault();
-      var p = $("pin").value.trim();
+      var p = $("pin").value.trim(), login = $("login").value.trim().replace(/^@/, "").toLowerCase(), pf = plat();
       if (!/^\d{4}$/.test(p)) { say("Your PIN is 4 digits."); return; }
-      pin = p; wantPlay = true; you = null;
       $("go").disabled = true; say("");
-      if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: "auth", role: "play", login: $("login").value.trim(), pin: pin, platform: plat() }));
+      // The PIN gets a token that keeps this PC signed in (the PIN itself is
+      // never kept), then straight in.
+      api("/login", { login: login, pin: p, platform: pf }).then(function (j) {
+        $("go").disabled = false;
+        keepAuth(login, pf, j.token, j.name);
+        $("pin").value = "";
+        spawnIn();
+      }, function (j) {
+        $("go").disabled = false;
+        say(j && j.error ? deniedText(j) : "Couldn't reach the server. Try again.");
+      });
+    });
+    function spawnIn() {
+      if (!auth) return;
+      wantPlay = true; you = null; say("");
+      $("spawn").disabled = true;
+      if (ws && ws.readyState === 1) ws.send(JSON.stringify(authMsg()));
       else connect();
+    }
+    $("spawn").addEventListener("click", spawnIn);
+    $("logout").addEventListener("click", function () {
+      if (auth) api("/logout", { token: auth.token }).catch(function () {});
+      dropAuth();
+      showPlaying(false);
+      $("pin").focus();
     });
     $("leave").addEventListener("click", function () {
       // Your guy off first: with me gone, dropMine couldn't find it, and it
       // stood frozen on your screen. The overlay's NPC of you carries on.
+      // Leave stops playing; you stay signed in (Spawn in, or Log out).
       dropMine();
-      dropSession();
-      wantPlay = false; pin = ""; me = null; you = null;
+      wantPlay = false; me = null; you = null;
       showPlaying(false);
       if (ws) ws.close();
     });
 
-    // Signed in stays signed in between here and Play, in this tab only
-    // (2026-12-02, his ask: Customize your guy had sent him back to the
-    // name box). Gone when the tab closes; "Not you?", Leave or a refused
-    // PIN clears it.
-    var SESSION_KEY = "rpp-guy-session";
-    function keepSession(login, p, pinNow) {
-      try { sessionStorage.setItem(SESSION_KEY, JSON.stringify({ login: login, p: p, pin: pinNow })); } catch (e) {}
-    }
-    function dropSession() { try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {} }
-    function readSession() {
+    // Staying signed in on this PC (2026-12-02, his ask: "logged in once on
+    // this PC ... indefinitely"): localStorage "rpp-guy-auth" {login, p,
+    // token, name}, shared with /guy. The token comes from the Worker for a
+    // right PIN and never expires; Log out (either page) deletes it there
+    // too, and a PIN reset makes it useless ("bad-token" signs you out).
+    var AUTH_KEY = "rpp-guy-auth";
+    function readAuth() {
       try {
-        var v = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
-        return v && v.login && /^\d{4}$/.test(String(v.pin)) ? v : null;
+        var v = JSON.parse(localStorage.getItem(AUTH_KEY) || "null");
+        return v && v.login && /^[0-9a-f]{48}$/.test(String(v.token)) ? v : null;
       } catch (e) { return null; }
     }
+    function keepAuth(login, p, token, name) {
+      if (!/^[0-9a-f]{48}$/.test(String(token || ""))) return;
+      auth = { login: login, p: p === "kick" ? "kick" : "twitch", token: token, name: name || login };
+      try { localStorage.setItem(AUTH_KEY, JSON.stringify(auth)); } catch (e) {}
+    }
+    function dropAuth() { auth = null; try { localStorage.removeItem(AUTH_KEY); } catch (e) {} }
+    function authMsg() { return { t: "auth", role: "play", login: auth.login, token: auth.token, platform: auth.p }; }
+    function api(path, body) {
+      return fetch(API + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok || !d.ok) throw d; return d; }); });
+    }
+    auth = readAuth();
+    if (auth) { $("login").value = auth.login; $("plat").value = auth.p; }
 
-    // Signed in on /guy (or here) in this tab: straight into the game.
-    (function () {
-      var v = readSession();
-      if (!v) return;
-      $("login").value = v.login; $("plat").value = v.p === "kick" ? "kick" : "twitch";
-      pin = String(v.pin); wantPlay = true; you = null; $("go").disabled = true;
-    })();
+    // The leaders (2026-12-02, his ask): the top killer and the most deaths,
+    // NPC and Controlled, from the Worker's /stats.json; a dash until someone
+    // scores.
+    function loadLeaders() {
+      fetch(API + "/stats.json").then(function (r) { return r.json(); }).then(function (j) {
+        var list = (j && j.list) || [], el = $("leaders");
+        var top = function (k) {
+          var b = null;
+          list.forEach(function (r) { if ((r[k] || 0) > 0 && (!b || r[k] > b[k])) b = r; });
+          return b;
+        };
+        var span = function (cls, text) { var e = document.createElement("span"); e.className = cls; e.textContent = text; return e; };
+        el.textContent = "";
+        [["NPC", "k", "d"], ["Controlled", "pk", "pd"]].forEach(function (g) {
+          var grp = span("ld-group", "");
+          grp.appendChild(span("ld-label", g[0]));
+          [[g[1], "Most kills"], [g[2], "Most deaths"]].forEach(function (x) {
+            var r = top(x[0]), item = span("ld-item", "");
+            item.appendChild(document.createTextNode(x[1]));
+            item.appendChild(span("ld-name", r ? r.name || r.login : "\u2013"));
+            if (r) item.appendChild(span("ld-n", String(r[x[0]])));
+            grp.appendChild(item);
+          });
+          el.appendChild(grp);
+        });
+        var was = el.hidden;
+        el.hidden = false;
+        if (was) fit();
+      }).catch(function () {});
+    }
+    loadLeaders();
+    setInterval(loadLeaders, 120000);
 
     // Away from the tab: off the room (the overlay's NPC takes your guy over),
     // back on when you return.
@@ -877,6 +972,7 @@
       if (document.hidden) { away = true; input.l = input.r = false; if (ws) ws.close(); }
       else { away = false; connect(); }
     });
+    showPlaying(false);
     connect();
   })();
   </script>
