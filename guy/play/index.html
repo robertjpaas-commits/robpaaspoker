@@ -174,19 +174,6 @@
       .top-right { position: static; transform: none; flex-basis: 100%; justify-content: center; flex-wrap: wrap; gap: 10px; }
       .keys { display: none; }
     }
-  </style>
-</head>
-<body>
-  <div class="page">
-    <header class="site-header">
-      <a class="brand-name" href="../../">Rob<span>Paas</span>Poker</a>
-      <div class="brand-rule"></div>
-      <nav class="social-row" aria-label="Social media">
-        <a class="social-icon instagram" href="https://www.instagram.com/robpaaspoker/" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/instagram/FFFFFF" alt="Instagram" loading="lazy"></a>
-        <a class="social-icon x" href="https://x.com/RobPaasPoker" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/x/FFFFFF" alt="X" loading="lazy"></a>
-        <a class="social-icon youtube" href="https://www.youtube.com/@robpaaspoker" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/youtube/FFFFFF" alt="YouTube" loading="lazy"></a>
-        <a class="social-icon facebook" href="https://www.facebook.com/RobertPaasPoker/" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/facebook/FFFFFF" alt="Facebook" loading="lazy"></a>
-        <a class="social-icon twitch" href="https://www.twitch.tv/robpaaspoker" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/twitch/FFFFFF" alt="Twitch" loading="lazy"></a>
 
     /* Phones (2026-12-02, his ask: "tough to see on mobile"). Upright, the
        page asks to be turned sideways and shows nothing else. Sideways
@@ -234,14 +221,27 @@
       border-color: rgba(232, 226, 214, .25); }
     html.phone.in-play .pad button.big { width: 72px; height: 72px; }
     html.phone.in-play .pad button.on { background: rgba(201, 168, 76, .35); border-color: var(--gold); }
-        <a class="social-icon kick" href="https://kick.com/robpaaspoker" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/kick/000000" alt="Kick" loading="lazy"></a>
-        <a class="social-icon discord" href="https://discord.gg/Pz7nrhqhHF" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/discord/FFFFFF" alt="Discord" loading="lazy"></a>
-      </nav>
+  </style>
+</head>
+<body>
   <div class="turn" aria-live="polite">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
       <rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg>
     <p>Turn your phone sideways to play</p>
   </div>
+  <div class="page">
+    <header class="site-header">
+      <a class="brand-name" href="../../">Rob<span>Paas</span>Poker</a>
+      <div class="brand-rule"></div>
+      <nav class="social-row" aria-label="Social media">
+        <a class="social-icon instagram" href="https://www.instagram.com/robpaaspoker/" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/instagram/FFFFFF" alt="Instagram" loading="lazy"></a>
+        <a class="social-icon x" href="https://x.com/RobPaasPoker" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/x/FFFFFF" alt="X" loading="lazy"></a>
+        <a class="social-icon youtube" href="https://www.youtube.com/@robpaaspoker" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/youtube/FFFFFF" alt="YouTube" loading="lazy"></a>
+        <a class="social-icon facebook" href="https://www.facebook.com/RobertPaasPoker/" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/facebook/FFFFFF" alt="Facebook" loading="lazy"></a>
+        <a class="social-icon twitch" href="https://www.twitch.tv/robpaaspoker" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/twitch/FFFFFF" alt="Twitch" loading="lazy"></a>
+        <a class="social-icon kick" href="https://kick.com/robpaaspoker" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/kick/000000" alt="Kick" loading="lazy"></a>
+        <a class="social-icon discord" href="https://discord.gg/Pz7nrhqhHF" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/discord/FFFFFF" alt="Discord" loading="lazy"></a>
+      </nav>
     </header>
 
     <main class="play-page">
@@ -339,6 +339,11 @@
     var MIN_H = 1040, MAX_H = 1360, SIDE = 360, VIEW_W = AR.right - AR.left + 2 * SIDE;
     var VIEW_H = MIN_H, VIEW_TOP = 2160 - VIEW_H;
     var camTop = VIEW_TOP, camK = 1, camAt = 0;
+    // A phone on its side, playing (2026-12-02, his ask): the view fills the
+    // screen showing about ZOOM_W x ZOOM_H of the room (whichever zooms in
+    // more), and follows your guy side to side as well (camLeft).
+    var ZOOM_W = 1250, ZOOM_H = 580, PHONE = false, zoomed = false, zoomW = VIEW_W;
+    var camLeft = AR.left - SIDE;
     var NAME_BAND = { nameMax: 20, nameGap: 2 };
     var MOVE_MS = 5000, RESPAWN_MS = 10000, SEND_MS = 80, STALE_MS = 3000;
 
@@ -357,11 +362,6 @@
 
     // fight: the NPCs this page runs off stream go after each other (runner, below).
     var stage = new G.Stage(world, AREA, { place: "bar", moveEvery: MOVE_MS, fight: true,
-    // A phone on its side, playing (2026-12-02, his ask): the view fills the
-    // screen showing about ZOOM_W x ZOOM_H of the room (whichever zooms in
-    // more), and follows your guy side to side as well (camLeft).
-    var ZOOM_W = 1250, ZOOM_H = 580, PHONE = false, zoomed = false, zoomW = VIEW_W;
-    var camLeft = AR.left - SIDE;
       onBurst: function (b) { if (running) nBursts.push(b); else if (role === "play" && mine) bursts.push(b); },
       onRemoteHit: function (s, by, power) {
         send({ t: by.src === "npc" ? "nhit" : "hit", to: s.key, by: G.Stage.wireBy(by), p: power });
@@ -947,6 +947,7 @@
       var keys = document.querySelector(".keys");
       if (on) $("playing").appendChild(keys); else document.querySelector(".top-right").insertBefore(keys, $("board"));
       $("pad").classList.toggle("live", on);
+      document.documentElement.classList.toggle("in-play", on);
       if (on) {
         say(""); $("pin").value = "";
         if (document.activeElement) document.activeElement.blur();
@@ -956,8 +957,16 @@
       $("go").disabled = false;
       fit();
     }
+    // A phone on its side plays full screen where the browser allows it
+    // (Android; an iPhone keeps its bars). Asked from the tap itself.
+    function goFull() {
+      var el = document.documentElement;
+      if (!PHONE || document.fullscreenElement || !el.requestFullscreen) return;
+      try { var p = el.requestFullscreen({ navigationUI: "hide" }); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+    }
     $("signin").addEventListener("submit", function (e) {
       e.preventDefault();
+      goFull();
       var p = $("pin").value.trim(), login = $("login").value.trim().replace(/^@/, "").toLowerCase(), pf = plat();
       if (!/^\d{4}$/.test(p)) { say("Your PIN is 4 digits."); return; }
       $("go").disabled = true; say("");
@@ -974,7 +983,6 @@
       });
     });
     function spawnIn() {
-      document.documentElement.classList.toggle("in-play", on);
       if (!auth) return;
       wantPlay = true; you = null; say("");
       $("spawn").disabled = true;
@@ -983,16 +991,8 @@
     }
     $("spawn").addEventListener("click", function () { goFull(); spawnIn(); });
     $("logout").addEventListener("click", function () {
-    // A phone on its side plays full screen where the browser allows it
-    // (Android; an iPhone keeps its bars). Asked from the tap itself.
-    function goFull() {
-      var el = document.documentElement;
-      if (!PHONE || document.fullscreenElement || !el.requestFullscreen) return;
-      try { var p = el.requestFullscreen({ navigationUI: "hide" }); if (p && p.catch) p.catch(function () {}); } catch (e) {}
-    }
       if (auth) api("/logout", { token: auth.token }).catch(function () {});
       dropAuth();
-      goFull();
       showPlaying(false);
       $("pin").focus();
     });
