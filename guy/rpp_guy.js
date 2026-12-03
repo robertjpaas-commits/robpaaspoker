@@ -172,14 +172,14 @@
     punch:      { ms: 1700, hit: [0.46, 0.68], reach: [0.1, 1.35], power: 1.5, go: 1.8 },
     slide:      { ms: 1500, hit: [0.05, 0.85], reach: [0, 1.05],   power: 1.1, go: 2.2 },
     // Fetal position (2026-12-02, by request): sits hugging its knees and
-    // rocks for 5 s, faster and faster, then explodes (BLAST head diameters,
-    // no damage to itself). calm: goes off wherever it is, no target needed.
-    fetal:      { ms: 5000, hit: [2, 2],       reach: [0, 0],      power: 0,   go: 0, calm: true },
+    // rocks for 2 s (5 s until 2026-12-02 late, his ask), then explodes (BLAST
+    // head diameters, no damage to itself). calm: goes off wherever it is.
+    fetal:      { ms: 2000, hit: [2, 2],       reach: [0, 0],      power: 0,   go: 0, calm: true },
     // Wall cannonball (2026-12-02, by request; the key stays "climb", saved
     // looks use it): runs to the nearer side wall, climbs it about halfway,
     // kicks off it, tucks into a spinning ball and lands with a splash that
-    // knocks everyone within SPLASH head diameters flying (and costs the
-    // cannonballer 1 health). Stage runs it (wallGo, climb, ball), not movePose.
+    // knocks everyone within SPLASH head diameters flying (it cost the
+    // cannonballer 1 health until 2026-12-02 late; no longer, his ask). Stage runs it (wallGo, climb, ball), not movePose.
     climb:      { ms: 0,    hit: [2, 2],       reach: [0, 0],      power: 0,   go: 0, calm: true, wall: true },
     // The splash's knock (never played as a move).
     splash:     { ms: 0,    hit: [2, 2],       reach: [0, 0],      power: 0.95, go: 0, calm: true, both: true, up: 1.2 },
@@ -303,7 +303,7 @@
       // with a small shiver, like he's unwell (2026-12-02, by request: the
       // speeding-up rock was too fast); the shiver grows in the last half
       // second, then it blows up (Stage.splash).
-      const shiver = (k > 0.9 ? 2.5 : 1) * 0.6 * Math.sin(t / 40);
+      const shiver = (k > 0.75 ? 2.5 : 1) * 0.6 * Math.sin(t / 40);
       o.P = k < 0.1 ? mix(base, FETAL, ease(k / 0.1)) : FETAL;
       o.rot = k < 0.1 ? 0 : 6 * Math.sin((t - 0) / 380) * Math.min(1, (k - 0.1) / 0.08) + shiver;
     } else if (name === 'pound') {
@@ -1345,7 +1345,7 @@
         if (s.air <= fl && B.vy < 0) {
           s.air = fl; s.ball = null; s.rot = 0; rot = 0;
           s.landT = t; s.pauseUntil = t + 900; s.act = 0;
-          this.splash(s, list, t);
+          this.splash(s, list, t, { self: 0 });
         }
       } else if (s.down) {
         // Lying dazed, then up again.

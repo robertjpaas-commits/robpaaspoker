@@ -199,7 +199,7 @@
     </main>
   </div>
 
-  <script src="../rpp_guy.js?v=24"></script>
+  <script src="../rpp_guy.js?v=25"></script>
   <script>
   (function () {
     "use strict";
@@ -238,10 +238,14 @@
     var players = new Map(), roster = {}, looks = {}, bursts = [];
     var input = { l: false, r: false, jump: false, atk: false };
 
-    var stage = new G.Stage(world, AREA, { place: "bar", moveEvery: MOVE_MS,
-      onBurst: function (b) { if (role === "play" && mine) bursts.push(b); },
-      onRemoteHit: function (s, by, power) { send({ t: "hit", to: s.key, by: G.Stage.wireBy(by), p: power }); },
+    // fight: the NPCs this page runs off stream go after each other (runner, below).
+    var stage = new G.Stage(world, AREA, { place: "bar", moveEvery: MOVE_MS, fight: true,
+      onBurst: function (b) { if (running) nBursts.push(b); else if (role === "play" && mine) bursts.push(b); },
+      onRemoteHit: function (s, by, power) {
+        send({ t: by.src === "npc" ? "nhit" : "hit", to: s.key, by: G.Stage.wireBy(by), p: power });
+      },
       onDie: function (s) {
+        if (s.src === "npc") { stage.remove(s.key); deadUntil[s.key] = Date.now() + NPC_RESPAWN_MS; syncNpcs(); return; }
         if (s !== mine) return;
         var k = s.killer && s.killer.who ? s.killer.who : null;
         send({ t: "ko", killer: k });
@@ -318,6 +322,7 @@
       sock.onclose = function () {
         if (ws !== sock) return;
         ws = null; role = "";
+        if (running) stopRunning();
         dropMine();
         if (!away) setTimeout(connect, 1500);
       };
@@ -329,6 +334,8 @@
       if (!m || typeof m !== "object") return;
       if (m.t === "hello") {
         role = m.role;
+        // This page's own NPC of you, if it runs them: you carry on from there.
+        if (m.role === "play" && running) { var n0 = stage.figs.get(m.you); if (n0 && n0.src === "npc") spot(n0); stage.remove(m.you); }
         setPlayers(m.players);
         if (m.role === "play") {
           me = { key: m.you, login: m.login, name: m.name, months: m.months || 1, img: m.img || "", look: m.look };
@@ -351,7 +358,11 @@
         showPlaying(false);
         say("You're playing in another tab.");
       } else if (m.t === "players") {
+        webCount = m.web | 0;
         setPlayers(m.list);
+        if (m.run && !running) startRunning();
+        else if (!m.run && running) stopRunning();
+        if (running) { syncNpcs(); sendRoster(true); }
       } else if (m.t === "roster") {
         if (m.g && typeof m.g === "object") roster = m.g;
         if (Array.isArray(m.bench)) setBench(m.bench, m.pen);
@@ -379,6 +390,7 @@
         playBursts(m.b);
       } else if (m.t === "hit") {
         if (me && m.to === me.key) stage.hitFrom(m.to, m.by, m.p);
+        else if (running) { var t0 = stage.figs.get(m.to); if (t0 && t0.src === "npc") stage.hitFrom(m.to, m.by, m.p); }
       }
     }
     var KINDS = { pop: 1, dust: 1, ring: 1, blast: 1, swish: 1 };
@@ -388,11 +400,123 @@
       });
     }
     function setPlayers(list) {
+      var was = players;
       players = new Map();
       (Array.isArray(list) ? list : []).forEach(function (p) { if (p && p.k) players.set(p.k, p); });
-      // A player gone: their guy goes (the overlay's NPC takes over there).
-      stage.figs.forEach(function (s, k) { if (s.src === "play" && !players.has(k)) stage.remove(k); });
+      // A player gone: their guy goes (the overlay's NPC takes over there;
+      // off stream, the runner's, from where they were).
+      stage.figs.forEach(function (s, k) { if (s.src === "play" && !players.has(k)) { spot(s); stage.remove(k); } });
+      // Off stream, the runner hands a player their guy where its NPC stood.
+      if (running) players.forEach(function (p, k) {
+        if (was.has(k) || (me && k === me.key)) return;
+        var n = stage.figs.get(k), up = n && n.src === "npc" && !n.dying && !n.drop && !n.fly;
+        var sub = subsBy[p.login] || {}, months = Math.max(1, sub.months || p.months || 1);
+        send({ t: "you", to: p.login, size: sizeOf(months), maxHp: hpOf(months), hp: up && n.hp ? n.hp : hpOf(months),
+          x: up ? Math.round(n.x) : null, air: up ? Math.round(n.air || 0) : 0, dir: up ? n.dir : 1, img: sub.img || "" });
+        if (n && n.src === "npc") stage.remove(k);
+        delete deadUntil[k];
+      });
     }
+
+    // ── off stream: this page runs the NPCs (2026-12-02 late, by request) ──
+    // With the overlay not in the room, the Worker picks one open page, the
+    // runner, to run every sub as an NPC, as the overlay would (fight mode,
+    // the overlay's sizes and health), and send them to the other screens.
+    // Knocked out, an NPC sits on the bench for a minute. The overlay coming
+    // back takes over; this one leaving passes it to the next page.
+    var running = false, webCount = 0, nBursts = [], subs = [], subsBy = {}, deadUntil = {}, spots = {};
+    var NPC_RESPAWN_MS = 60000, NPC_MAX = 40, BENCH_MAX = 34;
+    var PEN = { left: 1020, right: 2140, top: 2034, ground: 2122, scale: 0.6 };
+    var sizeOf = function (m) { return Math.round(88 * 0.5 * (1 + 0.5 * (Math.max(1, m) - 1))); };
+    var hpOf = function (m) { return 3 + Math.max(1, m) - 1; };
+    var benchZ = function (m) { return Math.min(BENCH_MAX, Math.round(Math.min(58, 88 * 0.5 * Math.min(1.3, 1 + 0.1 * (Math.max(1, m) - 1))))); };
+    // Where a guy was, for the NPC that takes over from it.
+    function spot(s) { if (s && !s.dying && !s.drop) spots[s.key] = { x: s.x, air: Math.max(0, s.air || 0), dir: s.dir, hp: s.hp }; }
+    function refreshSubs() {
+      fetch(API + "/subs.json?t=" + Date.now()).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+        if (!d || !Array.isArray(d.list)) return;
+        subs = d.list.filter(function (x) { return x && x.login; }).slice(0, NPC_MAX);
+        subsBy = {}; subs.forEach(function (x) { subsBy[x.login] = x; });
+        if (running) syncNpcs();
+      }).catch(function () {});
+    }
+    refreshSubs();
+    setInterval(refreshSubs, 10 * 60000);
+    function startRunning() {
+      running = true;
+      // Carry on from what the overlay or the last runner showed: where each
+      // one stood, and who was knocked out with how long to go.
+      stage.figs.forEach(function (s, k) { if (s.src === "host") { spot(s); stage.remove(k); } });
+      if (bench) bench.figs.forEach(function (s, k) { if (s.backAt > Date.now()) deadUntil[k] = s.backAt; });
+      syncNpcs();
+    }
+    // Where they stood and who's knocked out stay noted, so a reconnect
+    // (Leave signs out that way) carries on rather than dropping all in again.
+    function stopRunning() {
+      running = false; nBursts = [];
+      stage.figs.forEach(function (s, k) { if (s.src === "npc") { spot(s); stage.remove(k); } });
+      if (bench) setBench([], PEN);
+    }
+    function syncNpcs() {
+      if (!running) return;
+      var now = Date.now(), want = {}, benchList = [];
+      subs.forEach(function (sub) {
+        var k = "twitch:" + sub.login;
+        if (players.has(k) || (me && k === me.key)) return;
+        var months = Math.max(1, sub.months || 1);
+        if (deadUntil[k] > now) {
+          benchList.push({ k: k, name: sub.name, login: sub.login, img: sub.img || "", z: benchZ(months), left: deadUntil[k] - now });
+          return;
+        }
+        delete deadUntil[k];
+        want[k] = 1;
+        var look = looks[sub.login] || null, size = sizeOf(months);
+        var sig = [size, sub.name, sub.img || "", JSON.stringify(look)].join("|");
+        var s = stage.figs.get(k);
+        if (s && s.src === "npc" && s.sig === sig) return;
+        if (s) { if (s.src === "npc") spot(s); stage.remove(k); }
+        var at = spots[k]; delete spots[k];
+        var extra = { src: "npc", sig: sig, maxHp: hpOf(months), who: { login: sub.login, name: sub.name } };
+        if (at) { extra.x = at.x; extra.air = at.air; extra.dir = at.dir < 0 ? -1 : 1; if (at.hp > 0) extra.hp = at.hp; }
+        else extra.drop = Math.random() * 3000;
+        var person = Object.assign({ name: sub.name, login: sub.login, img: sub.img || "", crown: false, gem: false, kind: "", npc: true }, NAME_BAND);
+        s = stage.add(k, person, size, look, extra);
+        s.fig.el.style.zIndex = String(Math.max(2, 1000 - s.big));
+      });
+      stage.figs.forEach(function (s, k) { if (s.src === "npc" && !want[k]) stage.remove(k); });
+      setBench(benchList, PEN);
+      sendRoster();
+    }
+    // Back off the bench when their minute is up; looks and the sub list as they change.
+    setInterval(function () { if (running) syncNpcs(); }, 1000);
+    var rosterSig = "";
+    function sendRoster(force) {
+      if (!running || webCount < 2) return;
+      var g = {}, b = [], now = Date.now();
+      stage.figs.forEach(function (s, k) {
+        if (s.src !== "npc") return;
+        var sub = subsBy[String(k).split(":")[1]] || {};
+        g[k] = { name: sub.name || "", login: sub.login || "", img: sub.img || "", crown: false, gem: false, kind: "" };
+      });
+      Object.keys(deadUntil).forEach(function (k) {
+        var sub = subsBy[String(k).split(":")[1]];
+        if (!sub || !(deadUntil[k] > now)) return;
+        b.push({ k: k, name: sub.name, login: sub.login, img: sub.img || "", crown: false, gem: false, kind: "",
+          z: benchZ(sub.months || 1), x: 0, row: 0, lift: 0, left: deadUntil[k] - now });
+      });
+      var sig = JSON.stringify([g, b.map(function (e) { return e.k; })]);
+      if (!force && sig === rosterSig) return;
+      rosterSig = sig;
+      send({ t: "roster", g: g, pen: PEN, bench: b });
+    }
+    // The NPCs, ~12 times a second, while anyone else is looking.
+    setInterval(function () {
+      if (!running || webCount < 2) { nBursts = []; return; }
+      var g = [];
+      stage.figs.forEach(function (s) { if (s.src === "npc") { var n = stage.snap(s); if (n) g.push(n); } });
+      send({ t: "n", g: g, b: nBursts.slice(0, 60) });
+      nBursts = [];
+    }, SEND_MS);
 
     // ── the bench (2026-12-02, by request) ──────────────────────────────────
     // The overlay's bench, greyed out where it stands in the bar: everyone not
@@ -505,6 +629,9 @@
         crown: !!o.crown, gem: !!o.gem, npc: false }, NAME_BAND);
       var extra = { ctrl: true, maxHp: maxHp, hp: o.hp || maxHp, who: { login: me.login, name: me.name },
         moveAt: 0, input: input };
+      // No handover: where this page's own NPC of you stood, if it ran one.
+      var at = spots[me.key]; delete spots[me.key];
+      if ((o.x == null || !isFinite(+o.x)) && at && !backAt) { o.x = at.x; o.air = at.air; o.dir = at.dir; if (!o.hp && at.hp > 0) extra.hp = Math.min(maxHp, at.hp); }
       if (o.x != null && isFinite(+o.x)) { extra.x = +o.x; extra.dir = o.dir < 0 ? -1 : 1; extra.air = Math.max(0, +o.air || 0); }
       else extra.drop = 0;
       mine = stage.add(me.key, person, size, looks[me.login] || me.look, extra);
@@ -513,6 +640,7 @@
     }
     function dropMine() {
       clearTimeout(youTimer);
+      if (mine) spot(mine);
       if (me) stage.remove(me.key);
       mine = null; backAt = 0;
     }
