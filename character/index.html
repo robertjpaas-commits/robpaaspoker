@@ -106,6 +106,19 @@
       .play-cta-sub { font-size: 11px; }
     }
 
+    /* Try the move sits on the stage, top left (2026-12-03, his ask), shown
+       once the editor is open. Over the stage like Play, so it's a sibling. */
+    .try-move { position: absolute; top: 16px; left: 16px; z-index: 11; min-height: 40px; padding: 9px 16px;
+      background: rgba(11, 11, 11, .78); color: #ffd77a; border: 1px solid var(--gold); border-radius: 2px;
+      cursor: pointer; font: 600 14px var(--font-body); transition: background .15s ease-out, color .15s ease-out; }
+    .try-move:hover { background: var(--gold); color: var(--on-gold); }
+    .try-move:focus-visible { outline: 2px solid #fff0c2; outline-offset: 3px; }
+    @media (max-width: 760px) {
+      .try-move { top: auto; bottom: 4px; right: 8px; left: auto; min-height: 30px; padding: 5px 12px; font-size: 13px; }
+    }
+    /* Stats tab: the move rows follow the stat rows (2026-12-03, his ask). */
+    .stat-move { border-top-color: var(--hairline-strong); }
+
     .field { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; }
     .field:first-child { margin-top: 0; }
     .field label { font-size: 13px; font-weight: 500; color: var(--ink-subtle); }
@@ -237,6 +250,7 @@
             </a>
           </div>
         </div>
+        <button class="try-move" type="button" id="try" hidden>Try the move</button>
       </div>
 
       <div class="doors" id="doors">
@@ -299,15 +313,23 @@
             </div>
           </div>
           <div class="tabs" role="tablist" aria-label="Parts of your guy">
-            <button class="tab" role="tab" type="button" id="tab-face" aria-controls="pane-face" aria-selected="true">Face</button>
+            <button class="tab" role="tab" type="button" id="tab-stats" aria-controls="pane-stats" aria-selected="true">Stats</button>
+            <button class="tab" role="tab" type="button" id="tab-face" aria-controls="pane-face" aria-selected="false">Face</button>
             <button class="tab" role="tab" type="button" id="tab-body" aria-controls="pane-body" aria-selected="false">Body</button>
-            <button class="tab" role="tab" type="button" id="tab-hat" aria-controls="pane-hat" aria-selected="false">Hat</button>
-            <button class="tab" role="tab" type="button" id="tab-legs" aria-controls="pane-legs" aria-selected="false">Pants &amp; shoes</button>
-            <button class="tab" role="tab" type="button" id="tab-move" aria-controls="pane-move" aria-selected="false">Move</button>
-            <button class="tab" role="tab" type="button" id="tab-stats" aria-controls="pane-stats" aria-selected="false">Stats</button>
           </div>
 
-          <div class="pane" role="tabpanel" id="pane-face" aria-labelledby="tab-face">
+          <div class="pane" role="tabpanel" id="pane-stats" aria-labelledby="tab-stats">
+            <div class="stat-top">
+              <p class="stat-left" id="stat-left"></p>
+              <button class="secondary" type="button" id="stat-reset">Reset</button>
+            </div>
+            <div id="g-stats"></div>
+            <div class="row stat-move"><div class="row-label">Move</div><div class="chips" id="g-move"></div>
+              <p class="row-note">On stream it loads every 5 seconds, and yours goes after the nearest guy to use it. Anyone it hits goes flying.</p></div>
+            <div class="row"><div class="row-label">Fighting style</div><div class="chips" id="g-style"></div>
+              <p class="row-note">How your guy plays when nobody's controlling it. Timid runs away and climbs for the top, Aggressive hunts, Mixed goes in when its move is ready and backs off while it reloads.</p></div>
+          </div>
+          <div class="pane" role="tabpanel" id="pane-face" aria-labelledby="tab-face" hidden>
             <div class="row"><div class="row-label">Head</div><div class="chips" id="g-head"></div></div>
             <div id="face-parts">
             <div class="pane-tools"><button class="secondary" type="button" id="shuffle">Random face</button></div>
@@ -325,30 +347,12 @@
           <div class="pane" role="tabpanel" id="pane-body" aria-labelledby="tab-body" hidden>
             <div class="row"><div class="row-label">Body colour</div><div class="chips" id="g-color"></div></div>
             <div class="row"><div class="row-label">Name colour</div><div class="chips" id="g-text"></div></div>
-          </div>
-          <div class="pane" role="tabpanel" id="pane-hat" aria-labelledby="tab-hat" hidden>
             <div class="row"><div class="row-label">Hat</div><div class="chips" id="g-hat"></div></div>
             <div class="row" id="row-hatColor"><div class="row-label">Hat colour</div><div class="chips" id="g-hatColor"></div></div>
-          </div>
-          <div class="pane" role="tabpanel" id="pane-legs" aria-labelledby="tab-legs" hidden>
             <div class="row"><div class="row-label">Pants</div><div class="chips" id="g-pants"></div></div>
             <div class="row" id="row-pantsColor"><div class="row-label">Pants colour</div><div class="chips" id="g-pantsColor"></div></div>
             <div class="row"><div class="row-label">Shoes</div><div class="chips" id="g-shoes"></div></div>
             <div class="row" id="row-shoesColor"><div class="row-label">Shoe colour</div><div class="chips" id="g-shoesColor"></div></div>
-          </div>
-          <div class="pane" role="tabpanel" id="pane-move" aria-labelledby="tab-move" hidden>
-            <div class="row"><div class="row-label">Move</div><div class="chips" id="g-move"></div>
-              <p class="row-note">On stream it loads every 5 seconds, and yours goes after the nearest guy to use it. Anyone it hits goes flying.</p></div>
-            <div class="row"><div class="row-label"></div><div><button class="secondary" type="button" id="try">Try the move</button></div></div>
-            <div class="row"><div class="row-label">Fighting style</div><div class="chips" id="g-style"></div>
-              <p class="row-note">How your guy plays when nobody's controlling it. Timid runs away and climbs for the top, Aggressive hunts, Mixed goes in when its move is ready and backs off while it reloads.</p></div>
-          </div>
-          <div class="pane" role="tabpanel" id="pane-stats" aria-labelledby="tab-stats" hidden>
-            <div class="stat-top">
-              <p class="stat-left" id="stat-left"></p>
-              <button class="secondary" type="button" id="stat-reset">Reset</button>
-            </div>
-            <div id="g-stats"></div>
           </div>
         </section>
     </main>
@@ -571,6 +575,7 @@
         look.stats = G.statsFor(look, statMonths()).bought;
         $("doors").hidden = true;
         $("edit").hidden = false;
+        $("try").hidden = false;
         var growth = 1 + 0.25 * (Math.max(1, me.months) - 1);
         // Lives in Play (2026-12-03, his ask): said for subs too.
         $("size-note").textContent = me.f ? "Followers get one life a day in Play. Subs get unlimited lives." : (me.months > 1
