@@ -192,9 +192,8 @@
     .stepper .chip:disabled:hover { color: var(--ink-muted); border-color: var(--hairline); }
     .stat-val { min-width: 56px; text-align: center; font: 600 17px var(--font-body); color: var(--ink); font-variant-numeric: tabular-nums; }
     .stat-cost { font-size: 13px; color: var(--ink-subtle); }
-    /* Save sits top right, beside Log out, so it's easy to find (2026-12-03, his ask). */
+    /* Save sits top right so it's easy to find; Log out lives in Play only (2026-12-03, his ask). */
     .save-box { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; margin-left: auto; }
-    .save-btns { display: flex; align-items: center; gap: 16px; }
     .save-box .note { margin: 0; max-width: 280px; text-align: right; }
     [hidden] { display: none !important; }
 
@@ -295,10 +294,7 @@
               <p class="size-note" id="size-note"></p>
             </div>
             <div class="save-box">
-              <div class="save-btns">
-                <button class="quiet" type="button" id="logout">Log out</button>
-                <button class="primary" type="button" id="save">Save</button>
-              </div>
+              <button class="primary" type="button" id="save">Save</button>
               <p class="note" id="save-note"></p>
             </div>
           </div>
@@ -514,8 +510,8 @@
 
       // Staying signed in on this PC (2026-12-02, his ask): localStorage
       // "rpp-guy-auth" {login, p, token, name}, shared with Play. A right PIN
-      // gets the token from the Worker; the PIN is never kept. Log out (here
-      // or in Play) deletes it, and a PIN reset makes it useless.
+      // gets the token from the Worker; the PIN is never kept. Log out (in
+      // Play; this page's went 2026-12-03) deletes it, and a PIN reset makes it useless.
       var AUTH_KEY = "rpp-guy-auth", auth = null;
       function readAuth() {
         try {
@@ -543,11 +539,6 @@
           openEditor(j.look);
         }, function () {});
       })();
-      $("logout").addEventListener("click", function () {
-        if (auth) call("/logout", { token: auth.token });
-        dropAuth();
-        location.reload();
-      });
 
       // ── the editor ──
       var HEAD = 64;
