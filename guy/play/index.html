@@ -283,6 +283,7 @@
             <li><span class="k"><kbd class="wide">Space</kbd></span><span class="what">Jump</span></li>
             <li><span class="k"><kbd>Shift</kbd></span><span class="what">Attack</span></li>
             <li><span class="k"><kbd>W</kbd></span><span class="what">Wave</span></li>
+            <li><span class="k"><kbd>Ctrl</kbd></span><span class="what">Shield</span></li>
           </ul>
           <!-- Back to /guy to change your guy (2026-12-02, his ask). -->
           <!-- Gold, both (2026-12-02, his ask). -->
@@ -308,12 +309,13 @@
         <div class="grp">
           <button type="button" class="big" data-k="jump">Jump</button>
           <button type="button" class="big" data-k="atk">Attack</button>
+          <button type="button" class="big" data-k="shield">Shield</button>
         </div>
       </div>
     </main>
   </div>
 
-  <script src="../rpp_guy.js?v=30"></script>
+  <script src="../rpp_guy.js?v=31"></script>
   <script>
   (function () {
     "use strict";
@@ -853,7 +855,7 @@
     // pop-up list swallows the key-up, so a key held while clicking it stayed
     // down and the guy ran off on his own (2026-12-02, his report).
     function letGo() {
-      input.l = input.r = input.jump = input.atk = input.wave = false;
+      input.l = input.r = input.jump = input.atk = input.wave = input.shield = false;
       Array.prototype.forEach.call(document.querySelectorAll("#pad button.on"), function (b) { b.classList.remove("on"); });
     }
     $("move").addEventListener("pointerdown", letGo);
@@ -884,6 +886,8 @@
       else if (c === "Space" || c === "ArrowUp") { if (!e.repeat) input.jump = true; }
       else if (c === "KeyW") { if (!e.repeat) input.wave = true; }
       else if (c === "ShiftLeft" || c === "ShiftRight") { if (!e.repeat) input.atk = true; }
+      // Ctrl: the shield (2026-12-02 night, his ask).
+      else if (c === "ControlLeft" || c === "ControlRight") { if (!e.repeat) input.shield = true; }
       else if (c === "ArrowDown" && onMove) { /* would page the list */ }
       else return;
       e.preventDefault();

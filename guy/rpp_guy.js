@@ -196,14 +196,16 @@
   // Stat points (2026-12-02 night, his ask). Everyone starts the same: 3
   // health and 1 in everything else; each month subbed past the first gives
   // 2 points to spend at /guy (Stats tab, + and -). look.stats holds how
-  // many of each were bought. Health +1 for 1 point; attack +1 for 2; defense
-  // +1 for 2 (each one past the first takes 1 off every hit, which never
-  // goes under 1); blast +25% for 1; speed +20% run and +10% jump for 1
-  // (SPD_RUN / SPD_JUMP). Size no longer adds damage, only knockback.
+  // many of each were bought. Health +1 for 1 point; attack +1 damage for 4
+  // (2 until the shield came in: nothing counters it now); shield +0.5 s for
+  // 1; blast +25% for 1; speed +20% run and +10% jump for 1 (SPD_RUN /
+  // SPD_JUMP). Size no longer adds damage, only knockback. The shield was
+  // Defense (each point past the first took 1 off every hit) until later the
+  // same night, his ask; its saved key stays 'def'.
   const STATS = [
     { k: 'hp', name: 'Health', cost: 1 },
-    { k: 'atk', name: 'Attack', cost: 2 },
-    { k: 'def', name: 'Defense', cost: 2 },
+    { k: 'atk', name: 'Attack', cost: 4 },
+    { k: 'def', name: 'Shield', cost: 1 },
     { k: 'blast', name: 'Blast radius', cost: 1 },
     { k: 'spd', name: 'Speed', cost: 1 },
   ];
@@ -222,12 +224,19 @@
       const d = STATS[i];
       while (b[d.k] > 0 && spent > pts) { b[d.k]--; spent -= d.cost; }
     }
-    return { maxHp: 3 + b.hp, atk: 1 + b.atk, def: 1 + b.def, blast: b.blast, spd: b.spd, bought: b, spent, points: pts };
+    return { maxHp: 3 + b.hp, atk: 1 + b.atk, shd: b.def, blast: b.blast, spd: b.spd, bought: b, spent, points: pts };
   }
   // In the fetal position nothing can hit you until it goes off (2026-12-02,
   // by request): no knock, no damage, not picked as a target. guard: the
   // same for a figure another screen runs (its snapshot says so, 'G').
-  const shielded = b => !!(b.guard || (b.move && b.move.name === 'fetal'));
+  // The shield (2026-12-02 night, his ask): Ctrl in Play, a bubble that
+  // stops every knock and all damage for SHIELD_MS plus SHIELD_PT a shield
+  // point, then SHIELD_EVERY from when it went up before it goes up again.
+  // The computer's guys put it up now and then when someone swings at them.
+  // shieldUp: s.shieldUntil here, s.shieldOn for another screen's ('S').
+  const SHIELD_MS = 1000, SHIELD_PT = 500, SHIELD_EVERY = 5000;
+  const shieldUp = b => !!(b.shieldOn || (b.shieldUntil && b.shieldUntil > Date.now()));
+  const shielded = b => !!(b.guard || (b.move && b.move.name === 'fetal') || shieldUp(b));
   // How high their feet are: a climber's s.air is 0 and the climb carries the
   // height (a remote climber's snapshot sends it as air).
   const hOf = b => (b.climb && b.climb.h != null ? b.climb.h : (b.air || 0));
@@ -410,6 +419,9 @@
   .rpp-fx.fire { border-radius:50%;
     background:radial-gradient(circle, #FFF4B0 0%, #FFD23F 30%, #F08A24 55%, rgba(224,72,62,.55) 70%, rgba(224,72,62,0) 72%); }
   .rpp-fx.dizzy { line-height:1; }
+  .rpp-fx.shield { border-radius:50%; border:3px solid rgba(140,200,255,.95); background:rgba(122,179,232,.22);
+    box-shadow:0 0 18px rgba(122,179,232,.75), inset 0 0 14px rgba(255,255,255,.35); animation: rpp-fx-shield .5s ease-in-out infinite alternate; }
+  @keyframes rpp-fx-shield { from { opacity:.75; } to { opacity:1; } }
   /* "NPC" under the name of a guy nobody is playing (2026-12-02, by request). */
   .rpp-sp .tag { text-align:center; }
   .rpp-sp .tag .npc { font-size:.62em; letter-spacing:.2em; opacity:.8; line-height:1; }
@@ -1062,9 +1074,9 @@
     s.move = null; s.down = null; s.jumpT = -1; s.air += 1; s.vy = 0;
     const g = s.fig;
     if (s.maxHp && !s.dying) {
-      // Attack less defense past its first point, at least 1 (2026-12-02
-      // night, his ask; it was the hitter's size over theirs).
-      const dmg = Math.max(1, (by.atk || 1) - ((s.def || 1) - 1));
+      // Their attack (2026-12-02 night, his ask; it was the hitter's size
+      // over theirs, then attack less defense until the shield replaced it).
+      const dmg = Math.max(1, by.atk || 1);
       s.hp = Math.max(0, s.hp - dmg);
       g.setHealth(s.hp, s.maxHp);
       // killer: who gets the kill (none for a hit they gave themselves).
@@ -1544,9 +1556,11 @@
     if (!N) return null;
     const r1 = v => Math.round(v * 10) / 10;
     const st = (shielded(s) ? 'G' : '') + (s.fly ? 'F' : '') + (s.down ? 'D' : '') + (s.ball ? 'B' : '') + (s.climb ? 'C' : '') +
-      (s.dying ? 'X' : '') + (s.drop ? 'V' : '') + (N.hide ? 'H' : '');
+      (s.dying ? 'X' : '') + (s.drop ? 'V' : '') + (N.hide ? 'H' : '') + (shieldUp(s) ? 'S' : '');
     return { k: s.key, z: s.size, x: r1(N.x), y: r1(N.y), a: r1(hOf(s)), d: N.d, r: Math.round(N.r),
       n: Math.round(N.n), f: N.f || 0, h: s.hp || 0, m: s.maxHp || 0, st,
+      // The move it's swinging (for the other screens' guys to shield against).
+      mv: s.move && !s.move.done && MOVE[s.move.name] && !MOVE[s.move.name].calm ? s.move.name : '',
       P: NET_P.map(n => Math.round(N.P[n] * 100) / 100) };
   };
   // A snapshot for a remote figure.
@@ -1597,7 +1611,8 @@
     s.ball = st.includes('B') ? (s.ball || {}) : null;
     s.climb = st.includes('C') ? (s.climb || {}) : null;
     s.drop = st.includes('V') ? (s.drop || {}) : null;
-    s.dying = st.includes('X'); s.guard = st.includes('G');
+    s.dying = st.includes('X'); s.guard = st.includes('G'); s.shieldOn = st.includes('S');
+    s.swing = MOVE[L.mv] ? String(L.mv) : '';
     if (L.m && (L.h !== s.hp || L.m !== s.maxHp)) { s.hp = L.h; s.maxHp = L.m; g.setHealth(L.h, L.m); }
     const hide = st.includes('H') ? '0' : '';
     if (g.el.style.opacity !== hide) g.el.style.opacity = hide;
@@ -1628,6 +1643,8 @@
     // W: a wave, for two seconds (2026-12-02, his ask). It shows standing;
     // running, the run pose takes over the arm.
     if (I.wave) { I.wave = false; s.waveUntil = t + 2000; }
+    // Ctrl: the shield, when it's ready.
+    if (I.shield) { I.shield = false; this.shieldOn(s, t); }
     if (I.atk) {
       I.atk = false;
       if (t >= s.moveAt && MOVE[mv]) { s.moveAt = t + this.moveEvery; this.play(s.key, mv); }
@@ -1647,6 +1664,32 @@
     if (inAir) P = mix(P, JUMP, 0.85);
     s.fxKind = null;
     return { P, lift: inAir ? 0 : s.act * Math.abs(Math.sin(s.phase)) * D * 0.05, flow: s.act };
+  };
+
+  // Up goes the shield, if it's ready and they're on their feet or in the air.
+  Stage.prototype.shieldOn = function (s, t) {
+    if (t < (s.shieldAt || 0) || s.fly || s.down || s.drop || s.dying || s.bench || s.ball || s.climb) return false;
+    s.shieldUntil = t + SHIELD_MS + SHIELD_PT * (s.shd || 0);
+    s.shieldAt = t + SHIELD_EVERY;
+    return true;
+  };
+  // The computer's guys: half the time, someone close swinging a move their
+  // way gets the shield (once per swing).
+  Stage.prototype._autoShield = function (s, list, t) {
+    if (t < (s.shieldAt || 0) || shieldUp(s)) return;
+    const cx = s.x + s.bw / 2;
+    for (const b of list) {
+      if (b === s || b.dying || b.bench) continue;
+      const mv = b.remote ? b.swing : b.move && !b.move.done ? b.move.name : '', M = MOVE[mv];
+      if (!M || M.calm || !M.reach) continue;
+      const dx = (cx - (b.x + b.bw / 2)) * b.dir;
+      if (dx < -b.big * 0.3 || dx > M.reach[1] * b.big + b.bw / 2 + s.bw / 2 + b.big) continue;
+      if (Math.abs(hOf(b) - hOf(s)) > (s.big + b.big) * 0.75) continue;
+      const seen = s.sawSwing || (s.sawSwing = {});
+      if (seen[b.key] > t) continue;
+      seen[b.key] = t + 1500;
+      if (rand() < 0.5 && this.shieldOn(s, t)) return;
+    }
   };
 
   Stage.prototype.tick = function () {
@@ -1694,6 +1737,7 @@
         if (s.climb) { s.air = s.climb.h; s.climb = null; s.vy = 0; s.input.jump = false; }
         else { s.wallGo = false; s.wallSide = null; }
       }
+      if (this.fight && !s.ctrl && !s.bench) this._autoShield(s, list, t);
       if (s.drop) {
         // Falling in from the top, arms up; landing knocks over anyone under them.
         const Dr = s.drop;
@@ -2029,6 +2073,15 @@
   // kick's swish, the dazed stars.
   Stage.prototype._fx = function (s, x, y, t) {
     const g = s.fig, p = g.pts, D = s.big, kind = s.fxKind;
+    // The shield's bubble round the whole guy.
+    if (shieldUp(s) && !s.dead) {
+      if (!s.fx.shield) { s.fx.shield = document.createElement('div'); s.fx.shield.className = 'rpp-fx shield'; this.layer.appendChild(s.fx.shield); }
+      const r = Math.max(g.h, s.bw) * 0.6, cy = y + g.h * 0.52;
+      const e = s.fx.shield;
+      e.style.width = e.style.height = (r * 2).toFixed(1) + 'px';
+      e.style.borderWidth = Math.max(2, D * 0.06).toFixed(1) + 'px';
+      e.style.transform = `translate(${(x + s.bw / 2 - r).toFixed(1)}px, ${(cy - r).toFixed(1)}px)`;
+    } else if (s.fx.shield) { s.fx.shield.remove(); s.fx.shield = null; }
     if (kind === 'charge') {
       if (!s.fx.fire) { s.fx.fire = document.createElement('div'); s.fx.fire.className = 'rpp-fx fire'; this.layer.appendChild(s.fx.fire); }
       const k = s.move ? Math.min(1, (t - s.move.t0) / (MOVE.punch.ms * 0.46)) : 1;
@@ -2080,7 +2133,8 @@
   root.RPPGuy = { BODY, LEGS, COLORS, SKINS, HEADS, HAIR, EYES, BROWS, MOUTHS, GLASSES, BEARDS, SCARS, HATS, TOPS, PANTS,
     SHOES, MOVES, STYLES, MOVE, HEAD, ARENA, sanitize, create, Stage, faceSvg, nameFace, nameMove, nameStyle, randomLook, drawPlatforms,
     STATS, statPoints, statsFor, cleanStats,
-    // What a figure fights with, for Stage.add's extra: {maxHp, atk, def, blast, spd}.
-    fightExtra: (look, months) => { const f = statsFor(look, months); return { maxHp: f.maxHp, atk: f.atk, def: f.def, blast: f.blast, spd: f.spd }; },
+    // What a figure fights with, for Stage.add's extra: {maxHp, atk, shd, blast, spd}.
+    fightExtra: (look, months) => { const f = statsFor(look, months); return { maxHp: f.maxHp, atk: f.atk, shd: f.shd, blast: f.blast, spd: f.spd }; },
+    SHIELD_MS, SHIELD_PT, SHIELD_EVERY,
     poses: { runPose, idlePose, flyPose, mix, JUMP }, movePose };
 })(window);

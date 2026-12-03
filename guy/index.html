@@ -357,7 +357,7 @@
 
   </div>
 
-  <script src="rpp_guy.js?v=30"></script>
+  <script src="rpp_guy.js?v=31"></script>
   <script>
     (function () {
       var API = "https://guys.robpaaspoker.com";
@@ -601,7 +601,7 @@
         var x = old ? old.x : $("stage").clientWidth * 0.4, dir = old ? old.dir : 1;
         stage.remove("me");
         var f = G.fightExtra(look, statMonths());
-        var s = stage.add("me", { name: me.name, login: me.login, img: me.img }, HEAD, look, { atk: f.atk, def: f.def, blast: f.blast, spd: f.spd });
+        var s = stage.add("me", { name: me.name, login: me.login, img: me.img }, HEAD, look, { atk: f.atk, shd: f.shd, blast: f.blast, spd: f.spd });
         s.x = x; s.dir = dir; s.moveAt = Date.now() + 2500;
         s.fig.el.style.zIndex = "5";
         s.fig.el.classList.remove("pop");
@@ -736,14 +736,14 @@
       var STAT_SHOW = {
         hp: function (n) { return String(3 + n); },
         atk: function (n) { return String(1 + n); },
-        def: function (n) { return String(1 + n); },
+        def: function (n) { return (1 + 0.5 * n) + " s"; },
         blast: function (n) { return (100 + 25 * n) + "%"; },
         spd: function (n) { return (100 + 20 * n) + "%"; }
       };
       var STAT_COST = {
         hp: "+1 health per point",
-        atk: "+1 damage per 2 points",
-        def: "Blocks 1 more damage per 2 points (every hit still does at least 1)",
+        atk: "+1 damage per 4 points",
+        def: "+0.5 seconds per point (Ctrl in Play: nothing hurts you while it's up)",
         blast: "+25% per point",
         spd: "+20% run and +10% jump per point"
       };
