@@ -371,6 +371,7 @@
             p: m.platform === "kick" ? "kick" : "twitch", f: !!m.follower };
           if (m.look) looks[lk(me.p, m.login)] = m.look;
           try { localStorage.setItem("rpp-guy-login", m.login); localStorage.setItem("rpp-guy-platform", me.p); } catch (e) {}
+          if (pin) keepSession(m.login, me.p, pin);
           showPlaying(true);
           // The overlay hands over the guy where it stands; off stream, or
           // if it doesn't answer, they drop in.
@@ -379,6 +380,7 @@
           else spawn(you || {});
         }
       } else if (m.t === "denied") {
+        dropSession();
         wantPlay = false; pin = "";
         $("go").disabled = false;
         say(deniedText(m));
@@ -386,6 +388,7 @@
       } else if (m.t === "out") {
         // A follower's one life for the day is gone (the room closes them).
         wantPlay = false; pin = ""; me = null; you = null; backAt = 0;
+        dropSession();
         showPlaying(false);
         say("That was your one life for today. Come back tomorrow.");
       } else if (m.t === "replaced") {
@@ -838,10 +841,35 @@
       // Your guy off first: with me gone, dropMine couldn't find it, and it
       // stood frozen on your screen. The overlay's NPC of you carries on.
       dropMine();
+      dropSession();
       wantPlay = false; pin = ""; me = null; you = null;
       showPlaying(false);
       if (ws) ws.close();
     });
+
+    // Signed in stays signed in between here and Play, in this tab only
+    // (2026-12-02, his ask: Customize your guy had sent him back to the
+    // name box). Gone when the tab closes; "Not you?", Leave or a refused
+    // PIN clears it.
+    var SESSION_KEY = "rpp-guy-session";
+    function keepSession(login, p, pinNow) {
+      try { sessionStorage.setItem(SESSION_KEY, JSON.stringify({ login: login, p: p, pin: pinNow })); } catch (e) {}
+    }
+    function dropSession() { try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {} }
+    function readSession() {
+      try {
+        var v = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
+        return v && v.login && /^\d{4}$/.test(String(v.pin)) ? v : null;
+      } catch (e) { return null; }
+    }
+
+    // Signed in on /guy (or here) in this tab: straight into the game.
+    (function () {
+      var v = readSession();
+      if (!v) return;
+      $("login").value = v.login; $("plat").value = v.p === "kick" ? "kick" : "twitch";
+      pin = String(v.pin); wantPlay = true; you = null; $("go").disabled = true;
+    })();
 
     // Away from the tab: off the room (the overlay's NPC takes your guy over),
     // back on when you return.

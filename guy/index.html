@@ -470,6 +470,7 @@
       }
 
       $("not-me").addEventListener("click", function () {
+        dropSession();
         $("pin-form").hidden = true; $("name-form").hidden = false; note("signin-note", "");
         $("login").focus();
       });
@@ -483,9 +484,41 @@
           if (!j.ok) { if (j.status >= 500) return trouble(); note("signin-note", errorText(j), true); return; }
           pin = p;
           me.months = j.months || me.months; me.img = j.img || me.img; me.name = j.name || me.name;
+          keepSession(me.login, me.p, p);
           openEditor(j.look);
         }, trouble);
       });
+
+      // Signed in stays signed in between here and Play, in this tab only
+      // (2026-12-02, his ask: Customize your guy had sent him back to the
+      // name box). Gone when the tab closes; "Not you?", Leave or a refused
+      // PIN clears it.
+      var SESSION_KEY = "rpp-guy-session";
+      function keepSession(login, p, pinNow) {
+        try { sessionStorage.setItem(SESSION_KEY, JSON.stringify({ login: login, p: p, pin: pinNow })); } catch (e) {}
+      }
+      function dropSession() { try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {} }
+      function readSession() {
+        try {
+          var v = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
+          return v && v.login && /^\d{4}$/.test(String(v.pin)) ? v : null;
+        } catch (e) { return null; }
+      }
+
+      // Back from Play still signed in: straight to the editor.
+      (function () {
+        var v = readSession();
+        if (!v) return;
+        var vp = v.p === "kick" ? "kick" : "twitch";
+        call("/login", { login: v.login, pin: v.pin, platform: vp }).then(function (j) {
+          if (!j.ok) { if (j.status < 500) dropSession(); return; }
+          me = { login: v.login, name: j.name || v.login, img: j.img || "", months: j.months || 1, p: vp, f: !!j.follower };
+          pin = v.pin;
+          $("login").value = v.login; $("plat").value = vp;
+          showWho();
+          openEditor(j.look);
+        }, function () {});
+      })();
 
       // ── the editor ──
       var HEAD = 64;
