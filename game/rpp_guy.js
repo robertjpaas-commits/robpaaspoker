@@ -2138,7 +2138,8 @@
           // that again 2026-12-03, then 70% of the 2026-12-02 speed the same
           // night, his ask: half was "far too slow"). Then a quarter of the way
           // up (22-28%) at half as fast again as that, about 9 to 13 s
-          // (2026-12-03, his ask: "almost never going to happen").
+          // (2026-12-03, his ask: "almost never going to happen"); 30% faster
+          // again after he watched it, about 7 to 10 s.
           s.x = clamp(s.x, lo, hi);
           // From where they are (2026-12-02, his report: set off on a rung or
           // in the air it started from the floor's count on top of their
@@ -2148,7 +2149,7 @@
           let top = room * (0.22 + rand() * 0.06);
           top = Math.min(Math.max(top, h0 + room * 0.1), Math.max(h0, room - 150));
           s.air = 0; s.vy = 0;
-          s.climb = { side: s.x <= lo ? -1 : 1, h: h0, top, speed: room * 0.5 / (18 + rand() * 9), slip: null };
+          s.climb = { side: s.x <= lo ? -1 : 1, h: h0, top, speed: room * 0.65 / (18 + rand() * 9), slip: null };
           s.wallGo = false; s.jumpT = -1; s.wave = false;
         }
         if (s.x < lo) { s.x = lo; s.dir = 1; }
