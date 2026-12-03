@@ -26,13 +26,13 @@
     .play-page { display: flex; flex-direction: column; gap: 12px; margin: 4px 0 0; }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0);
       white-space: nowrap; border: 0; }
-    /* Signed out: the sign-in centred. Playing (2026-12-02, by request): your
-       move and Ready at the top left, your name in the middle, Leave at the
-       top right, the bar as wide as the view (fit() sizes both). */
+    /* Signed out: the sign-in centred, the key legend at the right. Playing
+       (2026-12-02, by request): your move and Ready at the top left, the key
+       legend in the middle (your name was there until late that night, his
+       ask), Leave at the top right, the bar as wide as the view (fit() sizes
+       both). showPlaying() moves the legend between the two places. */
     .play-top { position: relative; display: flex; align-items: flex-end; justify-content: center; min-height: 72px; }
     .play-top.on { align-items: center; min-height: 64px; }
-    /* The key legend and Leave share the top bar's right end (2026-12-02, his
-       ask: controls on top, to save space). */
     .top-right { position: absolute; right: 0; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 24px; }
     .signin { display: flex; align-items: flex-end; justify-content: center; gap: 12px; flex-wrap: wrap; }
     .field { display: flex; flex-direction: column; gap: 6px; }
@@ -53,7 +53,6 @@
     .note a { color: var(--gold); }
     .playing { display: flex; align-items: center; justify-content: center; }
     .playing .meter { position: absolute; left: 0; top: 50%; transform: translateY(-50%); }
-    .me-name { font-size: 20px; font-weight: 600; color: var(--ink); }
     .meter { display: flex; flex-direction: column; gap: 6px; min-width: 210px; }
     /* Your move: pick another any time while playing (saved to your guy). */
     .move-row { display: flex; align-items: center; gap: 10px; }
@@ -79,6 +78,18 @@
     .world .bar { position: absolute; left: 980px; top: 2020px; width: 2680px; height: 140px; background: #0b0b0b;
       border-top: 3px solid var(--gold-dim); box-sizing: border-box; }
     .bench-layer { position: absolute; left: 0; top: 0; width: 3840px; height: 2160px; pointer-events: none; }
+    /* Knocked out, waiting on the bench (2026-12-02, his ask): red, not grey,
+       with a red X on the chest and the seconds left on it (it was a number
+       over the head, lost in the crowd). */
+    .bench-layer .rpp-sp.bench.ko { filter: none; opacity: 1; }
+    .bench-layer .rpp-sp.bench.ko > :not(.ko-x) { filter: grayscale(1) sepia(1) saturate(6) hue-rotate(-50deg) brightness(.8); opacity: .8; }
+    .bench-layer .ko-x { position: absolute; left: 50%; transform: translate(-50%, -50%); z-index: 4;
+      display: flex; align-items: center; justify-content: center; }
+    .bench-layer .ko-x::before, .bench-layer .ko-x::after { content: ""; position: absolute; left: 50%; top: 50%; width: 125%; height: 16%;
+      background: #E0483E; border-radius: 2px; box-shadow: 0 0 4px rgba(0,0,0,.8); transform: translate(-50%, -50%) rotate(45deg); }
+    .bench-layer .ko-x::after { transform: translate(-50%, -50%) rotate(-45deg); }
+    .bench-layer .ko-x b { position: relative; font-family: var(--font-figure); font-weight: 700; line-height: 1; color: #fff;
+      text-shadow: 0 0 4px #000, 0 0 4px #000, 0 2px 4px #000; }
     .countdown { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none;
       font: 700 72px var(--font-figure); color: var(--ink); text-shadow: 0 4px 18px #000; }
     /* The key legend (2026-12-02, his ask): one section per action, the keys
@@ -103,15 +114,15 @@
     .pad button.big { width: 88px; height: 88px; }
     @media (pointer: coarse) { .pad.live { display: flex; } .keys { display: none; } }
     [hidden] { display: none !important; }
-    /* Too narrow for the legend beside the name: it goes on a row of its own. */
-    @media (min-width: 761px) and (max-width: 1100px) {
-      .play-top { flex-wrap: wrap; row-gap: 10px; }
-      .top-right { position: static; transform: none; flex-basis: 100%; justify-content: center; }
+    /* Signed out and too narrow for the legend beside the sign-in: it goes on
+       a row of its own. */
+    @media (min-width: 761px) and (max-width: 1250px) {
+      .play-top:not(.on) { flex-wrap: wrap; row-gap: 10px; }
+      .play-top:not(.on) .top-right { position: static; transform: none; flex-basis: 100%; justify-content: center; }
     }
-    /* Narrow: the move and Leave on one row, your name under them. */
+    /* Narrow: the move and Leave on one row. */
     @media (max-width: 760px) {
       .field input { width: 160px; }
-      .play-top.on { padding-top: 56px; }
       .playing .meter { top: 0; transform: none; min-width: 0; width: calc(100% - 110px); }
       .top-right { top: 0; transform: none; }
       .keys { display: none; }
@@ -150,7 +161,6 @@
           <button class="primary" type="submit" id="go">Play</button>
         </form>
         <div class="playing" id="playing" hidden>
-          <div class="me-name" id="me-name"></div>
           <div class="meter" id="meter">
             <div class="move-row">
               <select id="move" aria-label="Your move"></select>
@@ -188,7 +198,7 @@
     </main>
   </div>
 
-  <script src="../rpp_guy.js?v=21"></script>
+  <script src="../rpp_guy.js?v=22"></script>
   <script>
   (function () {
     "use strict";
@@ -435,11 +445,25 @@
     setInterval(function () {
       if (!bench) return;
       var now = Date.now();
-      bench.figs.forEach(function (s) {
-        var left = s.backAt ? Math.ceil((s.backAt - now) / 1000) : 0;
-        s.fig.setNote(left > 0 ? String(left) : "");
-      });
+      bench.figs.forEach(function (s) { koMark(s, s.backAt ? Math.ceil((s.backAt - now) / 1000) : 0); });
     }, 1000);
+    // The red X on a knocked-out guy's chest, with their seconds left on it.
+    function koMark(s, left) {
+      var x = s.koX;
+      if (left > 0) {
+        if (!x) {
+          var d = Math.round(s.big * 1.3);
+          x = s.koX = document.createElement("div");
+          x.className = "ko-x";
+          x.style.width = x.style.height = d + "px";
+          x.style.top = Math.round(s.big * 1.3) + "px";
+          x.appendChild(document.createElement("b")).style.fontSize = Math.round(d * 0.72) + "px";
+          s.fig.el.appendChild(x);
+        }
+        s.fig.el.classList.add("ko");
+        if (x.firstChild.textContent !== String(left)) x.firstChild.textContent = String(left);
+      } else if (x) { x.remove(); s.koX = null; s.fig.el.classList.remove("ko"); }
+    }
 
     // Someone else's guy, drawn from their screen's snapshots. Made again
     // when their size, look or NPC-ness changes.
@@ -617,9 +641,11 @@
     function showPlaying(on) {
       $("signin").hidden = on; $("playing").hidden = !on; $("leave").hidden = !on;
       document.querySelector(".play-top").classList.toggle("on", on);
+      var keys = document.querySelector(".keys");
+      if (on) $("playing").appendChild(keys); else document.querySelector(".top-right").insertBefore(keys, $("leave"));
       $("pad").classList.toggle("live", on);
       if (on) {
-        $("me-name").textContent = me ? me.name : ""; say(""); $("pin").value = "";
+        say(""); $("pin").value = "";
         if (document.activeElement) document.activeElement.blur();
         if (TOUCH) view.scrollIntoView({ block: "start", behavior: "smooth" });
       }

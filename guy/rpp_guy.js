@@ -184,7 +184,8 @@
     // The splash's knock (never played as a move).
     splash:     { ms: 0,    hit: [2, 2],       reach: [0, 0],      power: 0.95, go: 0, calm: true, both: true, up: 1.2 },
   };
-  const SPLASH = 9, BLAST = 7;
+  // SPLASH was 9 until 2026-12-02 late (his ask: 50% bigger).
+  const SPLASH = 13.5, BLAST = 7;
   // In the fetal position nothing can hit you until it goes off (2026-12-02,
   // by request): no knock, no damage, not picked as a target. guard: the
   // same for a figure another screen runs (its snapshot says so, 'G').
@@ -198,28 +199,31 @@
   // long (100 px: about 1.5 first-month guys, who are 44 tall and ~70 wide)
   // and a third as thick (5 px). The overlay and the play page both use this,
   // so the two stay the same room.
-  // Later the same night (his ask, on stream too): a zig-zag ladder up each
-  // wall to the top of the overlay and a row of platforms across the top, so
-  // you can climb all the way up and jump across. The play page shows less
-  // than the whole room and pans up as you climb. Rungs are LADDER_STEP
-  // apart (a full jump rises 87: the next rung is reachable, the one after
-  // isn't) in two columns 10 px apart side to side, so each rung needs a
-  // sideways jump, not just Space. The top row's gaps are ~106 px; a running
-  // jump at that height carries ~170, so it takes a run-up but no luck.
-  const LADDER_STEP = 69, LADDER_RUNGS = 27, TOP_ROW = 9, DROP_LAND = 100;
+  // Later the same night (his ask, on stream too): a ladder up each side to
+  // the top of the overlay and a row of platforms across the top, so you can
+  // climb all the way up and jump across. The play page shows less than the
+  // whole room and pans up as you climb. Rungs are LADDER_STEP apart (a full
+  // jump rises ~82: the next rung, not the one after) and zig-zag between
+  // two columns. Then (his asks): rungs half as long (RUNG_W 50), the two
+  // columns a third as far apart (centres COL_STEP 37 apart, so they overlap
+  // a little) and almost against the wall (WALL_GAP). A guy too wide to get
+  // his middle over them stands on them while pressed against that wall
+  // (_floor). The top row keeps the spacing he liked (~100 px gaps, 100 px
+  // platforms; a running jump carries ~170) and starts that far from the top
+  // rung, which is on the inner column.
+  const LADDER_STEP = 69, LADDER_RUNGS = 27, RUNG_W = 50, COL_STEP = 37, WALL_GAP = 5, TOP_ROW = 12, DROP_LAND = 100;
   const ARENA = (function () {
+    const L = 980, R = 3660;
     const P = [{ left: 1241, right: 1341, h: 60 }, { left: 1653, right: 1753, h: 60 },
       { left: 2064, right: 2164, h: 60 }, { left: 2476, right: 2576, h: 60 },
       { left: 2887, right: 2987, h: 60 }, { left: 3299, right: 3399, h: 60 }];
-    // Each ladder starts from the first / last low platform (its rung 0) and
-    // zig-zags up beside it, away from the wall: a long-time sub's wide guy
-    // can't get his middle closer to the wall than half his width.
-    for (let k = 1; k < LADDER_RUNGS; k++) {
-      const h = 60 + k * LADDER_STEP, inner = k % 2 === 0;
-      P.push(inner ? { left: 1241, right: 1341, h } : { left: 1131, right: 1231, h });
-      P.push(inner ? { left: 3299, right: 3399, h } : { left: 3409, right: 3509, h });
+    const outL = L + WALL_GAP, inL = outL + COL_STEP;
+    for (let k = 1; k <= LADDER_RUNGS; k++) {
+      const h = k * LADDER_STEP, l = k % 2 ? inL : outL;
+      P.push({ left: l, right: l + RUNG_W, h });
+      P.push({ left: R - (l - L) - RUNG_W, right: R - (l - L), h });
     }
-    const topH = 60 + (LADDER_RUNGS - 1) * LADDER_STEP, from = 1341, to = 3299;
+    const topH = LADDER_RUNGS * LADDER_STEP, from = inL + RUNG_W, to = R - (inL - L) - RUNG_W;
     const gap = (to - from - TOP_ROW * 100) / (TOP_ROW + 1);
     for (let i = 0; i < TOP_ROW; i++) {
       const l = Math.round(from + gap + i * (100 + gap));
@@ -369,7 +373,8 @@
   .rpp-sp .tag .npc { font-size:.62em; letter-spacing:.2em; opacity:.8; line-height:1; }
   .rpp-sp.bench .tag .npc { display:none; }
   /* The platforms (ARENA). */
-  .rpp-plat { position:absolute; height:5px; border-radius:2px; pointer-events:none;
+  /* Half as thick (2.5 px, was 5) since 2026-12-02 late, his ask: less in the way on stream. */
+  .rpp-plat { position:absolute; height:2.5px; border-radius:1px; pointer-events:none;
     background:linear-gradient(#E8CC7A, #C9A84C 45%, #7A5E28); box-shadow:0 2px 6px rgba(0,0,0,.65); }
   `;
     document.head.appendChild(s);
@@ -1056,8 +1061,11 @@
     const P = this.area.platforms;
     let best = 0;
     if (P) {
-      const cx = s.x + s.bw / 2;
-      for (const p of P) if (cx >= p.left && cx <= p.right && p.h <= h + 0.5 && p.h > best) best = p.h;
+      const A = this.area, cx = s.x + s.bw / 2;
+      // Pressed against a wall, everything from the wall to their middle is
+      // under them (a wide guy can't get his middle over the wall-side rungs).
+      const lo = s.x <= A.left + 12 ? A.left : cx, hi = s.x + s.bw >= A.right - 12 ? A.right : cx;
+      for (const p of P) if (hi >= p.left && lo <= p.right && p.h <= h + 0.5 && p.h > best) best = p.h;
     }
     return best;
   };
@@ -1311,7 +1319,9 @@
         if (s.x < lo && B.vx < 0) { s.x = lo; B.vx = -B.vx * 0.5; }
         if (s.x > hi && B.vx > 0) { s.x = hi; B.vx = -B.vx * 0.5; }
         P = TUCK; rot = s.rot; flow = 1;
-        const fl = this._floor(s, was);
+        // Through every platform, ladders and top row too (2026-12-02, his
+        // ask): it lands on the floor.
+        const fl = 0;
         if (s.air <= fl && B.vy < 0) {
           s.air = fl; s.ball = null; s.rot = 0; rot = 0;
           s.landT = t; s.pauseUntil = t + 900; s.act = 0;
@@ -1498,8 +1508,15 @@
           // At the wall: up it, about halfway (40-60% of the area's height),
           // in 6 to 9 s whatever their size (half speed, 2026-12-02, by request).
           s.x = clamp(s.x, lo, hi);
-          const top = (A.ground - (A.top || 0)) * (0.4 + rand() * 0.2);
-          s.climb = { side: s.x <= lo ? -1 : 1, h: 0, top, speed: top / (6 + rand() * 3), slip: null };
+          // From where they are (2026-12-02, his report: set off on a rung or
+          // in the air it started from the floor's count on top of their
+          // height, shot up and lost its place): the climb takes over their
+          // height, and goes at least a bit higher, never past the room.
+          const room = A.ground - (A.top || 0), h0 = s.air || 0;
+          let top = room * (0.4 + rand() * 0.2);
+          top = Math.min(Math.max(top, h0 + room * 0.1), Math.max(h0, room - 150));
+          s.air = 0; s.vy = 0;
+          s.climb = { side: s.x <= lo ? -1 : 1, h: h0, top, speed: room * 0.5 / (6 + rand() * 3), slip: null };
           s.wallGo = false; s.jumpT = -1; s.wave = false;
         }
         if (s.x < lo) { s.x = lo; s.dir = 1; }
