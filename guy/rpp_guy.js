@@ -1142,6 +1142,78 @@
     return best;
   };
 
+  // ── bombs (2026-12-02 night, his ask) ──────────────────────────────────────
+  // Anyone watching robpaaspoker.com/guy/play who isn't running a guy drops
+  // one a minute, where they click or at random (the room keeps the minute).
+  // The room sends every screen the same {x, by}; each draws it falling from
+  // over the top edge, through every platform (as the cannonball does), to
+  // the floor in BOMB_MS, with a red mark on the floor where it will land,
+  // and goes off there as the standard fetal blast: a first-month guy's
+  // (BOMB_R, 3 of his 44 px heights, no blast points), 1 damage. Each screen
+  // hurts only the guys it runs, so nobody is hit twice. by: {login, name, p}
+  // of whoever dropped it (null: not signed in). A KO by it has
+  // s.killer.bomb set and the bomber in s.killer.who.
+  const BOMB_MS = 2200, BOMB_R = 132, BOMB_BIG = 44;
+  Stage.prototype.bomb = function (x, by) {
+    const A = this.area, sc = this.scale, D = BOMB_BIG * sc, size = D * 0.9;
+    x = clamp(+x || 0, A.left + 10, A.right - 10);
+    const el = document.createElement('div');
+    el.className = 'rpp-bomb';
+    el.style.cssText = `position:absolute;left:0;top:0;width:${size}px;height:${size * 1.3}px;pointer-events:none;z-index:1090;`;
+    const sv = svgEl('svg', { width: size, height: size * 1.3, viewBox: '0 0 40 52' });
+    sv.appendChild(svgEl('circle', { cx: 20, cy: 33, r: 17, fill: '#1a1a1a', stroke: '#000', 'stroke-width': 2 }));
+    sv.appendChild(svgEl('ellipse', { cx: 13, cy: 26, rx: 5, ry: 3.5, fill: 'rgba(255,255,255,.35)', transform: 'rotate(-35 13 26)' }));
+    sv.appendChild(svgEl('rect', { x: 14.5, y: 13, width: 11, height: 6, rx: 1, fill: '#3a3a3a', stroke: '#000', 'stroke-width': 1.5 }));
+    sv.appendChild(svgEl('path', { d: 'M20 13 Q21 6 28 5', fill: 'none', stroke: '#C9A84C', 'stroke-width': 2.2, 'stroke-linecap': 'round' }));
+    const spark = svgEl('circle', { cx: 28, cy: 5, r: 3.5, fill: '#FFE14D' });
+    sv.appendChild(spark);
+    el.appendChild(sv);
+    // Where it will land: a red ring on the floor, firming up as it falls.
+    const mk = document.createElement('div');
+    mk.style.cssText = `position:absolute;left:${(x - D).toFixed(1)}px;top:${(A.ground - D * 0.25).toFixed(1)}px;` +
+      `width:${(2 * D).toFixed(1)}px;height:${(D * 0.5).toFixed(1)}px;border:${Math.max(2, 3 * sc)}px solid #E0483E;` +
+      'border-radius:50%;box-sizing:border-box;pointer-events:none;z-index:1;opacity:0;';
+    this.layer.appendChild(mk);
+    this.layer.appendChild(el);
+    (this.bombs || (this.bombs = [])).push({ x, by, t0: performance.now(), el, mk, spark, size, D });
+    this._bombTick();
+  };
+  // Each frame (from tick): the fall, the fuse, the mark; at the floor, the blast.
+  Stage.prototype._bombTick = function () {
+    const now = performance.now(), A = this.area;
+    this.bombs = this.bombs.filter(b => {
+      const p = Math.min(1, (now - b.t0) / BOMB_MS), h = b.size * 1.3;
+      const y0 = (A.top || 0) - h - 40, y = y0 + (A.ground - y0) * p * p;
+      b.el.style.transform = `translate(${(b.x - b.size / 2).toFixed(1)}px, ${(y - h).toFixed(1)}px) rotate(${(Math.sin(now / 90) * 8).toFixed(1)}deg)`;
+      b.spark.setAttribute('r', (2.5 + 2 * Math.abs(Math.sin(now / 45))).toFixed(1));
+      b.mk.style.opacity = (0.3 + 0.5 * p).toFixed(2);
+      b.mk.style.transform = `scale(${(0.6 + 0.4 * p + 0.06 * Math.sin(now / 80)).toFixed(3)})`;
+      if (p < 1) return true;
+      b.el.remove(); b.mk.remove();
+      this._bombBlast(b);
+      return false;
+    });
+  };
+  // The fetal blast's fire and ring (drawn by every screen for itself, so
+  // quiet), and the knock for each guy this screen runs inside the half circle.
+  Stage.prototype._bombBlast = function (b) {
+    const A = this.area, D = b.D, R = BOMB_R * this.scale, gy = A.ground, cx = b.x;
+    this.burst('ring', cx, gy, R * 2, 1, true);
+    this.burst('blast', cx, gy - D * 0.7, D * 2.4, 1, true);
+    this.burst('blast', cx, gy - D * 0.7, D * 2.4, -1, true);
+    this.burst('pop', cx, gy - D * 1.1, D * 3, 1, true);
+    for (let i = 0; i < 4; i++) { this.burst('dust', cx, gy, D * 2, 1, true); this.burst('dust', cx, gy, D * 2, -1, true); }
+    const by = b.by && b.by.login ? { login: String(b.by.login), name: String(b.by.name || b.by.login) } : null;
+    const bomb = { key: 'bomb', bomb: true, p: b.by && b.by.p === 'kick' ? 'kick' : 'twitch', who: by,
+      x: cx, bw: 0, big: D, size: D, dir: 1, air: 0, atk: 1, move: { name: 'splash', hit: new Set() } };
+    for (const s of [...this.figs.values()]) {
+      if (s.remote || s.fly || s.drop || s.ball || s.bench || s.dying || shielded(s)) continue;
+      const dx = Math.max(0, Math.abs((s.x + s.bw / 2) - cx) - s.bw / 2);
+      if (Math.hypot(dx, hOf(s)) > R) continue;
+      this.knock(s, bomb, MOVE.splash.power);
+    }
+  };
+
   // ── platforms, jumps ───────────────────────────────────────────────────────
   // s.air is the height of the feet over the floor; a platform's top is at h.
   // The highest floor under s's middle at or below height h (0: the floor).
@@ -1697,6 +1769,7 @@
     this.last = now;
     const t = Date.now(), A = this.area, G = 2600 * this.scale;
     const list = [...this.figs.values()];
+    if (this.bombs && this.bombs.length) this._bombTick();
     for (const s of list) {
       const g = s.fig, D = s.big;
       if (s.remote) { this._puppet(s, t); continue; }

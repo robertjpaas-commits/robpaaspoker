@@ -14,6 +14,19 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../daily/style.css?v=18">
   <style>
+    /* Bombs (2026-12-02 night, his ask): anyone here who isn't running a guy
+       (signed out, signed in but not spawned, a follower whose life is gone)
+       drops one a minute: click in the view to pick the spot (a red line
+       shows where), or the button for a random one. */
+    .bomb { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: 6; display: flex; align-items: center;
+      gap: 10px; background: #0b0b0b; border: 1px solid var(--hairline-strong); border-radius: 2px; padding: 5px 10px 5px 5px; }
+    .bomb button { min-height: 36px; padding: 6px 16px; font-size: 14px; }
+    .bomb-wait { min-width: 46px; font: 700 13px var(--font-figure); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-subtle); }
+    .bomb.ready .bomb-wait { color: var(--gold); }
+    .view.aiming { cursor: crosshair; }
+    .aim { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px dashed #E0483E; pointer-events: none; z-index: 4; opacity: .8; }
+  </style>
+  <style>
     /* The play game (2026-12-02, by request). A sub signs in with their
        Twitch name and /guy PIN and runs their own guy round the stream's
        table area (black here, no table), live with everyone else on the
@@ -300,6 +313,11 @@
         <div class="world" id="world"><div class="bar"></div><div class="bench-layer" id="bench-layer"></div></div>
         <div class="countdown" id="countdown" hidden></div>
         <button class="primary respawn" type="button" id="respawn" hidden>Respawn</button>
+        <div class="bomb" id="bomb" hidden>
+          <button class="primary" type="button" id="bomb-go">Drop bomb</button>
+          <span class="bomb-wait" id="bomb-wait"></span>
+        </div>
+        <div class="aim" id="aim" hidden></div>
       </div>
       <div class="pad" id="pad">
         <div class="grp">
@@ -315,7 +333,7 @@
     </main>
   </div>
 
-  <script src="../rpp_guy.js?v=31"></script>
+  <script src="../rpp_guy.js?v=32"></script>
   <script>
   (function () {
     "use strict";
@@ -371,7 +389,9 @@
       onDie: function (s) {
         if (s.src === "npc") { stage.remove(s.key); deadUntil[s.key] = Date.now() + NPC_RESPAWN_MS; syncNpcs(); return; }
         if (s !== mine) return;
-        var k = s.killer && s.killer.who ? { login: s.killer.who.login, name: s.killer.who.name, k: s.killer.key || "" } : null;
+        // bomb: a bomb did it (the one who dropped it gets it on the bomb board).
+        var k = s.killer && s.killer.who ? { login: s.killer.who.login, name: s.killer.who.name, k: s.killer.key || "",
+          bomb: !!s.killer.bomb, p: s.killer.p || "" } : null;
         send({ t: "ko", killer: k });
         stage.remove(s.key); mine = null;
         // A follower has the one life a day: the room says "out".
@@ -468,7 +488,7 @@
       ws = sock; role = "";
       sock.onopen = function () {
         if (wantPlay && auth) sock.send(JSON.stringify(authMsg()));
-        else sock.send(JSON.stringify({ t: "auth", role: "watch" }));
+        else sock.send(JSON.stringify(watchMsg()));
       };
       sock.onmessage = function (ev) { var m; try { m = JSON.parse(ev.data); } catch (e) { return; } onMsg(m); };
       sock.onclose = function () {
@@ -552,6 +572,12 @@
       } else if (m.t === "hit") {
         if (me && m.to === me.key) stage.hitFrom(m.to, m.by, m.p);
         else if (running) { var t0 = stage.figs.get(m.to); if (t0 && t0.src === "npc") stage.hitFrom(m.to, m.by, m.p); }
+      } else if (m.t === "bomb") {
+        // Anyone's bomb: it falls here too, and hurts the guys this page runs.
+        stage.bomb(+m.x, m.by && typeof m.by === "object" ? m.by : null);
+        if (m.mine) bombNext = Date.now() + (+m.wait || 60000);
+      } else if (m.t === "nobomb") {
+        if (m.wait > 0) bombNext = Date.now() + +m.wait;
       }
     }
     var KINDS = { pop: 1, dust: 1, ring: 1, blast: 1, swish: 1 };
@@ -997,6 +1023,8 @@
     $("logout").addEventListener("click", function () {
       if (auth) api("/logout", { token: auth.token }).catch(function () {});
       dropAuth();
+      // Still watching: bombs from here on are nobody's.
+      if (role === "watch") send(watchMsg());
       showPlaying(false);
       $("pin").focus();
     });
@@ -1036,6 +1064,61 @@
     auth = readAuth();
     if (auth) { $("login").value = auth.login; $("plat").value = auth.p; }
 
+    // ── bombs (2026-12-02 night, his ask) ───────────────────────────────────
+    // Anyone not running a guy drops one a minute (the room keeps the minute,
+    // per IP and per signed-in name, and says when it's up). Signed in, the
+    // token goes with the watcher's auth, so the bomb is theirs and its kills
+    // go on the bomb board. Click in the view: there; the button: anywhere.
+    var bombNext = 0;
+    function watchMsg() {
+      return auth ? { t: "auth", role: "watch", login: auth.login, token: auth.token, platform: auth.p } : { t: "auth", role: "watch" };
+    }
+    function canBomb() { return role === "watch" && !mine && !wantPlay; }
+    function bombReady() { return canBomb() && Date.now() >= bombNext; }
+    function dropBomb(x) {
+      if (!bombReady()) return;
+      bombNext = Date.now() + 2000; // until the room answers
+      send({ t: "bomb", x: Math.round(x) });
+      $("aim").hidden = true;
+    }
+    // The room's x under a point on the screen (from where the world is drawn,
+    // so it follows the camera and the scale); null over the bench columns.
+    function worldX(clientX) {
+      var r = world.getBoundingClientRect(), k = r.width / 3840;
+      if (!(k > 0)) return null;
+      var x = (clientX - r.left) / k;
+      return x >= AR.left + 10 && x <= AR.right - 10 ? x : null;
+    }
+    view.addEventListener("pointermove", function (e) {
+      var x = bombReady() ? worldX(e.clientX) : null;
+      $("aim").hidden = x == null;
+      if (x != null) $("aim").style.left = Math.round(e.clientX - view.getBoundingClientRect().left) + "px";
+    });
+    view.addEventListener("pointerleave", function () { $("aim").hidden = true; });
+    view.addEventListener("pointerdown", function (e) {
+      if (!bombReady() || (e.target.closest && e.target.closest("button, .bomb"))) return;
+      var x = worldX(e.clientX);
+      if (x == null) return;
+      e.preventDefault();
+      dropBomb(x);
+    });
+    $("bomb-go").addEventListener("click", function () {
+      $("bomb-go").blur();
+      dropBomb(AR.left + 40 + Math.random() * (AR.right - AR.left - 80));
+    });
+    function bombUi() {
+      var show = canBomb(), left = Math.max(0, bombNext - Date.now()), ready = show && !left;
+      $("bomb").hidden = !show;
+      if (show) {
+        $("bomb-go").disabled = !ready;
+        $("bomb-wait").textContent = ready ? "Ready" : Math.ceil(left / 1000) + " s";
+        $("bomb").classList.toggle("ready", ready);
+      }
+      view.classList.toggle("aiming", ready);
+      if (!ready) $("aim").hidden = true;
+    }
+    setInterval(bombUi, 200);
+
     // The leaders (2026-12-02, his ask): the top killer and the most deaths,
     // NPC and Controlled, from the Worker's /stats.json; a dash until someone
     // scores.
@@ -1061,6 +1144,16 @@
           });
           el.appendChild(grp);
         });
+        // The bomb board's leader (2026-12-02 night).
+        var bb = null;
+        ((j && j.bombs) || []).forEach(function (r) { if ((r.b || 0) > 0 && (!bb || r.b > bb.b)) bb = r; });
+        var bg = span("ld-group", ""), bi = span("ld-item", "");
+        bg.appendChild(span("ld-label", "Bombs"));
+        bi.appendChild(document.createTextNode("Most kills"));
+        bi.appendChild(span("ld-name", bb ? bb.name || bb.login : "–"));
+        if (bb) bi.appendChild(span("ld-n", String(bb.b)));
+        bg.appendChild(bi);
+        el.appendChild(bg);
         var was = el.hidden;
         el.hidden = false;
         if (was) fit();
