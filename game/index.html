@@ -234,7 +234,7 @@
     html.phone.in-play .move-row select { min-height: 34px; padding: 4px 8px; font-size: 13px; }
     html.phone.in-play .top-right { flex-basis: auto; gap: 8px; flex-wrap: nowrap; }
     html.phone.in-play .keys, html.phone.in-play #board, html.phone.in-play #customize { display: none !important; }
-    html.phone.in-play .leave { min-height: 34px; padding: 6px 16px; font-size: 14px; }
+    html.phone.in-play .leave, html.phone.in-play #auto { min-height: 34px; padding: 6px 16px; font-size: 14px; }
     html.phone.in-play .note { position: fixed; z-index: 3; top: 52px; left: 50%; transform: translateX(-50%);
       max-width: 70vw; padding: 6px 12px; text-align: center; background: rgba(13, 13, 13, .8); border-radius: 2px; }
     /* The pad over the bottom corners, see-through so the bar shows under it. */
@@ -307,6 +307,8 @@
           <a class="primary" href="leaderboard/" id="board" hidden>Leaderboard</a>
           <a class="primary" href="../character/" id="customize" hidden>Customize character</a>
           <button class="secondary" type="button" id="logout" hidden>Log out</button>
+          <!-- The computer plays your guy while you watch (2026-12-03, his ask). -->
+          <button class="secondary" type="button" id="auto" aria-pressed="false" hidden>Let NPC play</button>
           <button class="primary leave" type="button" id="leave" hidden>Leave</button>
         </div>
       </div>
@@ -393,7 +395,7 @@
     G.drawPlatforms(world, AREA);
 
     var ws = null, role = "", wantPlay = false, pin = "", away = false, auth = null;
-    var me = null, you = null, mine = null, youTimer = 0, backAt = 0;
+    var me = null, you = null, mine = null, youTimer = 0, backAt = 0, auto = false;
     var players = new Map(), roster = {}, looks = {}, bursts = [];
     var input = { l: false, r: false, jump: false, atk: false, wave: false };
 
@@ -840,7 +842,7 @@
       var fight = fightOf(looks[lk(me.p, me.login)] || me.look, me.f ? 1 : months, me.login), maxHp = fight.maxHp;
       var person = Object.assign({ name: me.name, login: me.login, img: o.img || me.img || "",
         crown: !!o.crown, gem: !!o.gem, npc: false }, NAME_BAND);
-      var extra = Object.assign(fight, { ctrl: true, hp: Math.min(maxHp, o.hp || maxHp), who: { login: me.login, name: me.name },
+      var extra = Object.assign(fight, { ctrl: !auto, hp: Math.min(maxHp, o.hp || maxHp), who: { login: me.login, name: me.name },
         moveAt: 0, input: input });
       // No handover: where this page's own NPC of you stood, if it ran one.
       var at = spots[me.key]; delete spots[me.key];
@@ -873,7 +875,8 @@
       if (backAt) {
         var left = Math.ceil((backAt - Date.now()) / 1000);
         // Count done: the Respawn button, not a drop-in (2026-12-02, his ask).
-        if (left <= 0) { backAt = 0; if (me && role === "play") $("respawn").hidden = false; }
+        // With the NPC playing for you, it respawns on its own.
+        if (left <= 0) { backAt = 0; if (me && role === "play") { if (auto) respawn(); else $("respawn").hidden = false; } }
         $("countdown").hidden = left <= 0;
         $("countdown").textContent = String(Math.max(0, left));
       } else $("countdown").hidden = true;
@@ -971,10 +974,27 @@
       $("login").value = localStorage.getItem("rpp-guy-login") || "";
       if (localStorage.getItem("rpp-guy-platform") === "kick") $("plat").value = "kick";
     } catch (e) {}
-    $("respawn").addEventListener("click", function () {
+    function respawn() {
       $("respawn").hidden = true; $("respawn").blur();
       spawn({ size: you && you.size, maxHp: you && you.maxHp, img: you && you.img, crown: you && you.crown, gem: you && you.gem });
-    });
+    }
+    $("respawn").addEventListener("click", respawn);
+
+    // ── Let NPC play (2026-12-03, his ask) ──────────────────────────────────
+    // Your guy stays yours (still sent from this page, still counted as you)
+    // but the computer's brain drives it, as it does the NPCs: the engine runs
+    // _brain on any guy without ctrl. Take control hands the keys back.
+    function setAuto(on) {
+      auto = !!on;
+      letGo();
+      if (mine) { mine.ctrl = !auto; mine.mvx = 0; mine.thinkAt = 0; mine.goal = null; }
+      var b = $("auto");
+      b.textContent = auto ? "Take control" : "Let NPC play";
+      b.className = auto ? "primary" : "secondary";
+      b.setAttribute("aria-pressed", auto ? "true" : "false");
+      b.blur();
+    }
+    $("auto").addEventListener("click", function () { setAuto(!auto); });
     if ($("login").value) $("pin").focus();
     function say(text, html) {
       var n = $("note");
@@ -996,7 +1016,8 @@
       // Three states: signed out (the sign-in), signed in on this PC (Spawn
       // in, Log out), playing. Leaderboard and Customize show once signed in.
       $("signin").hidden = on || !!auth; $("ready").hidden = $("spawn").hidden = $("logout").hidden = on || !auth;
-      $("playing").hidden = !on; $("leave").hidden = !on;
+      $("playing").hidden = !on; $("leave").hidden = $("auto").hidden = !on;
+      if (!on && auto) setAuto(false);
       $("customize").hidden = $("board").hidden = !(on || auth);
       if (auth) $("ready-name").textContent = auth.name || auth.login;
       // The lives line always shows both rules (2026-12-03, his ask: playing
