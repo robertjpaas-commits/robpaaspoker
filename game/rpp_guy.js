@@ -442,6 +442,18 @@
   .rpp-sp .note { position:absolute; left:50%; transform:translateX(-50%); z-index:3; white-space:nowrap;
     font-weight:700; font-size:22px; line-height:1; color:#FFFFFF;
     text-shadow:0 0 3px #000, 0 0 3px #000, 0 2px 4px #000; }
+  /* A chat line over the head (2026-12-03, by request). --dx: how far the
+     caller moved it sideways to keep it in the room; the tail stays on the guy. */
+  .rpp-sp.saying { z-index:1050 !important; }
+  .rpp-sp .say { position:absolute; left:50%; transform:translate(-50%,-100%); margin-left:var(--dx,0px); z-index:4;
+    width:max-content; max-width:460px; padding:8px 14px 9px; background:rgba(12,12,12,.9);
+    border:2px solid #E8CC7A; border-radius:14px; color:#FFFFFF; font-size:26px; font-weight:600;
+    line-height:1.2; text-align:center; overflow-wrap:anywhere; white-space:normal;
+    box-shadow:0 6px 18px rgba(0,0,0,.6); animation:rpp-say-in .18s ease-out; transition:opacity .35s ease; }
+  .rpp-sp .say::after { content:''; position:absolute; left:50%; bottom:-11px; margin-left:calc(-9px - var(--dx,0px));
+    border:9px solid transparent; border-bottom:0; border-top:11px solid #E8CC7A; }
+  .rpp-sp .say.out { opacity:0; }
+  @keyframes rpp-say-in { from { opacity:0; transform:translate(-50%,-100%) scale(.85); } }
   @keyframes rpp-sp-pop { 0% { opacity:0; } 30% { opacity:1; } 100% { opacity:1; } }
   .rpp-fx { position:absolute; left:0; top:0; pointer-events:none; z-index:1100; }
   .rpp-fx.pop { animation: rpp-fx-pop .42s ease-out forwards; }
@@ -830,7 +842,7 @@
     // Above the head (and hat, and crown): the health bar, and above that a
     // note (the bench's respawn countdown).
     const hpTop = Math.round(hOff - up - (vip ? hd * 0.5 : 0) - 20);
-    let hpEl = null, noteEl = null;
+    let hpEl = null, noteEl = null, sayEl = null, sayT = 0;
 
     let lastDir = 0;
     const f = v => v.x.toFixed(1) + ' ' + v.y.toFixed(1);
@@ -946,6 +958,22 @@
         if (!noteEl) { noteEl = div('note'); noteEl.style.top = (hpTop - 8) + 'px'; el.appendChild(noteEl); }
         if (noteEl.textContent !== text) noteEl.textContent = text;
       },
+      // A chat line in a bubble over the head for ms, then it fades
+      // (2026-12-03, by request). A new one replaces it; '' takes it off.
+      say(text, ms) {
+        clearTimeout(sayT);
+        if (!text) {
+          if (sayEl) { const e = sayEl; sayEl = null; e.classList.add('out'); setTimeout(() => e.remove(), 400); }
+          el.classList.remove('saying');
+          return;
+        }
+        if (!sayEl) { sayEl = div('say'); el.appendChild(sayEl); }
+        sayEl.style.top = (hpTop - 12) + 'px';
+        if (sayEl.textContent !== text) sayEl.textContent = text;
+        el.classList.add('saying');
+        sayT = setTimeout(() => fig_.say(''), ms > 0 ? ms : 7000);
+      },
+      get bubble() { return sayEl; },
       // "NPC" under the name: on for a guy the computer runs.
       setNpc(on) {
         if (!tag || !on === !npcEl) return;
