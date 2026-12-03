@@ -2189,13 +2189,14 @@
   // kick's swish, the dazed stars.
   Stage.prototype._fx = function (s, x, y, t) {
     const g = s.fig, p = g.pts, D = s.big, kind = s.fxKind;
-    // The shield's bubble round the whole guy.
+    // The shield's bubble: half the guy's height across, on his middle (it
+    // went round the whole guy, 1.2x, until 2026-12-03, his ask).
     if (shieldUp(s) && !s.dead) {
       if (!s.fx.shield) { s.fx.shield = document.createElement('div'); s.fx.shield.className = 'rpp-fx shield'; this.layer.appendChild(s.fx.shield); }
-      const r = Math.max(g.h, s.bw) * 0.6, cy = y + g.h * 0.52;
+      const r = g.h * 0.25, cy = y + g.h * 0.52;
       const e = s.fx.shield;
       e.style.width = e.style.height = (r * 2).toFixed(1) + 'px';
-      e.style.borderWidth = Math.max(2, D * 0.06).toFixed(1) + 'px';
+      e.style.borderWidth = Math.max(2, D * 0.04).toFixed(1) + 'px';
       e.style.transform = `translate(${(x + s.bw / 2 - r).toFixed(1)}px, ${(cy - r).toFixed(1)}px)`;
     } else if (s.fx.shield) { s.fx.shield.remove(); s.fx.shield = null; }
     if (kind === 'charge') {
