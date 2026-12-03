@@ -192,8 +192,10 @@
     .stepper .chip:disabled:hover { color: var(--ink-muted); border-color: var(--hairline); }
     .stat-val { min-width: 56px; text-align: center; font: 600 17px var(--font-body); color: var(--ink); font-variant-numeric: tabular-nums; }
     .stat-cost { font-size: 13px; color: var(--ink-subtle); }
-    .save-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 8px; padding-top: 20px; border-top: 1px solid var(--hairline); }
-    .save-row .note { margin: 0; }
+    /* Save sits top right, beside Log out, so it's easy to find (2026-12-03, his ask). */
+    .save-box { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; margin-left: auto; }
+    .save-btns { display: flex; align-items: center; gap: 16px; }
+    .save-box .note { margin: 0; max-width: 280px; text-align: right; }
     [hidden] { display: none !important; }
 
     @media (max-width: 760px) {
@@ -290,10 +292,15 @@
           <div class="edit-top">
             <div>
               <h2 class="guy-title edit-title">Customize your guy</h2>
-              <div class="who-name" id="edit-name"></div>
               <p class="size-note" id="size-note"></p>
             </div>
-            <button class="quiet" type="button" id="logout">Log out</button>
+            <div class="save-box">
+              <div class="save-btns">
+                <button class="quiet" type="button" id="logout">Log out</button>
+                <button class="primary" type="button" id="save">Save</button>
+              </div>
+              <p class="note" id="save-note"></p>
+            </div>
           </div>
           <div class="tabs" role="tablist" aria-label="Parts of your guy">
             <button class="tab" role="tab" type="button" id="tab-face" aria-controls="pane-face" aria-selected="true">Face</button>
@@ -346,11 +353,6 @@
               <button class="secondary" type="button" id="stat-reset">Reset</button>
             </div>
             <div id="g-stats"></div>
-          </div>
-
-          <div class="save-row">
-            <button class="primary" type="button" id="save">Save</button>
-            <p class="note" id="save-note"></p>
           </div>
         </section>
     </main>
@@ -578,7 +580,6 @@
         look.stats = G.statsFor(look, statMonths()).bought;
         $("doors").hidden = true;
         $("edit").hidden = false;
-        $("edit-name").textContent = me.name;
         var growth = 1 + 0.5 * (Math.max(1, me.months) - 1);
         $("size-note").textContent = me.f ? "Followers get one life a day in Play." : me.months > 1
           ? "Subbed " + me.months + " months, so on stream it's " + (Math.round(growth * 10) / 10) + "x the size of a new sub's."
