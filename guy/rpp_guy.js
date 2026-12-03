@@ -1103,6 +1103,34 @@
     const cx = s.x + s.bw / 2;
     return P.some(p => cx >= p.left + 10 && cx <= p.right - 10 && p.h > s.air + 5 && p.h - s.air < A.jumpH - 10);
   };
+  // Whether the area has ladders up its walls (rungs at the wall, higher than
+  // a jump): only then does a chase go up them.
+  Stage.prototype._ladders = function () {
+    const A = this.area;
+    if (this._ladderArea !== A) {
+      this._ladderArea = A;
+      this._hasLadders = !!A.jumpH && (A.platforms || []).some(p => p.left - A.left <= 12 && p.h > A.jumpH);
+    }
+    return this._hasLadders;
+  };
+  // A chase on a platform (2026-12-02): at its end, the way they face, with
+  // another one ahead no higher than a jump and close enough to make, jump
+  // for it. Nothing ahead: they run off the end.
+  Stage.prototype._gapJump = function (s) {
+    const A = this.area, P = A.platforms || [], cx = s.x + s.bw / 2, h = s.air || 0;
+    if (!A.jumpH || h <= 0) return false;
+    const on = P.find(p => Math.abs(p.h - h) < 1 && cx >= p.left && cx <= p.right);
+    // A guy too wide to get his middle over the rungs stands on them only
+    // while pressed to the wall: stepping off it is his edge.
+    const offWall = !on && ((s.dir > 0 && s.x <= A.left + 12) || (s.dir < 0 && s.x + s.bw >= A.right - 12));
+    if (!on && !offWall) return false;
+    const from = on ? (s.dir > 0 ? on.right : on.left) : cx;
+    if (on && Math.abs(from - cx) > 14) return false;
+    const next = P.some(p => p !== on && p.h >= h - 1 && p.h <= h + A.jumpH - 10 &&
+      (s.dir > 0 ? p.left >= from - 1 && p.left - from < 180 : p.right <= from + 1 && from - p.right < 180));
+    if (next) this._jump(s, true);
+    return next;
+  };
   // On a platform: the way to its nearer end (to drop off it).
   Stage.prototype._edgeDir = function (s) {
     const cx = s.x + s.bw / 2;
@@ -1215,6 +1243,9 @@
     const want = (I.r ? 1 : 0) - (I.l ? 1 : 0);
     const onFeet = !this._airborne(s);
     if (I.jump) { I.jump = false; if (onFeet) this._jump(s, true); }
+    // W: a wave, for two seconds (2026-12-02, his ask). It shows standing;
+    // running, the run pose takes over the arm.
+    if (I.wave) { I.wave = false; s.waveUntil = t + 2000; }
     if (I.atk) {
       I.atk = false;
       if (t >= s.moveAt && MOVE[mv]) { s.moveAt = t + this.moveEvery; this.play(s.key, mv); }
@@ -1230,7 +1261,7 @@
     s.phase += dt * Math.abs(s.mvx) / D * Math.PI * 2 * 0.5;
     s.act += ((onFeet ? run : want ? 1 : run) - s.act) * Math.min(1, dt * 10);
     const inAir = this._fall(s, dt, G);
-    let P = mix(idlePose(t, false), runPose(s.phase), s.act);
+    let P = mix(idlePose(t, t < (s.waveUntil || 0)), runPose(s.phase), s.act);
     if (inAir) P = mix(P, JUMP, 0.85);
     s.fxKind = null;
     return { P, lift: inAir ? 0 : s.act * Math.abs(Math.sin(s.phase)) * D * 0.05, flow: s.act };
@@ -1462,7 +1493,16 @@
         const loaded = mv !== 'none' && MOVE[mv] && t > s.moveAt;
         const airNow = this._airborne(s);
         let prey = null;
-        if (loaded && !airNow && !s.wallGo) {
+        // Mid-jump after someone (up a ladder, across a gap): still after
+        // them, the same way, at the same pace, with no stop or turn.
+        const hunted = s.hunt;
+        s.hunt = false;
+        if (loaded && airNow && hunted && !s.wallGo) {
+          s.chase = true; s.hunt = true; pace = s.huntPace || 2.2; s.wave = false;
+          // The way they set off: touching a wall turns a guy round (below),
+          // which pulled a climber off the ladder mid-jump.
+          if (s.huntDir) s.dir = s.huntDir;
+        } else if (loaded && !airNow && !s.wallGo) {
           const M = MOVE[mv];
           prey = this.fight ? this._nearest(s, A.right - A.left) : null;
           if (M.wall || (M.calm && (!prey || this._nearest(s, BLAST * D * 0.5, BLAST * D * 0.3)))) this.play(s.key, mv);
@@ -1478,11 +1518,28 @@
             } else if (prey) s.chase = true;
           }
           if (s.chase) {
-            s.dir = (prey.x + prey.bw / 2) >= (s.x + s.bw / 2) ? 1 : -1; pace = 2.2; s.wave = false;
+            const pcx = prey.x + prey.bw / 2, cx = s.x + s.bw / 2;
+            s.dir = pcx >= cx ? 1 : -1; pace = 2.2; s.wave = false;
             // Up on a platform: jump when under them. Below: off the end.
-            const up = (prey.air || 0) - (s.air || 0), dx = Math.abs((prey.x + prey.bw / 2) - (s.x + s.bw / 2));
-            if (up > 40 && dx < Math.max(prey.bw, s.bw) && this._under(s)) this._jump(s, true);
+            const up = (prey.air || 0) - (s.air || 0), dx = Math.abs(pcx - cx);
+            // Up the ladders after them (2026-12-02, his ask: an NPC stood
+            // stuck at the wall once you climbed). Where they stand (not where
+            // a jump has them) is more than a jump over: to the ladder on
+            // their side (or on, if already on one), and up it rung by rung,
+            // jumping while pressed to the wall. On a platform they run at a
+            // player's pace and jump the gaps toward them.
+            const pH = this._floor(prey, prey.air || 0), atL = s.x <= lo + 2, atR = s.x >= hi - 2;
+            const onLadder = (s.air || 0) > 0 && (atL || atR);
+            const climb = this._ladders() && (pH - (s.air || 0) > (A.jumpH || 0) - 10 || (onLadder && pH - (s.air || 0) > 40));
+            if (climb) {
+              const side = onLadder ? (atL ? -1 : 1) : pcx < (A.left + A.right) / 2 ? -1 : 1;
+              s.dir = side;
+              if (side < 0 ? atL : atR) this._jump(s, true);
+            } else if (up > 40 && dx < Math.max(prey.bw, s.bw) && this._under(s)) this._jump(s, true);
             else if (up < -40 && dx < D * 2.5) s.dir = this._edgeDir(s);
+            else if ((s.air || 0) > 0 && up > -40) this._gapJump(s);
+            if ((s.air || 0) > 0) pace = Math.max(pace, (A.runSpeed || 330) * this.scale / s.speed);
+            s.hunt = true; s.huntPace = pace; s.huntDir = s.dir;
           }
         } else if (this.fight && !loaded && !s.move && !s.wallGo && !s.climb) {
           // Away from whoever is closest, if they're within 5 head widths.

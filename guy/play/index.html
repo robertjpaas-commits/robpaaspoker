@@ -40,7 +40,10 @@
     /* Both boxes 44 px tall (the PIN's bigger digits made it taller). */
     .field input { background: var(--surface-2); border: 1px solid var(--hairline-strong); border-radius: 2px;
       color: var(--ink); font: 500 16px var(--font-body); padding: 0 12px; height: 44px; width: 200px; box-sizing: border-box; }
-    .field input:focus { outline: none; border-color: var(--gold); }
+    .field input:focus, .field select:focus { outline: none; border-color: var(--gold); }
+    /* Twitch or Kick (2026-12-02: followers on either can play). */
+    .field select { background: var(--surface-2); border: 1px solid var(--hairline-strong); border-radius: 2px;
+      color: var(--ink); font: 500 16px var(--font-body); padding: 0 8px; height: 44px; box-sizing: border-box; }
     .field input.pin { letter-spacing: .4em; font-family: var(--font-figure); font-size: 22px; width: 110px; }
     .primary { background: var(--gold); color: var(--on-gold); border: 0; border-radius: 2px; cursor: pointer;
       font: 600 15px var(--font-body); padding: 10px 22px; min-height: 44px; transition: background .15s ease-out; }
@@ -49,6 +52,7 @@
     .secondary { background: none; color: var(--ink); border: 1px solid var(--hairline-strong); border-radius: 2px; cursor: pointer;
       font: 500 14px var(--font-body); padding: 9px 16px; min-height: 40px; }
     .secondary:hover { border-color: var(--gold); }
+    a.secondary { display: inline-flex; align-items: center; text-decoration: none; box-sizing: border-box; }
     .note { margin: 0; font-size: 14px; color: var(--ink-muted); }
     .note a { color: var(--gold); }
     .playing { display: flex; align-items: center; justify-content: center; }
@@ -93,6 +97,8 @@
       text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 6px #000, 0 2px 4px #000; }
     .countdown { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none;
       font: 700 72px var(--font-figure); color: var(--ink); text-shadow: 0 4px 18px #000; }
+    /* Back in after a KO by this button once the count is done (2026-12-02, his ask). */
+    .respawn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 5; }
     /* The key legend (2026-12-02, his ask): one section per action, the keys
        on top and what they do under them, hairlines between sections. */
     .keys { margin: 0; padding: 0; list-style: none; display: flex; justify-content: center; }
@@ -152,7 +158,11 @@
       <div class="play-top">
         <form class="signin" id="signin" autocomplete="on">
           <div class="field">
-            <label for="login">Your Twitch name</label>
+            <label for="plat">On</label>
+            <select id="plat" name="platform"><option value="twitch">Twitch</option><option value="kick">Kick</option></select>
+          </div>
+          <div class="field">
+            <label for="login">Your name</label>
             <input id="login" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="26" required>
           </div>
           <div class="field">
@@ -175,7 +185,10 @@
             <li><span class="k"><kbd>&larr;</kbd><kbd>&rarr;</kbd></span><span class="what">Run</span></li>
             <li><span class="k"><kbd class="wide">Space</kbd></span><span class="what">Jump</span></li>
             <li><span class="k"><kbd>Shift</kbd></span><span class="what">Attack</span></li>
+            <li><span class="k"><kbd>W</kbd></span><span class="what">Wave</span></li>
           </ul>
+          <!-- Back to /guy to change your guy (2026-12-02, his ask). -->
+          <a class="secondary" href="../" id="customize" hidden>Customize your guy</a>
           <button class="secondary leave" type="button" id="leave" hidden>Leave</button>
         </div>
       </div>
@@ -185,6 +198,7 @@
         <div class="side l" id="side-l"></div><div class="side r" id="side-r"></div>
         <div class="world" id="world"><div class="bar"></div><div class="bench-layer" id="bench-layer"></div></div>
         <div class="countdown" id="countdown" hidden></div>
+        <button class="primary respawn" type="button" id="respawn" hidden>Respawn</button>
       </div>
       <div class="pad" id="pad">
         <div class="grp">
@@ -199,7 +213,7 @@
     </main>
   </div>
 
-  <script src="../rpp_guy.js?v=25"></script>
+  <script src="../rpp_guy.js?v=27"></script>
   <script>
   (function () {
     "use strict";
@@ -229,6 +243,9 @@
     var MOVE_MS = 5000, RESPAWN_MS = 10000, SEND_MS = 80, STALE_MS = 3000;
 
     var $ = function (id) { return document.getElementById(id); };
+    // Twitch or Kick, as picked at sign-in. A Kick look is under "kick:<name>".
+    var plat = function () { return $("plat").value === "kick" ? "kick" : "twitch"; };
+    var lk = function (p, login) { return p === "kick" ? "kick:" + login : login; };
     var TOUCH = window.matchMedia("(pointer: coarse)").matches;
     var view = $("view"), world = $("world"), topBar = document.querySelector(".play-top");
     G.drawPlatforms(world, AREA);
@@ -236,7 +253,7 @@
     var ws = null, role = "", wantPlay = false, pin = "", away = false;
     var me = null, you = null, mine = null, youTimer = 0, backAt = 0;
     var players = new Map(), roster = {}, looks = {}, bursts = [];
-    var input = { l: false, r: false, jump: false, atk: false };
+    var input = { l: false, r: false, jump: false, atk: false, wave: false };
 
     // fight: the NPCs this page runs off stream go after each other (runner, below).
     var stage = new G.Stage(world, AREA, { place: "bar", moveEvery: MOVE_MS, fight: true,
@@ -247,10 +264,11 @@
       onDie: function (s) {
         if (s.src === "npc") { stage.remove(s.key); deadUntil[s.key] = Date.now() + NPC_RESPAWN_MS; syncNpcs(); return; }
         if (s !== mine) return;
-        var k = s.killer && s.killer.who ? s.killer.who : null;
+        var k = s.killer && s.killer.who ? { login: s.killer.who.login, name: s.killer.who.name, k: s.killer.key || "" } : null;
         send({ t: "ko", killer: k });
         stage.remove(s.key); mine = null;
-        backAt = Date.now() + RESPAWN_MS;
+        // A follower has the one life a day: the room says "out".
+        backAt = me && me.f ? 0 : Date.now() + RESPAWN_MS;
       } });
 
     // ── fitting the view ─────────────────────────────────────────────────────
@@ -315,7 +333,7 @@
       var sock = new WebSocket(ROOM);
       ws = sock; role = "";
       sock.onopen = function () {
-        if (wantPlay) sock.send(JSON.stringify({ t: "auth", role: "play", login: $("login").value.trim(), pin: pin }));
+        if (wantPlay) sock.send(JSON.stringify({ t: "auth", role: "play", login: $("login").value.trim(), pin: pin, platform: plat() }));
         else sock.send(JSON.stringify({ t: "auth", role: "watch" }));
       };
       sock.onmessage = function (ev) { var m; try { m = JSON.parse(ev.data); } catch (e) { return; } onMsg(m); };
@@ -338,9 +356,10 @@
         if (m.role === "play" && running) { var n0 = stage.figs.get(m.you); if (n0 && n0.src === "npc") spot(n0); stage.remove(m.you); }
         setPlayers(m.players);
         if (m.role === "play") {
-          me = { key: m.you, login: m.login, name: m.name, months: m.months || 1, img: m.img || "", look: m.look };
-          if (m.look) looks[m.login] = m.look;
-          try { localStorage.setItem("rpp-guy-login", m.login); } catch (e) {}
+          me = { key: m.you, login: m.login, name: m.name, months: m.months || 1, img: m.img || "", look: m.look,
+            p: m.platform === "kick" ? "kick" : "twitch", f: !!m.follower };
+          if (m.look) looks[lk(me.p, m.login)] = m.look;
+          try { localStorage.setItem("rpp-guy-login", m.login); localStorage.setItem("rpp-guy-platform", me.p); } catch (e) {}
           showPlaying(true);
           // The overlay hands over the guy where it stands; off stream, or
           // if it doesn't answer, they drop in.
@@ -353,6 +372,11 @@
         $("go").disabled = false;
         say(deniedText(m));
         if (ws) ws.close();
+      } else if (m.t === "out") {
+        // A follower's one life for the day is gone (the room closes them).
+        wantPlay = false; pin = ""; me = null; you = null; backAt = 0;
+        showPlaying(false);
+        say("That was your one life for today. Come back tomorrow.");
       } else if (m.t === "replaced") {
         wantPlay = false; pin = "";
         showPlaying(false);
@@ -410,9 +434,9 @@
       if (running) players.forEach(function (p, k) {
         if (was.has(k) || (me && k === me.key)) return;
         var n = stage.figs.get(k), up = n && n.src === "npc" && !n.dying && !n.drop && !n.fly;
-        var sub = subsBy[p.login] || {}, months = Math.max(1, sub.months || p.months || 1);
-        send({ t: "you", to: p.login, size: sizeOf(months), maxHp: hpOf(months), hp: up && n.hp ? n.hp : hpOf(months),
-          x: up ? Math.round(n.x) : null, air: up ? Math.round(n.air || 0) : 0, dir: up ? n.dir : 1, img: sub.img || "" });
+        var sub = (!p.f && subsBy[p.login]) || {}, months = p.f ? 1 : Math.max(1, sub.months || p.months || 1);
+        send({ t: "you", to: k, size: sizeOf(months), maxHp: hpOf(months), hp: up && n.hp ? n.hp : hpOf(months),
+          x: up ? Math.round(n.x) : null, air: up ? Math.round(n.air || 0) : 0, dir: up ? n.dir : 1, img: sub.img || p.img || "" });
         if (n && n.src === "npc") stage.remove(k);
         delete deadUntil[k];
       });
@@ -596,7 +620,7 @@
       z = Math.max(8, Math.min(600, +z || 44));
       var s = stage.figs.get(k), r = roster[k] || {}, pl = players.get(k) || {};
       var login = r.login || pl.login || String(k).split(":")[1] || "";
-      var look = looks[login] || null;
+      var look = looks[lk(pl.p, login)] || null;
       var sig = [z, npc ? 1 : 0, r.name || pl.name || "", r.img || "", r.crown ? 1 : 0, r.gem ? 1 : 0, JSON.stringify(look)].join("|");
       if (s && s.sig === sig) return s;
       if (s) stage.remove(k);
@@ -634,15 +658,15 @@
       if ((o.x == null || !isFinite(+o.x)) && at && !backAt) { o.x = at.x; o.air = at.air; o.dir = at.dir; if (!o.hp && at.hp > 0) extra.hp = Math.min(maxHp, at.hp); }
       if (o.x != null && isFinite(+o.x)) { extra.x = +o.x; extra.dir = o.dir < 0 ? -1 : 1; extra.air = Math.max(0, +o.air || 0); }
       else extra.drop = 0;
-      mine = stage.add(me.key, person, size, looks[me.login] || me.look, extra);
+      mine = stage.add(me.key, person, size, looks[lk(me.p, me.login)] || me.look, extra);
       mine.fig.el.style.zIndex = "1001";
-      backAt = 0;
+      backAt = 0; $("respawn").hidden = true;
     }
     function dropMine() {
       clearTimeout(youTimer);
       if (mine) spot(mine);
       if (me) stage.remove(me.key);
-      mine = null; backAt = 0;
+      mine = null; backAt = 0; $("respawn").hidden = true;
     }
     // Your guy, ~12 times a second.
     setInterval(function () {
@@ -659,8 +683,8 @@
       if (bench) bench.tick();
       if (backAt) {
         var left = Math.ceil((backAt - Date.now()) / 1000);
-        if (left <= 0) { backAt = 0; spawn({ size: you && you.size, maxHp: you && you.maxHp, img: you && you.img,
-          crown: you && you.crown, gem: you && you.gem }); }
+        // Count done: the Respawn button, not a drop-in (2026-12-02, his ask).
+        if (left <= 0) { backAt = 0; if (me && role === "play") $("respawn").hidden = false; }
         $("countdown").hidden = left <= 0;
         $("countdown").textContent = String(Math.max(0, left));
       } else $("countdown").hidden = true;
@@ -691,7 +715,7 @@
     // pop-up list swallows the key-up, so a key held while clicking it stayed
     // down and the guy ran off on his own (2026-12-02, his report).
     function letGo() {
-      input.l = input.r = input.jump = input.atk = false;
+      input.l = input.r = input.jump = input.atk = input.wave = false;
       Array.prototype.forEach.call(document.querySelectorAll("#pad button.on"), function (b) { b.classList.remove("on"); });
     }
     $("move").addEventListener("pointerdown", letGo);
@@ -702,15 +726,15 @@
       if (!mine || !me || !G.MOVES[mv]) return;
       mine.fig.look.move = mv;
       if (me.look) me.look.move = mv;
-      if (looks[me.login]) looks[me.login].move = mv;
-      var who = { login: me.login, pin: pin };
+      if (looks[lk(me.p, me.login)]) looks[lk(me.p, me.login)].move = mv;
+      var who = { login: me.login, pin: pin, platform: me.p };
       var post = function (path, body) {
         return fetch(API + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
           .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw d; return d; }); });
       };
       post("/login", who).then(function (d) {
         var look = Object.assign({}, d.look || me.look || {}, { move: mv });
-        return post("/save", { login: who.login, pin: who.pin, look: look });
+        return post("/save", { login: who.login, pin: who.pin, platform: who.platform, look: look });
       }).then(function (d) { if (d && d.look) me.look = d.look; say(""); })
         .catch(function () { say("Your new move works now, but it didn't save. Pick it again in a bit."); });
     });
@@ -723,7 +747,8 @@
       var c = e.code;
       if (c === "ArrowLeft" || c === "KeyA") input.l = true;
       else if (c === "ArrowRight" || c === "KeyD") input.r = true;
-      else if (c === "Space" || c === "ArrowUp" || c === "KeyW") { if (!e.repeat) input.jump = true; }
+      else if (c === "Space" || c === "ArrowUp") { if (!e.repeat) input.jump = true; }
+      else if (c === "KeyW") { if (!e.repeat) input.wave = true; }
       else if (c === "ShiftLeft" || c === "ShiftRight") { if (!e.repeat) input.atk = true; }
       else if (c === "ArrowDown" && onMove) { /* would page the list */ }
       else return;
@@ -751,7 +776,14 @@
     });
 
     // ── signing in ──────────────────────────────────────────────────────────
-    try { $("login").value = localStorage.getItem("rpp-guy-login") || ""; } catch (e) {}
+    try {
+      $("login").value = localStorage.getItem("rpp-guy-login") || "";
+      if (localStorage.getItem("rpp-guy-platform") === "kick") $("plat").value = "kick";
+    } catch (e) {}
+    $("respawn").addEventListener("click", function () {
+      $("respawn").hidden = true; $("respawn").blur();
+      spawn({ size: you && you.size, maxHp: you && you.maxHp, img: you && you.img, crown: you && you.crown, gem: you && you.gem });
+    });
     if ($("login").value) $("pin").focus();
     function say(text, html) {
       var n = $("note");
@@ -760,18 +792,19 @@
       fit();
     }
     function deniedText(m) {
-      if (m.error === "not-a-sub") return "That name isn't on the sub list.";
-      if (m.error === "bad-name") return "That isn't a Twitch name.";
+      if (m.error === "not-a-sub") return "That name isn't subbed or following on " + (plat() === "kick" ? "Kick" : "Twitch") + ".";
+      if (m.error === "out-today") return "You've used your one life for today. Come back tomorrow.";
+      if (m.error === "bad-name") return "That isn't a Twitch or Kick name.";
       if (m.error === "no-account") { say('No PIN yet. Set one on <a href="../">Customize your guy</a> first.', true); return $("note").textContent; }
       if (m.error === "wrong-pin") return m.left > 0 ? "Wrong PIN. " + m.left + (m.left === 1 ? " try" : " tries") + " left." : "Wrong PIN.";
       if (m.error === "locked") return "Too many wrong PINs. Try again in " + m.minutes + " min.";
       return "Couldn't sign in. Try again.";
     }
     function showPlaying(on) {
-      $("signin").hidden = on; $("playing").hidden = !on; $("leave").hidden = !on;
+      $("signin").hidden = on; $("playing").hidden = !on; $("leave").hidden = !on; $("customize").hidden = !on;
       document.querySelector(".play-top").classList.toggle("on", on);
       var keys = document.querySelector(".keys");
-      if (on) $("playing").appendChild(keys); else document.querySelector(".top-right").insertBefore(keys, $("leave"));
+      if (on) $("playing").appendChild(keys); else document.querySelector(".top-right").insertBefore(keys, $("customize"));
       $("pad").classList.toggle("live", on);
       if (on) {
         say(""); $("pin").value = "";
@@ -787,7 +820,7 @@
       if (!/^\d{4}$/.test(p)) { say("Your PIN is 4 digits."); return; }
       pin = p; wantPlay = true; you = null;
       $("go").disabled = true; say("");
-      if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: "auth", role: "play", login: $("login").value.trim(), pin: pin }));
+      if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: "auth", role: "play", login: $("login").value.trim(), pin: pin, platform: plat() }));
       else connect();
     });
     $("leave").addEventListener("click", function () {

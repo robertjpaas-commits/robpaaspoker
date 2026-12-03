@@ -114,7 +114,10 @@
       color: var(--ink); font: 500 16px var(--font-body); padding: 10px 12px; min-height: 44px;
       transition: border-color .15s ease-out, box-shadow .15s ease-out;
     }
-    .field input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-wash); }
+    .field input:focus, .field select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-wash); }
+    /* Twitch or Kick (2026-12-02: followers on either get a guy too). */
+    .field select { background: var(--surface-2); border: 1px solid var(--hairline-strong); border-radius: 2px;
+      color: var(--ink); font: 500 16px var(--font-body); padding: 10px 8px; min-height: 44px; align-self: flex-start; }
     .field input.pin { letter-spacing: .4em; font-family: var(--font-figure); font-size: 22px; max-width: 140px; }
     .pin-row { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 16px; }
     .pin-row .field { margin-top: 0; }
@@ -227,12 +230,16 @@
 
       <div class="doors" id="doors">
         <section class="guy-box panel-body" aria-labelledby="guy-title">
-          <p class="guy-label"><span class="suit">&spades;</span> For Twitch subs</p>
+          <p class="guy-label"><span class="suit">&spades;</span> For subs and followers</p>
           <h1 class="guy-title" id="guy-title">Customize your guy</h1>
         <div id="signin">
           <form id="name-form" autocomplete="on">
             <div class="field">
-              <label for="login">Your Twitch name</label>
+              <label for="plat">On</label>
+              <select id="plat" name="platform"><option value="twitch">Twitch</option><option value="kick">Kick</option></select>
+            </div>
+            <div class="field">
+              <label for="login">Your name</label>
               <input id="login" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="26" required>
             </div>
             <div class="actions"><button class="primary" type="submit">Continue</button></div>
@@ -329,7 +336,7 @@
 
   </div>
 
-  <script src="rpp_guy.js?v=25"></script>
+  <script src="rpp_guy.js?v=27"></script>
   <script>
     (function () {
       var API = "https://guys.robpaaspoker.com";
@@ -355,7 +362,7 @@
       function errorText(j) {
         if (j.error === "wrong-pin") return "That's not the PIN. " + (j.left === 1 ? "1 more try" : j.left + " more tries") + " before it locks for a while.";
         if (j.error === "locked") return "Too many wrong PINs. Try again in " + j.minutes + " minute" + (j.minutes === 1 ? "" : "s") + ", or ask Rob in chat to reset it.";
-        if (j.error === "not-a-sub") return "That name isn't subbed right now.";
+        if (j.error === "not-a-sub") return "That name isn't subbed or following right now.";
         if (j.error === "has-account") return "This name already has a PIN. Enter it instead.";
         if (j.error === "bad-pin") return "The PIN is 4 numbers.";
         return "Something went wrong. Try again.";
@@ -409,27 +416,31 @@
       var remembered = "";
       try { remembered = localStorage.getItem("rpp-guy-login") || ""; } catch (e) {}
       $("login").value = remembered;
+      try { if (localStorage.getItem("rpp-guy-platform") === "kick") $("plat").value = "kick"; } catch (e) {}
+      var plat = function () { return $("plat").value === "kick" ? "kick" : "twitch"; };
 
       $("name-form").addEventListener("submit", function (ev) {
         ev.preventDefault();
         var login = $("login").value.trim().replace(/^@/, "");
         note("signin-note", "");
-        if (!/^[A-Za-z0-9_]{1,25}$/.test(login)) { note("signin-note", "Twitch names are letters, numbers and underscores.", true); return; }
-        call("/check?login=" + encodeURIComponent(login.toLowerCase())).then(function (j) {
+        var p = plat(), site = p === "kick" ? "Kick" : "Twitch";
+        if (!/^[A-Za-z0-9_]{1,25}$/.test(login)) { note("signin-note", site + " names are letters, numbers and underscores.", true); return; }
+        call("/check?platform=" + p + "&login=" + encodeURIComponent(login.toLowerCase())).then(function (j) {
           if (j.status >= 500 || (!j.ok && !j.error)) return trouble();
-          if (!j.sub) {
+          if (!(j.member || j.sub)) {
             var n = note("signin-note", "");
             n.hidden = false;
-            n.append(login + " isn't subbed to RobPaasPoker on Twitch right now. Subs get a guy on stream. ");
+            n.append(login + " isn't following RobPaasPoker on " + site + " yet. Followers and subs get a guy. ");
             var a = document.createElement("a");
-            a.href = "https://www.twitch.tv/subs/robpaaspoker"; a.target = "_blank"; a.rel = "noopener";
-            a.textContent = "Subscribe on Twitch \u2192";
+            a.href = p === "kick" ? "https://kick.com/robpaaspoker" : "https://www.twitch.tv/robpaaspoker";
+            a.target = "_blank"; a.rel = "noopener";
+            a.textContent = "Follow on " + site + " \u2192";
             n.appendChild(a);
-            n.append(" New subs show up here within about 10 minutes, while Rob is live.");
+            n.append(" A new follow shows up here within a minute or so" + (p === "kick" ? "." : ", while Rob is live."));
             return;
           }
-          me = { login: login.toLowerCase(), name: j.name, img: j.img, months: j.months };
-          try { localStorage.setItem("rpp-guy-login", login); } catch (e) {}
+          me = { login: login.toLowerCase(), name: j.name, img: j.img, months: j.months, p: p, f: !!j.follower };
+          try { localStorage.setItem("rpp-guy-login", login); localStorage.setItem("rpp-guy-platform", p); } catch (e) {}
           isNew = !j.account;
           showWho();
           $("pin-lead").textContent = isNew
@@ -453,7 +464,8 @@
         var t = document.createElement("div");
         var n = document.createElement("div"); n.className = "who-name"; n.textContent = me.name;
         var s = document.createElement("div"); s.className = "who-sub";
-        s.textContent = "Subbed " + me.months + " month" + (me.months === 1 ? "" : "s");
+        s.textContent = me.f ? "Following on " + (me.p === "kick" ? "Kick" : "Twitch")
+          : "Subbed " + me.months + " month" + (me.months === 1 ? "" : "s");
         t.appendChild(n); t.appendChild(s); w.appendChild(t);
       }
 
@@ -467,7 +479,7 @@
         var p = $("pin").value.trim();
         if (!/^\d{4}$/.test(p)) { note("signin-note", "The PIN is 4 numbers.", true); return; }
         if (isNew && p !== $("pin2").value.trim()) { note("signin-note", "The two PINs don't match.", true); return; }
-        call(isNew ? "/create" : "/login", { login: me.login, pin: p }).then(function (j) {
+        call(isNew ? "/create" : "/login", { login: me.login, pin: p, platform: me.p }).then(function (j) {
           if (!j.ok) { if (j.status >= 500) return trouble(); note("signin-note", errorText(j), true); return; }
           pin = p;
           me.months = j.months || me.months; me.img = j.img || me.img; me.name = j.name || me.name;
@@ -504,7 +516,7 @@
         $("edit").hidden = false;
         $("edit-name").textContent = me.name;
         var growth = 1 + 0.5 * (Math.max(1, me.months) - 1);
-        $("size-note").textContent = me.months > 1
+        $("size-note").textContent = me.f ? "Followers get one life a day in Play." : me.months > 1
           ? "Subbed " + me.months + " months, so on stream it's " + (Math.round(growth * 10) / 10) + "x the size of a new sub's."
           : "On stream it grows every month you stay subbed.";
         buildChoices();
@@ -683,7 +695,7 @@
       $("save").addEventListener("click", function () {
         var btn = $("save");
         btn.disabled = true;
-        call("/save", { login: me.login, pin: pin, look: look }).then(function (j) {
+        call("/save", { login: me.login, pin: pin, platform: me.p, look: look }).then(function (j) {
           btn.disabled = false;
           if (!j.ok) { saveNote(j.status >= 500 ? "Can't reach the server right now." : errorText(j), true); return; }
           var back = G.sanitize(j.look); back.auto = false;

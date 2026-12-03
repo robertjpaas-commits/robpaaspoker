@@ -57,6 +57,16 @@
     .board li.top .nm { color: #ffd77a; }
     .board li.you .nm { color: #c9a84c; }
     .board li.empty { display: block; padding: 18px 0 6px; text-align: center; font-size: 14px; color: #7d6a44; }
+    /* NPC or Controlled (2026-12-02, his ask): two boards, one switch, lit
+       like the rest of the scoreboard. */
+    .board-switch { display: flex; justify-content: center; gap: 0; margin-top: 18px; }
+    .board-switch button { background: #0e0c09; border: 1px solid #4a3c22; color: #7d6a44; cursor: pointer; padding: 8px 22px;
+      font: 700 15px var(--font-figure); letter-spacing: .18em; text-transform: uppercase; }
+    .board-switch button:first-child { border-radius: 3px 0 0 3px; }
+    .board-switch button:last-child { border-radius: 0 3px 3px 0; border-left: 0; }
+    .board-switch button[aria-pressed="true"] { color: #ffd77a; background: #1a150c;
+      text-shadow: 0 0 6px rgba(255, 215, 122, .7); }
+    .board-switch button:focus-visible { outline: 1px solid #ffd77a; outline-offset: 2px; }
     .back { display: block; margin: 0 0 48px; text-align: center; font-size: 14px; color: var(--ink-muted); text-decoration: none; }
     .back:hover { color: var(--gold); }
     @media (prefers-reduced-motion: reduce) { .bulbs::before, .bulbs::after { animation: none; } }
@@ -90,6 +100,10 @@
         <div class="bulbs" aria-hidden="true"></div>
         <h1 id="board-title">Leaderboard</h1>
         <div class="bulbs" aria-hidden="true"></div>
+        <div class="board-switch" role="group" aria-label="Which board">
+          <button type="button" id="sw-npc" aria-pressed="true">NPC</button>
+          <button type="button" id="sw-ctl" aria-pressed="false">Controlled</button>
+        </div>
       </div>
       <div class="board-cols">
         <section class="board-side" aria-labelledby="k-title">
@@ -110,7 +124,11 @@
   <script>
     // Knockouts on stream, from the guys Worker. Every sub ever is listed,
     // 0 included; the visitor's own name (kept by /guy) is picked out.
+    // Two boards (2026-12-02, his ask): NPC (k, d: while nobody ran the guy)
+    // and Controlled (pk, pd: while its sub played it at /guy/play).
     (function () {
+      var mode = "npc", last = [];
+      try { if (localStorage.getItem("rpp-board") === "ctl") mode = "ctl"; } catch (e) {}
       var you = "";
       try { you = (localStorage.getItem("rpp-guy-login") || "").toLowerCase(); } catch (e) {}
       function fill(id, list, field, word) {
@@ -139,11 +157,27 @@
       }
       function load() {
         fetch("https://guys.robpaaspoker.com/stats.json").then(function (r) { return r.json(); }).then(function (j) {
-          var list = (j && j.list) || [];
-          fill("board-k", list, "k", "kills");
-          fill("board-d", list, "d", "deaths");
+          last = ((j && j.list) || []).map(function (r) {
+            return { login: r.login, name: r.name, k: r.k || 0, d: r.d || 0, pk: r.pk || 0, pd: r.pd || 0 };
+          });
+          draw();
         }, function () {});
       }
+      function draw() {
+        var ctl = mode === "ctl";
+        document.getElementById("sw-npc").setAttribute("aria-pressed", String(!ctl));
+        document.getElementById("sw-ctl").setAttribute("aria-pressed", String(ctl));
+        fill("board-k", last, ctl ? "pk" : "k", "kills");
+        fill("board-d", last, ctl ? "pd" : "d", "deaths");
+      }
+      function pick(m) {
+        mode = m;
+        try { localStorage.setItem("rpp-board", m); } catch (e) {}
+        draw();
+      }
+      document.getElementById("sw-npc").addEventListener("click", function () { pick("npc"); });
+      document.getElementById("sw-ctl").addEventListener("click", function () { pick("ctl"); });
+      draw();
       load();
       setInterval(load, 120000);
     })();
