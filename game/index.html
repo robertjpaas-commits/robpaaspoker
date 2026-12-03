@@ -998,10 +998,8 @@
       $("playing").hidden = !on; $("leave").hidden = !on;
       $("customize").hidden = $("board").hidden = !(on || auth);
       if (auth) $("ready-name").textContent = auth.name || auth.login;
-      // Playing, which applies to you; otherwise both rules.
-      $("lives").innerHTML = on && me ? (me.f ? "<b>Follower:</b> one life a day. Get knocked out and you're done until tomorrow."
-        : "<b>Sub:</b> unlimited lives. Get knocked out and respawn.")
-        : "<b>Subs:</b> unlimited lives &middot; <b>Followers:</b> one life a day";
+      // The lives line always shows both rules (2026-12-03, his ask: playing
+      // as a sub it showed only the sub one, and the followers' went missing).
       $("spawn").disabled = false;
       document.querySelector(".play-top").classList.toggle("on", on);
       $("pad").classList.toggle("live", on);
