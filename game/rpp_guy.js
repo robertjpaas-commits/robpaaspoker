@@ -272,7 +272,10 @@
   // shieldUp: s.shieldUntil here, s.shieldOn for another screen's ('S').
   const SHIELD_MS = 1000, SHIELD_PT = 500, SHIELD_EVERY = 10000;
   const shieldUp = b => !!(b.shieldOn || (b.shieldUntil && b.shieldUntil > Date.now()));
-  const shielded = b => !!(b.guard || (b.move && b.move.name === 'fetal') || shieldUp(b));
+  // safeUntil: SAFE_MS after landing from a knock nothing can hit them
+  // (2026-12-03, his ask: they were hit again while still lying there).
+  const SAFE_MS = 500;
+  const shielded = b => !!(b.guard || (b.move && b.move.name === 'fetal') || shieldUp(b) || (b.safeUntil && b.safeUntil > Date.now()));
   // How high their feet are: a climber's s.air is 0 and the climb carries the
   // height (a remote climber's snapshot sends it as air).
   const hOf = b => (b.climb && b.climb.h != null ? b.climb.h : (b.air || 0));
@@ -1898,7 +1901,7 @@
           s.air = fl;
           if (Math.abs(F.vy) > 520 * this.scale) { F.vy = -F.vy * 0.35; F.vx *= 0.55; F.vr *= 0.5; }
           else {
-            s.fly = null; s.rot = F.vx > 0 ? 90 : -90; s.down = { t0: t };
+            s.fly = null; s.rot = F.vx > 0 ? 90 : -90; s.down = { t0: t }; s.safeUntil = t + SAFE_MS;
             this.burst('dust', s.x + s.bw / 2, A.ground - fl, D, 1);
             this.burst('dust', s.x + s.bw / 2, A.ground - fl, D, -1);
           }
@@ -2139,7 +2142,8 @@
           // night, his ask: half was "far too slow"). Then a quarter of the way
           // up (22-28%) at half as fast again as that, about 9 to 13 s
           // (2026-12-03, his ask: "almost never going to happen"); 30% faster
-          // again after he watched it, about 7 to 10 s.
+          // again after he watched it; then the speed back to the original
+          // (his ask, "it was fine"), keeping the quarter height: about 13 to 19 s.
           s.x = clamp(s.x, lo, hi);
           // From where they are (2026-12-02, his report: set off on a rung or
           // in the air it started from the floor's count on top of their
@@ -2149,7 +2153,7 @@
           let top = room * (0.22 + rand() * 0.06);
           top = Math.min(Math.max(top, h0 + room * 0.1), Math.max(h0, room - 150));
           s.air = 0; s.vy = 0;
-          s.climb = { side: s.x <= lo ? -1 : 1, h: h0, top, speed: room * 0.65 / (18 + rand() * 9), slip: null };
+          s.climb = { side: s.x <= lo ? -1 : 1, h: h0, top, speed: room * 0.35 / (18 + rand() * 9), slip: null };
           s.wallGo = false; s.jumpT = -1; s.wave = false;
         }
         if (s.x < lo) { s.x = lo; s.dir = 1; }
