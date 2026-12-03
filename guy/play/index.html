@@ -86,10 +86,11 @@
     .bench-layer .ko-x { position: absolute; left: 50%; transform: translate(-50%, -50%); z-index: 4;
       display: flex; align-items: center; justify-content: center; }
     .bench-layer .ko-x::before, .bench-layer .ko-x::after { content: ""; position: absolute; left: 50%; top: 50%; width: 125%; height: 16%;
-      background: #E0483E; border-radius: 2px; box-shadow: 0 0 4px rgba(0,0,0,.8); transform: translate(-50%, -50%) rotate(45deg); }
+      background: #E0483E; border-radius: 2px; box-shadow: 0 0 4px rgba(0,0,0,.8); transform: translate(-50%, -50%) rotate(45deg); z-index: 0; }
     .bench-layer .ko-x::after { transform: translate(-50%, -50%) rotate(-45deg); }
-    .bench-layer .ko-x b { position: relative; font-family: var(--font-figure); font-weight: 700; line-height: 1; color: #fff;
-      text-shadow: 0 0 4px #000, 0 0 4px #000, 0 2px 4px #000; }
+    /* The number over both strokes of the X (the second stroke had covered it). */
+    .bench-layer .ko-x b { position: relative; z-index: 1; font-family: var(--font-figure); font-weight: 700; line-height: 1; color: #fff;
+      text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 6px #000, 0 2px 4px #000; }
     .countdown { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none;
       font: 700 72px var(--font-figure); color: var(--ink); text-shadow: 0 4px 18px #000; }
     /* The key legend (2026-12-02, his ask): one section per action, the keys
