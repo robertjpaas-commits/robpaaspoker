@@ -36,7 +36,16 @@
        figures are ../rpp_guy.js, a copy of the overlay's own. */
     /* The page fits the window with no scroll (fit() sizes the view to what's left). */
     .page { padding-bottom: 12px; }
-    .play-page { display: flex; flex-direction: column; gap: 10px; margin: 4px 0 0; }
+    .play-page { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+    /* The logo at the far left, on the social icons' row (2026-12-03, his
+       ask), which frees a row for the view. Stacked as on the rest of the
+       site where the two would meet. */
+    @media (min-width: 901px) {
+      .site-header { position: relative; margin-bottom: 12px; }
+      .site-header .brand-name { position: absolute; left: 0; top: 50%; transform: translateY(-50%); }
+      .site-header .brand-rule { display: none; }
+      .site-header .social-row { margin-top: 0; min-height: 46px; align-items: center; }
+    }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0);
       white-space: nowrap; border: 0; }
     /* The bar over the view, as wide as it (fit() sizes both). Signed out:
@@ -48,7 +57,8 @@
     .top-right { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
     .signin { display: flex; align-items: flex-end; justify-content: center; gap: 12px; flex-wrap: wrap; }
     /* Signed in on this PC but not playing (2026-12-02, his ask): your name,
-       Spawn in and Log out where the sign-in was. */
+       Spawn in and Log out where the sign-in was; since 2026-12-03 only the
+       name stays there, Spawn in and Log out are with the buttons. */
     /* By id: the move meter's own "ready" class picked this up and squeezed
        its bar to nothing whenever the move was ready. */
     #ready { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; align-self: center; }
@@ -59,7 +69,8 @@
     html.phone.in-play .lives { display: none; }
     /* The leaders, one line over the view (his ask): the top killer and the
        most deaths on both boards. */
-    .leaders { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 28px; font-size: 13px; color: var(--ink-subtle); }
+    .leaders { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 28px; font-size: 13px; color: var(--ink-subtle);
+      margin-bottom: -4px; }
     .ld-group { display: flex; align-items: baseline; gap: 14px; }
     .ld-label { font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: 11px; color: var(--gold); }
     .ld-item { display: inline-flex; align-items: baseline; gap: 6px; }
@@ -258,7 +269,6 @@
     <main class="play-page">
       <!-- No visible label or title (2026-12-02, by request); the page keeps its one h1 for search. -->
       <h1 class="sr-only">Play</h1>
-      <div class="leaders" id="leaders" hidden></div>
       <div class="play-top">
         <form class="signin" id="signin" autocomplete="on">
           <div class="field">
@@ -277,8 +287,6 @@
         </form>
         <div class="ready" id="ready" hidden>
           <span class="ready-name" id="ready-name"></span>
-          <button class="primary" type="button" id="spawn">Spawn in</button>
-          <button class="secondary" type="button" id="logout">Log out</button>
         </div>
         <div class="playing" id="playing" hidden>
           <div class="meter" id="meter">
@@ -293,12 +301,17 @@
         <div class="top-right">
           <!-- Back to /character to change your guy (2026-12-02, his ask). -->
           <!-- Gold, both (2026-12-02, his ask). -->
+          <!-- Spawn in beside Leaderboard, Log out at the far right (2026-12-03, his ask). -->
+          <button class="primary" type="button" id="spawn" hidden>Spawn in</button>
           <a class="primary" href="leaderboard/" id="board" hidden>Leaderboard</a>
-          <a class="primary" href="../character/" id="customize" hidden>Customize your guy</a>
+          <a class="primary" href="../character/" id="customize" hidden>Customize character</a>
+          <button class="secondary" type="button" id="logout" hidden>Log out</button>
           <button class="primary leave" type="button" id="leave" hidden>Leave</button>
         </div>
       </div>
       <p class="note" id="note" hidden></p>
+      <!-- Sat right on the view's top edge (2026-12-03, his ask: less buffer). -->
+      <div class="leaders" id="leaders" hidden></div>
 
       <div class="view" id="view" aria-label="The stream's guys, live">
         <div class="side l" id="side-l"></div><div class="side r" id="side-r"></div>
@@ -336,7 +349,7 @@
     </main>
   </div>
 
-  <script src="rpp_guy.js?v=37"></script>
+  <script src="rpp_guy.js?v=38"></script>
   <script>
   (function () {
     "use strict";
@@ -375,7 +388,7 @@
     var plat = function () { return $("plat").value === "kick" ? "kick" : "twitch"; };
     var lk = function (p, login) { return p === "kick" ? "kick:" + login : login; };
     var TOUCH = window.matchMedia("(pointer: coarse)").matches;
-    var view = $("view"), world = $("world"), topBar = document.querySelector(".play-top");
+    var view = $("view"), world = $("world"), topBar = document.querySelector(".play-top"), header = document.querySelector(".site-header");
     G.drawPlatforms(world, AREA);
 
     var ws = null, role = "", wantPlay = false, pin = "", away = false, auth = null;
@@ -411,6 +424,7 @@
         var sw = window.innerWidth, sh = window.innerHeight, zk = Math.max(sw / ZOOM_W, sh / ZOOM_H);
         view.style.width = view.style.height = view.style.marginLeft = "";
         topBar.style.width = topBar.style.marginLeft = "";
+        header.style.width = header.style.marginLeft = "";
         VIEW_H = Math.min(2160, sh / zk); VIEW_TOP = 2160 - VIEW_H; zoomW = sw / zk;
         camK = zk; zoomed = true;
         if (!mine) camTop = VIEW_TOP;
@@ -435,6 +449,9 @@
         view.style.marginLeft = "calc(50% - " + (w / 2) + "px)";
         topBar.style.width = w + "px";
         topBar.style.marginLeft = view.style.marginLeft;
+        // The header too, so the logo sits over the view's left edge (2026-12-03).
+        header.style.width = w + "px";
+        header.style.marginLeft = view.style.marginLeft;
       }
       camK = k;
       if (!mine) camTop = VIEW_TOP;
@@ -969,7 +986,7 @@
       if (m.error === "bad-token") return "You were signed out. Sign in again.";
       if (m.error === "out-today") return "You've used your one life for today. Come back tomorrow.";
       if (m.error === "bad-name") return "That isn't a Twitch or Kick name.";
-      if (m.error === "no-account") { say('No PIN yet. Set one on <a href="../character/">Customize your guy</a> first.', true); return $("note").textContent; }
+      if (m.error === "no-account") { say('No PIN yet. Set one on <a href="../character/">Customize character</a> first.', true); return $("note").textContent; }
       if (m.error === "wrong-pin") return m.left > 0 ? "Wrong PIN. " + m.left + (m.left === 1 ? " try" : " tries") + " left." : "Wrong PIN.";
       if (m.error === "locked") return "Too many wrong PINs. Try again in " + m.minutes + " min.";
       return "Couldn't sign in. Try again.";
@@ -977,7 +994,7 @@
     function showPlaying(on) {
       // Three states: signed out (the sign-in), signed in on this PC (Spawn
       // in, Log out), playing. Leaderboard and Customize show once signed in.
-      $("signin").hidden = on || !!auth; $("ready").hidden = on || !auth;
+      $("signin").hidden = on || !!auth; $("ready").hidden = $("spawn").hidden = $("logout").hidden = on || !auth;
       $("playing").hidden = !on; $("leave").hidden = !on;
       $("customize").hidden = $("board").hidden = !(on || auth);
       if (auth) $("ready-name").textContent = auth.name || auth.login;

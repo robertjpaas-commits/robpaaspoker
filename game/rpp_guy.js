@@ -192,8 +192,9 @@
   // were a flat band, SPLASH 13.5 and BLAST 7 of the blaster's own head
   // sizes, which grew with his months.
   // The cannonball's halved (4.5 to 2.25, 2026-12-03, his ask), so it's
-  // smaller than the fetal blast now.
-  const BLAST_UNIT = 44, FETAL_R = 3, BALL_R = 2.25, BLAST_PT = 0.25;
+  // smaller than the fetal blast now. Doubled back to 4.5 the same night
+  // (his ask: "too small", once the climb was a quarter of the way up).
+  const BLAST_UNIT = 44, FETAL_R = 3, BALL_R = 4.5, BLAST_PT = 0.25;
 
   // Stat points (2026-12-02 night, his ask). Everyone starts the same: 3
   // health and 1 in everything else; each month subbed past the first gives
