@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your guy &middot; RobPaasPoker</title>
+  <meta name="description" content="Subs of RobPaasPoker on Twitch get a stick figure on stream. Build its face, give it a hat, pants, shoes and a move.">
+  <link rel="canonical" href="https://robpaaspoker.com/character/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Your guy &middot; RobPaasPoker">
+  <meta property="og:description" content="Subs get a stick figure on stream. Build its face, give it a hat, pants, shoes and a move.">
+  <meta property="og:url" content="https://robpaaspoker.com/character/">
+  <link rel="icon" type="image/png" href="../favicon.png">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../daily/style.css?v=18">
+  <style>
+    /* The guy page (2026-12-01): a sub signs in with their Twitch name and a
+       4-digit PIN, then builds the stick figure that runs along the bottom of
+       the stream. The figure is drawn by rpp_guy.js, a copy of the overlay's
+       own (Stream Assets\HTML Files\rpp_guy.js); the guys Worker
+       (C:\StreamScripts\guys-relay) keeps the PINs and looks.
+       2026-12-02, by request: the editor in tabs. Same evening, by request:
+       three boxes. The fighting guys on top; under them two doors, Customize
+       your guy (Twitch name, Continue, PIN) and a lit Leaderboard box that
+       opens guy/leaderboard/. Past the PIN the editor replaces the doors. */
+    .guy-page { display: flex; flex-direction: column; gap: 16px; margin: 8px 0 48px; }
+    .guy-box { background: var(--surface-1); border: 1px solid var(--hairline); border-radius: 4px; overflow: hidden; }
+    .stage { position: relative; height: 300px; overflow: hidden; background: #1d3b2a;
+      font-family: var(--font-body); }
+    .stage::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: #0b0b0b;
+      border-top: 1px solid var(--gold-dim); }
+    .panel-body { padding: 32px; }
+    .doors { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; }
+
+    .guy-label { margin: 0; font: 600 11px var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-subtle); }
+    .guy-label .suit { color: var(--gold); margin-right: 4px; }
+    .guy-title { margin: 12px 0 24px; font-family: var(--font-display); font-size: 40px; font-weight: 600; line-height: 1.05;
+      letter-spacing: -0.01em; color: var(--ink); }
+    .edit-title { margin: 0 0 8px; font-size: 32px; }
+
+    /* The Leaderboard door: the scoreboard's lights, a link to its page. The
+       glow breaks DESIGN.md on purpose, as on the leaderboard page itself. */
+    .board-door { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 32px 24px;
+      background: #070605; border: 1px solid #4a3c22; border-radius: 6px; box-shadow: inset 0 0 0 4px #0d0b08, inset 0 0 0 5px #2a2318;
+      text-decoration: none; transition: border-color .15s ease-out; }
+    .board-door:hover { border-color: #9a7c3c; }
+    .board-door:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+    .board-door .bulbs { width: 100%; max-width: 240px; }
+    .board-door-title { font: 700 40px/1 var(--font-figure); letter-spacing: .14em; text-transform: uppercase; color: #ffd77a;
+      text-shadow: 0 0 6px rgba(255, 215, 122, .7), 0 0 22px rgba(255, 190, 80, .35); }
+    .board-door-sub { font: 600 12px var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: #a08a5a; }
+    .board-door:hover .board-door-sub { color: #ffd77a; }
+    .bulbs { position: relative; height: 10px; margin: 0 auto; }
+    .bulbs::before, .bulbs::after { content: ""; position: absolute; inset: 0;
+      background: radial-gradient(circle at 5px 5px, #ffd77a 0 2.6px, transparent 3.2px) 0 0 / 20px 10px repeat-x;
+      filter: drop-shadow(0 0 3px rgba(255, 215, 122, .85)); }
+    .bulbs::after { background-position: 10px 0; animation: bulb-twinkle 1.4s steps(1) infinite; }
+    .bulbs::before { animation: bulb-twinkle 1.4s steps(1) infinite reverse; }
+    @keyframes bulb-twinkle { 0% { opacity: 1; } 50% { opacity: .25; } }
+    @media (prefers-reduced-motion: reduce) { .bulbs::before, .bulbs::after { animation: none; } }
+
+    /* The Play button (2026-12-02, by request: "on top of everything", big,
+       a very dynamic clickable button over the fighting guys). It sits over
+       the top half of the stage, above every figure, and goes to guy/play/.
+       A game button, so it breaks DESIGN.md on purpose (gradient, glow,
+       motion), like the Leaderboard's lights: it floats, a ring pulses out of
+       it, a shine sweeps across, it lifts on hover and presses down on click.
+       Reduced motion keeps it still. The stage clears its own contents, so
+       the button is the stage's sibling, not inside it. */
+    .stage-box { position: relative; }
+    .stage { isolation: isolate; }
+    .play-cta-pos { position: absolute; left: 0; right: 0; top: 26px; z-index: 10; display: flex; justify-content: center;
+      pointer-events: none; animation: cta-float 2.6s ease-in-out infinite; }
+    .play-cta-hold { position: relative; display: inline-flex; pointer-events: auto; }
+    .play-cta-hold::before { content: ""; position: absolute; inset: 0; border-radius: 14px; border: 3px solid #ffd77a;
+      pointer-events: none; animation: cta-ring 2.2s ease-out infinite; }
+    .play-cta { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 6px;
+      padding: 16px 72px 14px; border-radius: 14px; text-decoration: none; color: #1a1408;
+      background: linear-gradient(180deg, #ffe9a8 0%, #e8c766 38%, #c9a84c 70%, #a8873a 100%);
+      border: 2px solid #fff0c2;
+      box-shadow: 0 7px 0 #6b5220, 0 14px 30px rgba(0, 0, 0, .6), 0 0 34px rgba(255, 210, 110, .45);
+      transition: transform .12s ease-out, box-shadow .12s ease-out, filter .12s ease-out; }
+    .play-cta:hover { transform: translateY(-4px) scale(1.05); filter: brightness(1.08);
+      box-shadow: 0 11px 0 #6b5220, 0 20px 36px rgba(0, 0, 0, .6), 0 0 52px rgba(255, 210, 110, .7); }
+    .play-cta:active { transform: translateY(6px) scale(.98); filter: brightness(.97);
+      box-shadow: 0 1px 0 #6b5220, 0 6px 14px rgba(0, 0, 0, .6), 0 0 24px rgba(255, 210, 110, .4); }
+    .play-cta:focus-visible { outline: 3px solid #fff0c2; outline-offset: 5px; }
+    .play-cta-word { position: relative; z-index: 1; font: 700 56px/1 var(--font-figure); letter-spacing: .18em;
+      text-transform: uppercase; padding-left: .18em; text-shadow: 0 1px 0 rgba(255, 245, 210, .7); }
+    .play-cta-sub { position: relative; z-index: 1; font: 700 12px var(--font-body); letter-spacing: .2em;
+      text-transform: uppercase; color: #4a3a14; }
+    .play-cta-shine { position: absolute; top: -20%; bottom: -20%; left: -40%; width: 30%; z-index: 0; pointer-events: none;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .75), rgba(255, 255, 255, 0));
+      transform: skewX(-20deg); animation: cta-shine 3.2s ease-in-out infinite; }
+    @keyframes cta-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+    @keyframes cta-ring { 0% { transform: scale(1); opacity: .85; } 70%, 100% { transform: scale(1.22, 1.5); opacity: 0; } }
+    @keyframes cta-shine { 0%, 55% { left: -40%; } 85%, 100% { left: 120%; } }
+    @media (prefers-reduced-motion: reduce) {
+      .play-cta-pos, .play-cta-hold::before, .play-cta-shine { animation: none; }
+      .play-cta-hold::before, .play-cta-shine { display: none; }
+    }
+    @media (max-width: 760px) {
+      .play-cta-pos { top: 18px; }
+      .play-cta { padding: 12px 48px 10px; }
+      .play-cta-word { font-size: 40px; }
+      .play-cta-sub { font-size: 11px; }
+    }
+
+    .field { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; }
+    .field:first-child { margin-top: 0; }
+    .field label { font-size: 13px; font-weight: 500; color: var(--ink-subtle); }
+    .field input {
+      background: var(--surface-2); border: 1px solid var(--hairline-strong); border-radius: 2px;
+      color: var(--ink); font: 500 16px var(--font-body); padding: 10px 12px; min-height: 44px;
+      transition: border-color .15s ease-out, box-shadow .15s ease-out;
+    }
+    .field input:focus, .field select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-wash); }
+    /* Twitch or Kick (2026-12-02: followers on either get a guy too). */
+    .field select { background: var(--surface-2); border: 1px solid var(--hairline-strong); border-radius: 2px;
+      color: var(--ink); font: 500 16px var(--font-body); padding: 10px 8px; min-height: 44px; align-self: flex-start; }
+    .field input.pin { letter-spacing: .4em; font-family: var(--font-figure); font-size: 22px; max-width: 140px; }
+    .pin-row { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 16px; }
+    .pin-row .field { margin-top: 0; }
+    .actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 24px; }
+    .primary {
+      background: var(--gold); color: var(--on-gold); border: 0; border-radius: 2px; cursor: pointer;
+      font: 600 15px var(--font-body); padding: 10px 20px; min-height: 44px; transition: background .15s ease-out;
+    }
+    .primary:hover { background: var(--gold-hover); }
+    .primary:disabled { background: var(--surface-2); color: var(--ink-faint); cursor: default; }
+    .secondary {
+      background: var(--surface-2); color: var(--ink); border: 1px solid var(--hairline-strong); border-radius: 2px;
+      cursor: pointer; font: 500 14px var(--font-body); padding: 9px 16px; min-height: 40px;
+      transition: border-color .15s ease-out;
+    }
+    .secondary:hover { border-color: var(--gold-dim); }
+    .quiet { background: none; border: 0; color: var(--ink-muted); cursor: pointer; font: 500 14px var(--font-body); padding: 8px 0; }
+    .quiet:hover { color: var(--ink); }
+    .note { margin: 12px 0 0; font-size: 14px; color: var(--ink-muted); }
+    .note.bad { color: var(--down); }
+    .note a { color: var(--gold); text-decoration: none; }
+    .note a:hover { text-decoration: underline; }
+    .who { display: flex; align-items: center; gap: 12px; }
+    .who img { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--hairline); }
+    .who-name { font-size: 17px; font-weight: 600; color: var(--ink); }
+    .who-sub { font-size: 13px; color: var(--ink-subtle); }
+
+    /* The editor: who you are, tabs, one tab of choices, Save. */
+    .edit-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+    .size-note { margin: 8px 0 0; font-size: 14px; color: var(--ink-subtle); }
+    .tabs { display: flex; gap: 28px; margin-top: 24px; border-bottom: 1px solid var(--hairline); overflow-x: auto; scrollbar-width: none; }
+    .tab { background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 12px 0;
+      color: var(--ink-subtle); cursor: pointer; font: 500 15px var(--font-body); white-space: nowrap;
+      transition: color .15s ease-out, border-color .15s ease-out; }
+    .tab:hover { color: var(--ink); }
+    .tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--gold); }
+    .row { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; align-items: center; padding: 14px 0;
+      border-top: 1px solid var(--hairline); }
+    .row:first-child { border-top: 0; }
+    .row-label { font-size: 13px; font-weight: 500; color: var(--ink-subtle); }
+    .row-note { grid-column: 2; margin: -6px 0 0; font-size: 13px; color: var(--ink-subtle); }
+    .pane-tools { display: flex; justify-content: flex-end; padding-top: 12px; }
+    /* Even columns (by request): every option in a row is the same width, so
+       they line up down the tab. Words, swatches and faces each get a grid. */
+    .chips { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); }
+    .chips.sw { grid-template-columns: repeat(auto-fill, 36px); }
+    .chips.fc { grid-template-columns: repeat(auto-fill, 64px); }
+    .chips .chip { text-align: center; }
+    .chip {
+      background: var(--surface-2); color: var(--ink-muted); border: 1px solid var(--hairline); border-radius: 2px;
+      cursor: pointer; font: 500 14px var(--font-body); padding: 7px 12px; min-height: 36px;
+      transition: border-color .15s ease-out, color .15s ease-out, background .15s ease-out;
+    }
+    .chip:hover { color: var(--ink); border-color: var(--hairline-strong); }
+    .chip[aria-pressed="true"] { background: var(--gold-wash); border-color: var(--gold); color: var(--ink); }
+    /* A face part shows as your own face with that part swapped in. */
+    .face-chip { width: 64px; height: 64px; padding: 6px; min-height: 0; display: flex; align-items: center; justify-content: center; }
+    .mini { position: relative; width: 52px; height: 52px; border-radius: 50%; overflow: hidden; }
+    .swatch {
+      width: 36px; height: 36px; border-radius: 2px; border: 1px solid var(--hairline-strong); cursor: pointer; padding: 0;
+      transition: box-shadow .15s ease-out;
+    }
+    .swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface-1), 0 0 0 4px var(--gold); }
+    .swatch.default { background: repeating-linear-gradient(45deg, #2a2722 0 6px, #1c1a17 6px 12px); }
+    /* Stats (2026-12-02 night): points left and Reset, then a row per stat. */
+    .stat-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 0; }
+    .stat-left { margin: 0; font-size: 14px; color: var(--ink-muted); }
+    .stat-left b { color: var(--ink); font-weight: 600; }
+    .stepper { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .stepper .chip { width: 40px; padding: 0; font-size: 18px; line-height: 1; }
+    .stepper .chip:disabled { opacity: .35; cursor: default; }
+    .stepper .chip:disabled:hover { color: var(--ink-muted); border-color: var(--hairline); }
+    .stat-val { min-width: 56px; text-align: center; font: 600 17px var(--font-body); color: var(--ink); font-variant-numeric: tabular-nums; }
+    .stat-cost { font-size: 13px; color: var(--ink-subtle); }
+    /* Save sits top right so it's easy to find; Log out lives in Play only (2026-12-03, his ask). */
+    .save-box { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; margin-left: auto; }
+    .save-box .note { margin: 0; max-width: 280px; text-align: right; }
+    [hidden] { display: none !important; }
+
+    @media (max-width: 760px) {
+      .doors { grid-template-columns: 1fr; }
+      .panel-body { padding: 24px 20px; }
+      .stage { height: 240px; }
+      .guy-title { font-size: 34px; }
+      .board-door-title { font-size: 34px; }
+      .row { grid-template-columns: 1fr; gap: 8px; }
+      .row-note { grid-column: 1; margin: 0; }
+      .tabs { gap: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <a class="brand-name" href="../">Rob<span>Paas</span>Poker</a>
+      <div class="brand-rule"></div>
+      <nav class="social-row" aria-label="Social media">
+        <a class="social-icon instagram" href="https://www.instagram.com/robpaaspoker/" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/instagram/FFFFFF" alt="Instagram" loading="lazy"></a>
+        <a class="social-icon x" href="https://x.com/RobPaasPoker" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/x/FFFFFF" alt="X" loading="lazy"></a>
+        <a class="social-icon youtube" href="https://www.youtube.com/@robpaaspoker" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/youtube/FFFFFF" alt="YouTube" loading="lazy"></a>
+        <a class="social-icon facebook" href="https://www.facebook.com/RobertPaasPoker/" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/facebook/FFFFFF" alt="Facebook" loading="lazy"></a>
+        <a class="social-icon twitch" href="https://www.twitch.tv/robpaaspoker" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/twitch/FFFFFF" alt="Twitch" loading="lazy"></a>
+        <a class="social-icon kick" href="https://kick.com/robpaaspoker" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/kick/000000" alt="Kick" loading="lazy"></a>
+        <a class="social-icon discord" href="https://discord.gg/Pz7nrhqhHF" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/discord/FFFFFF" alt="Discord" loading="lazy"></a>
+      </nav>
+    </header>
+
+    <main class="guy-page" id="panel">
+      <div class="guy-box stage-box">
+        <div class="stage" id="stage" aria-label="Guys on the stream bar"></div>
+        <div class="play-cta-pos">
+          <div class="play-cta-hold">
+            <a class="play-cta" href="../game/">
+              <span class="play-cta-shine" aria-hidden="true"></span>
+              <span class="play-cta-word">Play</span>
+              <span class="play-cta-sub">Run your guy live</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="doors" id="doors">
+        <section class="guy-box panel-body" aria-labelledby="guy-title">
+          <p class="guy-label"><span class="suit">&spades;</span> For subs and followers</p>
+          <h1 class="guy-title" id="guy-title">Customize your guy</h1>
+        <div id="signin">
+          <form id="name-form" autocomplete="on">
+            <div class="field">
+              <label for="plat">On</label>
+              <select id="plat" name="platform"><option value="twitch">Twitch</option><option value="kick">Kick</option></select>
+            </div>
+            <div class="field">
+              <label for="login">Your name</label>
+              <input id="login" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="26" required>
+            </div>
+            <div class="actions"><button class="primary" type="submit">Continue</button></div>
+          </form>
+
+          <form id="pin-form" hidden>
+            <div class="who" id="who"></div>
+            <p class="note" id="pin-lead"></p>
+            <div class="pin-row">
+              <div class="field">
+                <label for="pin">PIN</label>
+                <input id="pin" class="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="current-password" required>
+              </div>
+              <div class="field" id="pin2-field" hidden>
+                <label for="pin2">PIN again</label>
+                <input id="pin2" class="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password">
+              </div>
+            </div>
+            <div class="actions">
+              <button class="primary" type="submit" id="pin-go">Open</button>
+              <button class="quiet" type="button" id="not-me">Not you?</button>
+            </div>
+          </form>
+          <p class="note" id="signin-note" hidden></p>
+        </div>
+        </section>
+
+        <a class="board-door" href="../game/leaderboard/">
+          <div class="bulbs" aria-hidden="true"></div>
+          <div class="board-door-title">Leaderboard</div>
+          <div class="bulbs" aria-hidden="true"></div>
+          <div class="board-door-sub">Most kills &middot; Most deaths &rarr;</div>
+        </a>
+      </div>
+
+        <!-- The editor: tabs of choices, in place of the doors. -->
+        <section class="guy-box panel-body" id="edit" hidden>
+          <div class="edit-top">
+            <div>
+              <h2 class="guy-title edit-title">Customize your guy</h2>
+              <p class="size-note" id="size-note"></p>
+            </div>
+            <div class="save-box">
+              <button class="primary" type="button" id="save">Save</button>
+              <p class="note" id="save-note"></p>
+            </div>
+          </div>
+          <div class="tabs" role="tablist" aria-label="Parts of your guy">
+            <button class="tab" role="tab" type="button" id="tab-face" aria-controls="pane-face" aria-selected="true">Face</button>
+            <button class="tab" role="tab" type="button" id="tab-body" aria-controls="pane-body" aria-selected="false">Body</button>
+            <button class="tab" role="tab" type="button" id="tab-hat" aria-controls="pane-hat" aria-selected="false">Hat</button>
+            <button class="tab" role="tab" type="button" id="tab-legs" aria-controls="pane-legs" aria-selected="false">Pants &amp; shoes</button>
+            <button class="tab" role="tab" type="button" id="tab-move" aria-controls="pane-move" aria-selected="false">Move</button>
+            <button class="tab" role="tab" type="button" id="tab-stats" aria-controls="pane-stats" aria-selected="false">Stats</button>
+          </div>
+
+          <div class="pane" role="tabpanel" id="pane-face" aria-labelledby="tab-face">
+            <div class="row"><div class="row-label">Head</div><div class="chips" id="g-head"></div></div>
+            <div id="face-parts">
+            <div class="pane-tools"><button class="secondary" type="button" id="shuffle">Random face</button></div>
+            <div class="row"><div class="row-label">Skin</div><div class="chips" id="g-skin"></div></div>
+            <div class="row"><div class="row-label">Eyes</div><div class="chips" id="g-eyes"></div></div>
+            <div class="row"><div class="row-label">Eyebrows</div><div class="chips" id="g-brows"></div></div>
+            <div class="row" id="row-hair"><div class="row-label">Eyebrow colour</div><div class="chips" id="g-hair"></div></div>
+            <div class="row"><div class="row-label">Mouth</div><div class="chips" id="g-mouth"></div></div>
+            <div class="row"><div class="row-label">Glasses</div><div class="chips" id="g-glasses"></div></div>
+            <div class="row"><div class="row-label">Facial hair</div><div class="chips" id="g-beard"></div></div>
+            <div class="row" id="row-beardColor"><div class="row-label">Facial hair colour</div><div class="chips" id="g-beardColor"></div></div>
+            <div class="row"><div class="row-label">Scar</div><div class="chips" id="g-scar"></div></div>
+            </div>
+          </div>
+          <div class="pane" role="tabpanel" id="pane-body" aria-labelledby="tab-body" hidden>
+            <div class="row"><div class="row-label">Body colour</div><div class="chips" id="g-color"></div></div>
+            <div class="row"><div class="row-label">Name colour</div><div class="chips" id="g-text"></div></div>
+          </div>
+          <div class="pane" role="tabpanel" id="pane-hat" aria-labelledby="tab-hat" hidden>
+            <div class="row"><div class="row-label">Hat</div><div class="chips" id="g-hat"></div></div>
+            <div class="row" id="row-hatColor"><div class="row-label">Hat colour</div><div class="chips" id="g-hatColor"></div></div>
+          </div>
+          <div class="pane" role="tabpanel" id="pane-legs" aria-labelledby="tab-legs" hidden>
+            <div class="row"><div class="row-label">Pants</div><div class="chips" id="g-pants"></div></div>
+            <div class="row" id="row-pantsColor"><div class="row-label">Pants colour</div><div class="chips" id="g-pantsColor"></div></div>
+            <div class="row"><div class="row-label">Shoes</div><div class="chips" id="g-shoes"></div></div>
+            <div class="row" id="row-shoesColor"><div class="row-label">Shoe colour</div><div class="chips" id="g-shoesColor"></div></div>
+          </div>
+          <div class="pane" role="tabpanel" id="pane-move" aria-labelledby="tab-move" hidden>
+            <div class="row"><div class="row-label">Move</div><div class="chips" id="g-move"></div>
+              <p class="row-note">On stream it loads every 5 seconds, and yours goes after the nearest guy to use it. Anyone it hits goes flying.</p></div>
+            <div class="row"><div class="row-label"></div><div><button class="secondary" type="button" id="try">Try the move</button></div></div>
+            <div class="row"><div class="row-label">Fighting style</div><div class="chips" id="g-style"></div>
+              <p class="row-note">How your guy plays when nobody's controlling it. Timid runs away and climbs for the top, Aggressive hunts, Mixed goes in when its move is ready and backs off while it reloads.</p></div>
+          </div>
+          <div class="pane" role="tabpanel" id="pane-stats" aria-labelledby="tab-stats" hidden>
+            <div class="stat-top">
+              <p class="stat-left" id="stat-left"></p>
+              <button class="secondary" type="button" id="stat-reset">Reset</button>
+            </div>
+            <div id="g-stats"></div>
+          </div>
+        </section>
+    </main>
+
+  </div>
+
+  <script src="../game/rpp_guy.js?v=36"></script>
+  <script>
+    (function () {
+      var API = "https://guys.robpaaspoker.com";
+      var G = window.RPPGuy;
+      function $(id) { return document.getElementById(id); }
+      var me = null, pin = "", look = null, saved = "", isNew = false;
+      var reduceMotion = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+      function note(id, text, bad) {
+        var e = $(id);
+        e.hidden = !text;
+        e.className = "note" + (bad ? " bad" : "");
+        e.textContent = text || "";
+        return e;
+      }
+      function call(path, body) {
+        var opts = body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {};
+        return fetch(API + path, opts).then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (j) { j.status = r.status; return j; });
+        });
+      }
+      function trouble() { note("signin-note", "Can't reach the server right now. Try again in a minute.", true); }
+      function errorText(j) {
+        if (j.error === "wrong-pin") return "That's not the PIN. " + (j.left === 1 ? "1 more try" : j.left + " more tries") + " before it locks for a while.";
+        if (j.error === "locked") return "Too many wrong PINs. Try again in " + j.minutes + " minute" + (j.minutes === 1 ? "" : "s") + ", or ask Rob in chat to reset it.";
+        if (j.error === "not-a-sub") return "That name isn't subbed or following right now.";
+        if (j.error === "has-account") return "This name already has a PIN. Enter it instead.";
+        if (j.error === "bad-pin") return "The PIN is 4 numbers.";
+        return "Something went wrong. Try again.";
+      }
+
+      // ── the stage: a few guys at it before sign-in, your guy after ──
+      var stage = null, runId = 0;
+      function newStage(head, ground) {
+        var box = $("stage");
+        box.textContent = "";
+        return new G.Stage(box, { left: 0, right: box.clientWidth, ground: box.clientHeight - ground, W: box.clientWidth, H: box.clientHeight },
+          { place: "bar", moveEvery: 6000, scale: head / 88 });
+      }
+      // Runs the stage; with reduced motion, only until "until".
+      // runId changes when the stage is rebuilt, which ends the old loop.
+      var running = -1, runUntil = 0;
+      function loop() {
+        if (running === runId) return;
+        var id = running = runId;
+        (function step() {
+          if (id !== runId) return;
+          stage.tick();
+          if (!reduceMotion || Date.now() < runUntil) requestAnimationFrame(step);
+          else running = -1;
+        })();
+      }
+      (function () {
+        var H = 58, box = $("stage"), w = box.clientWidth;
+        stage = newStage(H, 16);
+        var cast = [
+          { skin: "tan", eyes: "dots", glasses: "shades", mouth: "smirk", color: "red", hat: "cowboy", hatColor: "black",
+            pants: "pants", pantsColor: "blue", shoes: "boots", shoesColor: "black", move: "punch" },
+          { skin: "peach", eyes: "happy", mouth: "grin", color: "teal", hat: "propeller", hatColor: "red",
+            shoes: "sneakers", shoesColor: "white", move: "spinkick" },
+          { skin: "brown", eyes: "dots", brows: "angry", mouth: "frown", beard: "beard", hair: "black", scar: "eye", color: "purple",
+            hat: "viking", hatColor: "gold", pants: "shorts", pantsColor: "black", move: "pound" },
+          { skin: "deep", eyes: "wink", mouth: "smile", beard: "mustache", hair: "black", color: "gold", hat: "santa", hatColor: "red",
+            pants: "pants", pantsColor: "green", shoes: "sneakers", shoesColor: "red", move: "uppercut" },
+          { skin: "peach", eyes: "hearts", mouth: "tongue", hair: "ginger", color: "pink", hat: "catears",
+            hatColor: "pink", shoes: "boots", shoesColor: "white", move: "slide" },
+        ];
+        var n = w < 500 ? 3 : cast.length;
+        for (var i = 0; i < n; i++) {
+          var f = stage.add("h" + i, { name: "" }, H * (0.85 + (i % 3) * 0.15), cast[i]);
+          f.x = (w - 120) * (i + 0.5) / n; f.moveAt = Date.now() + 1500 + i * 1200;
+        }
+        if (reduceMotion) stage.tick(); else loop();
+      })();
+
+      // ── sign in ──
+      var remembered = "";
+      try { remembered = localStorage.getItem("rpp-guy-login") || ""; } catch (e) {}
+      $("login").value = remembered;
+      try { if (localStorage.getItem("rpp-guy-platform") === "kick") $("plat").value = "kick"; } catch (e) {}
+      var plat = function () { return $("plat").value === "kick" ? "kick" : "twitch"; };
+
+      $("name-form").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var login = $("login").value.trim().replace(/^@/, "");
+        note("signin-note", "");
+        var p = plat(), site = p === "kick" ? "Kick" : "Twitch";
+        if (!/^[A-Za-z0-9_]{1,25}$/.test(login)) { note("signin-note", site + " names are letters, numbers and underscores.", true); return; }
+        call("/check?platform=" + p + "&login=" + encodeURIComponent(login.toLowerCase())).then(function (j) {
+          if (j.status >= 500 || (!j.ok && !j.error)) return trouble();
+          if (!(j.member || j.sub)) {
+            var n = note("signin-note", "");
+            n.hidden = false;
+            n.append(login + " isn't following RobPaasPoker on " + site + " yet. Followers and subs get a guy. ");
+            var a = document.createElement("a");
+            a.href = p === "kick" ? "https://kick.com/robpaaspoker" : "https://www.twitch.tv/robpaaspoker";
+            a.target = "_blank"; a.rel = "noopener";
+            a.textContent = "Follow on " + site + " \u2192";
+            n.appendChild(a);
+            n.append(" A new follow shows up here within a minute or so" + (p === "kick" ? "." : ", while Rob is live."));
+            return;
+          }
+          me = { login: login.toLowerCase(), name: j.name, img: j.img, months: j.months, p: p, f: !!j.follower };
+          try { localStorage.setItem("rpp-guy-login", login); localStorage.setItem("rpp-guy-platform", p); } catch (e) {}
+          isNew = !j.account;
+          showWho();
+          $("pin-lead").textContent = isNew
+            ? "Pick a 4-digit PIN. You'll use it to come back and change your guy."
+            : "Enter your PIN.";
+          $("pin2-field").hidden = !isNew;
+          $("pin2").required = isNew;
+          $("pin").autocomplete = isNew ? "new-password" : "current-password";
+          $("pin-go").textContent = isNew ? "Make my guy" : "Open";
+          $("name-form").hidden = true;
+          $("pin-form").hidden = false;
+          $("pin").value = ""; $("pin2").value = "";
+          $("pin").focus();
+        }, trouble);
+      });
+
+      function showWho() {
+        var w = $("who");
+        w.textContent = "";
+        if (me.img) { var img = document.createElement("img"); img.src = me.img; img.alt = ""; w.appendChild(img); }
+        var t = document.createElement("div");
+        var n = document.createElement("div"); n.className = "who-name"; n.textContent = me.name;
+        var s = document.createElement("div"); s.className = "who-sub";
+        s.textContent = me.f ? "Following on " + (me.p === "kick" ? "Kick" : "Twitch")
+          : "Subbed " + me.months + " month" + (me.months === 1 ? "" : "s");
+        t.appendChild(n); t.appendChild(s); w.appendChild(t);
+      }
+
+      $("not-me").addEventListener("click", function () {
+        dropAuth();
+        $("pin-form").hidden = true; $("name-form").hidden = false; note("signin-note", "");
+        $("login").focus();
+      });
+
+      $("pin-form").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var p = $("pin").value.trim();
+        if (!/^\d{4}$/.test(p)) { note("signin-note", "The PIN is 4 numbers.", true); return; }
+        if (isNew && p !== $("pin2").value.trim()) { note("signin-note", "The two PINs don't match.", true); return; }
+        call(isNew ? "/create" : "/login", { login: me.login, pin: p, platform: me.p }).then(function (j) {
+          if (!j.ok) { if (j.status >= 500) return trouble(); note("signin-note", errorText(j), true); return; }
+          pin = p;
+          me.months = j.months || me.months; me.img = j.img || me.img; me.name = j.name || me.name;
+          keepAuth(me.login, me.p, j.token, me.name);
+          openEditor(j.look);
+        }, trouble);
+      });
+
+      // Staying signed in on this PC (2026-12-02, his ask): localStorage
+      // "rpp-guy-auth" {login, p, token, name}, shared with Play. A right PIN
+      // gets the token from the Worker; the PIN is never kept. Log out (in
+      // Play; this page's went 2026-12-03) deletes it, and a PIN reset makes it useless.
+      var AUTH_KEY = "rpp-guy-auth", auth = null;
+      function readAuth() {
+        try {
+          var v = JSON.parse(localStorage.getItem(AUTH_KEY) || "null");
+          return v && v.login && /^[0-9a-f]{48}$/.test(String(v.token)) ? v : null;
+        } catch (e) { return null; }
+      }
+      function keepAuth(login, p, token, name) {
+        if (!/^[0-9a-f]{48}$/.test(String(token || ""))) return;
+        auth = { login: login, p: p === "kick" ? "kick" : "twitch", token: token, name: name || login };
+        try { localStorage.setItem(AUTH_KEY, JSON.stringify(auth)); } catch (e) {}
+      }
+      function dropAuth() { auth = null; try { localStorage.removeItem(AUTH_KEY); } catch (e) {} }
+
+      // Signed in already on this PC: straight to the editor.
+      (function () {
+        var v = readAuth();
+        if (!v) return;
+        auth = v;
+        call("/login", { login: v.login, token: v.token, platform: v.p }).then(function (j) {
+          if (!j.ok) { if (j.status < 500) dropAuth(); return; }
+          me = { login: v.login, name: j.name || v.login, img: j.img || "", months: j.months || 1, p: v.p, f: !!j.follower };
+          $("login").value = v.login; $("plat").value = v.p;
+          showWho();
+          openEditor(j.look);
+        }, function () {});
+      })();
+
+      // ── the editor ──
+      var HEAD = 64;
+      var FACE_PARTS = ["eyes", "brows", "mouth", "glasses", "beard", "scar"];
+
+      function openEditor(l) {
+        look = G.sanitize(l);
+        // No move (or an old None): the one the stream gives them from their
+        // name, so they start with a move (2026-12-02, by request).
+        if (look.move === "none") look.move = G.nameMove(me.login);
+        // The same for the fighting style (2026-12-02 late).
+        if (!look.style) look.style = G.nameStyle(me.login);
+        saved = JSON.stringify(look);
+        var fresh = look.auto;
+        // Never made a face: their Twitch picture (by request), a random
+        // outfit if they have nothing on yet, and a random face waiting for
+        // when they pick "Drawn face".
+        // The random face is picked now, so the face options preview it.
+        autoFace = false;
+        if (fresh) {
+          var bare = look.hat === "none" && look.pants === "none" && look.shoes === "none"
+            && (!l || !l.move || l.move === "none") && !look.color;
+          var r = G.randomLook();
+          if (bare) look = r;
+          else FACE_PARTS.concat(["skin", "hair", "beardColor"]).forEach(function (k) { look[k] = r[k]; });
+          look.head = "twitch";
+        }
+        look.auto = false;
+        // Stat points: what their months allow (a follower gets none).
+        look.stats = G.statsFor(look, statMonths()).bought;
+        $("doors").hidden = true;
+        $("edit").hidden = false;
+        var growth = 1 + 0.25 * (Math.max(1, me.months) - 1);
+        // Lives in Play (2026-12-03, his ask): said for subs too.
+        $("size-note").textContent = me.f ? "Followers get one life a day in Play. Subs get unlimited lives." : (me.months > 1
+          ? "Subbed " + me.months + " months, so on stream it's " + (Math.round(growth * 100) / 100) + "x the size of a new sub's."
+          : "On stream it grows every month you stay subbed.") + " Subs get unlimited lives in Play.";
+        buildChoices();
+        runId++;
+        stage = newStage(HEAD, 34);
+        var box = $("stage");
+        box.setAttribute("aria-label", "Preview of your guy");
+        var d1 = stage.add("d1", { dummy: true }, HEAD * 0.8, null);
+        var d2 = stage.add("d2", { dummy: true }, HEAD * 0.8, null);
+        d1.x = box.clientWidth * 0.15; d2.x = box.clientWidth * 0.7;
+        placeMe();
+        loop();
+        saveNote(fresh ? "Here's a guy to start from. Change anything you like, then save." : "");
+      }
+
+      function placeMe() {
+        var old = stage.figs.get("me");
+        var x = old ? old.x : $("stage").clientWidth * 0.4, dir = old ? old.dir : 1;
+        stage.remove("me");
+        var f = G.fightExtra(look, statMonths());
+        var s = stage.add("me", { name: me.name, login: me.login, img: me.img }, HEAD, look, { atk: f.atk, shd: f.shd, blast: f.blast, spd: f.spd });
+        s.x = x; s.dir = dir; s.moveAt = Date.now() + 2500;
+        s.fig.el.style.zIndex = "5";
+        s.fig.el.classList.remove("pop");
+        if (reduceMotion) { runUntil = Date.now() + 300; loop(); }
+      }
+
+      // ── tabs ──
+      var tabs = [].slice.call(document.querySelectorAll(".tab"));
+      function showTab(t) {
+        tabs.forEach(function (b) {
+          var on = b === t;
+          b.setAttribute("aria-selected", String(on));
+          b.tabIndex = on ? 0 : -1;
+          $(b.getAttribute("aria-controls")).hidden = !on;
+        });
+      }
+      tabs.forEach(function (b, i) {
+        b.addEventListener("click", function () { showTab(b); });
+        b.addEventListener("keydown", function (e) {
+          var k = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+          if (!k) return;
+          var t = tabs[(i + k + tabs.length) % tabs.length];
+          showTab(t); t.focus(); e.preventDefault();
+        });
+      });
+      showTab(tabs[0]);
+
+      // ── choices ──
+      var autoFace = false;
+      function randomFace() {
+        var r = G.randomLook();
+        FACE_PARTS.concat(["skin", "hair", "beardColor"]).forEach(function (k) { look[k] = r[k]; });
+        look.head = "face"; autoFace = false;
+      }
+      function choose(group, key) {
+        // The face options always show (by request: hidden, the page looked
+        // broken); picking any of them switches the head to the drawn face.
+        var facePart = FACE_PARTS.concat(["skin", "hair", "beardColor"]).indexOf(group) >= 0;
+        if ((facePart || (group === "head" && key === "face")) && autoFace) randomFace();
+        if (facePart) { look.head = "face"; press("head"); }
+        look[group] = key;
+        press(group);
+        showRows();
+        refreshFaces();
+        placeMe();
+        if (group === "move" && key !== "none") tryMove();
+        saveNote("");
+      }
+      function chip(group, key, label, color) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = color !== undefined ? "swatch" + (color ? "" : " default") : "chip";
+        if (color) b.style.background = color;
+        if (color !== undefined) { b.title = label; b.setAttribute("aria-label", label); } else b.textContent = label;
+        b.dataset.key = key;
+        b.addEventListener("click", function () { choose(group, key); });
+        $("g-" + group).appendChild(b);
+        if (color !== undefined) $("g-" + group).classList.add("sw");
+      }
+      // A face part: your face with this one part swapped in.
+      function faceChip(group, key, label) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip face-chip";
+        b.title = label; b.setAttribute("aria-label", label);
+        b.dataset.key = key;
+        $("g-" + group).classList.add("fc");
+        var m = document.createElement("span"); m.className = "mini";
+        b.appendChild(m);
+        b.addEventListener("click", function () { choose(group, key); });
+        $("g-" + group).appendChild(b);
+      }
+      function refreshFaces() {
+        var skin = (G.SKINS[look.skin] || G.COLORS[look.skin])[1];
+        FACE_PARTS.forEach(function (g) {
+          [].forEach.call($("g-" + g).children, function (b) {
+            var o = {}; for (var k in look) o[k] = look[k];
+            o[g] = b.dataset.key;
+            var m = b.firstChild;
+            m.style.background = skin;
+            m.textContent = "";
+            m.appendChild(G.faceSvg(o));
+          });
+        });
+      }
+      function press(group) {
+        [].forEach.call($("g-" + group).children, function (c) { c.setAttribute("aria-pressed", String(c.dataset.key === look[group])); });
+      }
+      // Each part's colour shows only once the part is picked.
+      function showRows() {
+        $("row-hair").hidden = look.brows === "none";
+        $("row-beardColor").hidden = look.beard === "none";
+        $("row-hatColor").hidden = look.hat === "none";
+        $("row-pantsColor").hidden = look.pants === "none";
+        $("row-shoesColor").hidden = look.shoes === "none";
+      }
+      function swatches(group) {
+        Object.keys(G.COLORS).forEach(function (k) { chip(group, k, G.COLORS[k][0], G.COLORS[k][1]); });
+      }
+      var GROUPS = ["head", "skin", "eyes", "brows", "mouth", "glasses", "beard", "hair", "beardColor", "scar", "color", "text",
+        "hat", "hatColor", "pants", "pantsColor", "shoes", "shoesColor", "move", "style"];
+      function buildChoices() {
+        GROUPS.forEach(function (g) { $("g-" + g).textContent = ""; });
+        Object.keys(G.HEADS).forEach(function (k) { chip("head", k, G.HEADS[k]); });
+        Object.keys(G.SKINS).forEach(function (k) { chip("skin", k, G.SKINS[k][0], G.SKINS[k][1]); });
+        swatches("skin");
+        [["eyes", G.EYES], ["brows", G.BROWS], ["mouth", G.MOUTHS], ["glasses", G.GLASSES], ["beard", G.BEARDS], ["scar", G.SCARS]]
+          .forEach(function (p) { Object.keys(p[1]).forEach(function (k) { faceChip(p[0], k, p[1][k]); }); });
+        Object.keys(G.HAIR).forEach(function (k) { chip("hair", k, G.HAIR[k][0], G.HAIR[k][1]); });
+        Object.keys(G.HAIR).forEach(function (k) { chip("beardColor", k, G.HAIR[k][0], G.HAIR[k][1]); });
+        chip("color", "", "Gold (the default)", "");
+        swatches("color");
+        chip("text", "", "White (the default)", "#FFFFFF");
+        Object.keys(G.COLORS).forEach(function (k) { if (k !== "white") chip("text", k, G.COLORS[k][0], G.COLORS[k][1]); });
+        Object.keys(G.HATS).forEach(function (k) { chip("hat", k, G.HATS[k]); });
+        swatches("hatColor");
+        Object.keys(G.PANTS).forEach(function (k) { chip("pants", k, G.PANTS[k]); });
+        swatches("pantsColor");
+        Object.keys(G.SHOES).forEach(function (k) { chip("shoes", k, G.SHOES[k]); });
+        swatches("shoesColor");
+        Object.keys(G.MOVES).forEach(function (k) { chip("move", k, G.MOVES[k]); });
+        Object.keys(G.STYLES).forEach(function (k) { chip("style", k, G.STYLES[k]); });
+        GROUPS.forEach(press);
+        showRows();
+        refreshFaces();
+        buildStats();
+      }
+
+      // ── stats (2026-12-02 night) ──
+      // Everyone starts at 3 health and 1 of everything; 2 points for every
+      // month subbed past the first, spent with + and -. Rules: RPPGuy.STATS.
+      var STAT_SHOW = {
+        hp: function (n) { return String(3 + n); },
+        atk: function (n) { return String(1 + n); },
+        def: function (n) { return (1 + 0.5 * n) + " s"; },
+        blast: function (n) { return (100 + 25 * n) + "%"; },
+        spd: function (n) { return (100 + 20 * n) + "%"; }
+      };
+      var STAT_COST = {
+        hp: "+1 health per point",
+        atk: "+1 damage per 4 points",
+        def: "+0.5 seconds per point (Ctrl in Play: nothing hurts you while it's up)",
+        blast: "+25% per point",
+        spd: "+20% run and +10% jump per point"
+      };
+      function statMonths() { return me && !me.f ? Math.max(1, me.months || 1) : 1; }
+      function statSpent() {
+        return G.STATS.reduce(function (a, d) { return a + (look.stats[d.k] || 0) * d.cost; }, 0);
+      }
+      function buildStats() {
+        var box = $("g-stats");
+        box.textContent = "";
+        G.STATS.forEach(function (d) {
+          var row = document.createElement("div"); row.className = "row";
+          var lab = document.createElement("div"); lab.className = "row-label"; lab.textContent = d.name;
+          var st = document.createElement("div"); st.className = "stepper";
+          var minus = document.createElement("button"), val = document.createElement("span"), plus = document.createElement("button");
+          minus.type = plus.type = "button"; minus.className = plus.className = "chip";
+          minus.textContent = "−"; plus.textContent = "+";
+          minus.setAttribute("aria-label", "Less " + d.name.toLowerCase());
+          plus.setAttribute("aria-label", "More " + d.name.toLowerCase());
+          minus.id = "st-minus-" + d.k; plus.id = "st-plus-" + d.k;
+          val.className = "stat-val"; val.id = "st-val-" + d.k;
+          var cost = document.createElement("span"); cost.className = "stat-cost"; cost.textContent = STAT_COST[d.k];
+          minus.addEventListener("click", function () { stepStat(d, -1); });
+          plus.addEventListener("click", function () { stepStat(d, 1); });
+          st.appendChild(minus); st.appendChild(val); st.appendChild(plus); st.appendChild(cost);
+          row.appendChild(lab); row.appendChild(st);
+          box.appendChild(row);
+        });
+        showStats();
+      }
+      function stepStat(d, by) {
+        var n = (look.stats[d.k] || 0) + by;
+        if (n < 0 || (by > 0 && statSpent() + d.cost > G.statPoints(statMonths()))) return;
+        look.stats[d.k] = n;
+        showStats(); placeMe(); saveNote("");
+      }
+      function showStats() {
+        var pts = G.statPoints(statMonths()), left = pts - statSpent();
+        G.STATS.forEach(function (d) {
+          var n = look.stats[d.k] || 0;
+          $("st-val-" + d.k).textContent = STAT_SHOW[d.k](n);
+          $("st-minus-" + d.k).disabled = n <= 0;
+          $("st-plus-" + d.k).disabled = left < d.cost;
+        });
+        var t = $("stat-left");
+        t.textContent = "";
+        if (!pts) {
+          t.textContent = me.f ? "Followers play with the starting stats." : "Every month you stay subbed gives you 2 points to spend here.";
+        } else {
+          var b = document.createElement("b"); b.textContent = String(left);
+          t.appendChild(b);
+          t.appendChild(document.createTextNode(" of " + pts + " point" + (pts === 1 ? "" : "s") + " left" +
+            (left > 0 ? ". Any you don't spend go to random stats." : "")));
+        }
+        $("stat-reset").hidden = !statSpent();
+      }
+      $("stat-reset").addEventListener("click", function () {
+        G.STATS.forEach(function (d) { look.stats[d.k] = 0; });
+        showStats(); placeMe(); saveNote("");
+      });
+
+      $("shuffle").addEventListener("click", function () {
+        randomFace();
+        GROUPS.forEach(press); showRows(); refreshFaces(); placeMe(); saveNote("");
+      });
+
+      function tryMove() {
+        if (look.move === "none") return;
+        var s = stage.figs.get("me");
+        // Face the nearer dummy so the move has someone to hit.
+        var near = null, best = 1e9;
+        stage.figs.forEach(function (f, k) {
+          if (k === "me" || f.fly || f.down) return;
+          var d = Math.abs(f.x - s.x); if (d < best) { best = d; near = f; }
+        });
+        if (near && !G.MOVE[look.move].calm) {
+          s.dir = near.x > s.x ? 1 : -1;
+          var gap = HEAD * G.MOVE[look.move].go * 0.9;
+          s.x = Math.max(10, Math.min($("stage").clientWidth - s.bw - 10, near.x - s.dir * gap));
+        }
+        stage.play("me", look.move);
+        runUntil = Date.now() + 4000;
+        loop();
+      }
+      $("try").addEventListener("click", function () {
+        if (look.move === "none") { saveNote("Pick a move first."); return; }
+        tryMove();
+      });
+
+      function saveNote(text, bad) { note("save-note", text, bad).hidden = false; }
+      $("save").addEventListener("click", function () {
+        var btn = $("save");
+        btn.disabled = true;
+        call("/save", { login: me.login, token: auth ? auth.token : undefined, pin: pin, platform: me.p, look: look }).then(function (j) {
+          btn.disabled = false;
+          if (!j.ok) { saveNote(j.status >= 500 ? "Can't reach the server right now." : errorText(j), true); return; }
+          var back = G.sanitize(j.look); back.auto = false;
+          saved = JSON.stringify(back);
+          look = back;
+          look.stats = G.statsFor(look, statMonths()).bought;
+          showStats();
+          saveNote("Saved. It shows on stream within a minute.");
+        }, function () { btn.disabled = false; saveNote("Can't reach the server right now.", true); });
+      });
+      window.addEventListener("beforeunload", function (e) {
+        if (!look) return;
+        var now = JSON.parse(JSON.stringify(look)); now.auto = false;
+        var was = JSON.parse(saved); was.auto = false;
+        if (JSON.stringify(G.sanitize(now)) !== JSON.stringify(G.sanitize(was))) { e.preventDefault(); e.returnValue = ""; }
+      });
+    })();
+  </script>
+</body>
+</html>

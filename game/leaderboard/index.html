@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Leaderboard &middot; RobPaasPoker</title>
+  <meta name="description" content="Kills and deaths of the subs' stick figures fighting along the bottom of RobPaasPoker's Twitch stream.">
+  <link rel="canonical" href="https://robpaaspoker.com/game/leaderboard/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Leaderboard &middot; RobPaasPoker">
+  <meta property="og:description" content="Kills and deaths of the subs' stick figures fighting on stream.">
+  <meta property="og:url" content="https://robpaaspoker.com/game/leaderboard/">
+  <link rel="icon" type="image/png" href="../../favicon.png">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../daily/style.css?v=18">
+  <style>
+    /* The leaderboard (2026-12-02, by request): kills and deaths on stream,
+       from the guys Worker's /stats.json (the overlay sends them). Its own
+       page since the same evening (his ask), reached from the Leaderboard box
+       on /guy. A lit-up scoreboard: the glow breaks DESIGN.md's no-glow rule
+       on purpose and only here (and on /guy's Leaderboard box). A count of 0
+       is an unlit digit; once a guy scores it lights up. */
+    .board { margin: 8px 0 24px; background: #070605; border: 1px solid #4a3c22; border-radius: 6px; padding: 20px 32px 26px;
+      box-shadow: inset 0 0 0 4px #0d0b08, inset 0 0 0 5px #2a2318; }
+    .board-head { text-align: center; }
+    .bulbs { position: relative; height: 10px; margin: 0 auto; max-width: 420px; }
+    .bulbs::before, .bulbs::after { content: ""; position: absolute; inset: 0;
+      background: radial-gradient(circle at 5px 5px, #ffd77a 0 2.6px, transparent 3.2px) 0 0 / 20px 10px repeat-x;
+      filter: drop-shadow(0 0 3px rgba(255, 215, 122, .85)); }
+    .bulbs::after { background-position: 10px 0; animation: bulb-twinkle 1.4s steps(1) infinite; }
+    .bulbs::before { animation: bulb-twinkle 1.4s steps(1) infinite reverse; }
+    @keyframes bulb-twinkle { 0% { opacity: 1; } 50% { opacity: .25; } }
+    .board h1 { margin: 12px 0; font: 700 52px/1 var(--font-figure); letter-spacing: .14em; text-transform: uppercase; color: #ffd77a;
+      text-shadow: 0 0 6px rgba(255, 215, 122, .7), 0 0 22px rgba(255, 190, 80, .35); }
+    .board-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-top: 22px; border-top: 1px solid #2a2318; }
+    .board-side { margin: 0; padding: 16px 28px 0; }
+    .board-side + .board-side { border-left: 1px solid #2a2318; }
+    .board h2 { margin: 0; text-align: center; font: 700 20px var(--font-figure); letter-spacing: .2em; text-transform: uppercase; color: #ffd77a;
+      text-shadow: 0 0 5px rgba(255, 215, 122, .55); }
+    .board-cap { display: grid; grid-template-columns: 30px minmax(0, 1fr) 76px; gap: 12px; margin-top: 12px; padding-bottom: 8px;
+      border-bottom: 1px solid #2a2318; font: 600 11px var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: #7d6a44; }
+    .board-cap span:last-child { text-align: center; }
+    .board ol { list-style: none; margin: 0; padding: 0; }
+    .board li { display: grid; grid-template-columns: 30px minmax(0, 1fr) 76px; gap: 12px; align-items: center;
+      padding: 7px 0; border-bottom: 1px solid #17140f; }
+    .board li:last-child { border-bottom: 0; }
+    .board .rk { font: 700 20px var(--font-figure); color: #6b5a39; font-variant-numeric: tabular-nums; }
+    .board .nm { font: 600 17px var(--font-figure); letter-spacing: .06em; text-transform: uppercase; color: var(--ink);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* Each count in its own dark cell, like a scoreboard's digit panel. */
+    .board .ct { justify-self: stretch; text-align: center; padding: 3px 0 1px; background: #0e0c09; border: 1px solid #241e14; border-radius: 3px;
+      font: 700 32px/1 var(--font-figure); font-variant-numeric: tabular-nums; color: #2e271c; }
+    .board li.lit .ct { color: #ffd77a; text-shadow: 0 0 6px rgba(255, 215, 122, .75), 0 0 16px rgba(255, 190, 80, .3); }
+    .board li.lit .rk { color: #c9a84c; }
+    .board li.top .ct { color: #fff1c2; border-color: #5a4826;
+      text-shadow: 0 0 6px rgba(255, 225, 140, .95), 0 0 20px rgba(255, 190, 80, .55); }
+    .board li.top .nm { color: #ffd77a; }
+    .board li.you .nm { color: #c9a84c; }
+    .board li.empty { display: block; padding: 18px 0 6px; text-align: center; font-size: 14px; color: #7d6a44; }
+    /* NPC or Controlled (2026-12-02, his ask): two boards, one switch, lit
+       like the rest of the scoreboard. */
+    .board-switch { display: flex; justify-content: center; gap: 0; margin-top: 18px; }
+    .board-switch button { background: #0e0c09; border: 1px solid #4a3c22; color: #7d6a44; cursor: pointer; padding: 8px 22px;
+      font: 700 15px var(--font-figure); letter-spacing: .18em; text-transform: uppercase; }
+    .board-switch button:first-child { border-radius: 3px 0 0 3px; }
+    .board-switch button:last-child { border-radius: 0 3px 3px 0; border-left: 0; }
+    .board-switch button[aria-pressed="true"] { color: #ffd77a; background: #1a150c;
+      text-shadow: 0 0 6px rgba(255, 215, 122, .7); }
+    /* Bombs (2026-12-02 night, his ask): a third board, one column, kills by
+       the bombs anyone watching Play drops (followers too). */
+    .board-switch button:not(:first-child):not(:last-child) { border-radius: 0; border-left: 0; }
+    .board-cols.one { grid-template-columns: 1fr; }
+    .board-cols.one .board-side { width: 100%; max-width: 560px; margin: 0 auto; }
+    .board-switch button:focus-visible { outline: 1px solid #ffd77a; outline-offset: 2px; }
+    .back { display: block; margin: 0 0 48px; text-align: center; font-size: 14px; color: var(--ink-muted); text-decoration: none; }
+    .back:hover { color: var(--gold); }
+    @media (prefers-reduced-motion: reduce) { .bulbs::before, .bulbs::after { animation: none; } }
+    @media (max-width: 760px) {
+      .board { padding: 18px 18px 20px; }
+      .board h1 { font-size: 38px; }
+      .board-cols { grid-template-columns: 1fr; }
+      .board-side { padding: 16px 0 0; }
+      .board-side + .board-side { border-left: 0; border-top: 1px solid #2a2318; margin-top: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <a class="brand-name" href="../../">Rob<span>Paas</span>Poker</a>
+      <div class="brand-rule"></div>
+      <nav class="social-row" aria-label="Social media">
+        <a class="social-icon instagram" href="https://www.instagram.com/robpaaspoker/" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/instagram/FFFFFF" alt="Instagram" loading="lazy"></a>
+        <a class="social-icon x" href="https://x.com/RobPaasPoker" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/x/FFFFFF" alt="X" loading="lazy"></a>
+        <a class="social-icon youtube" href="https://www.youtube.com/@robpaaspoker" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/youtube/FFFFFF" alt="YouTube" loading="lazy"></a>
+        <a class="social-icon facebook" href="https://www.facebook.com/RobertPaasPoker/" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/facebook/FFFFFF" alt="Facebook" loading="lazy"></a>
+        <a class="social-icon twitch" href="https://www.twitch.tv/robpaaspoker" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/twitch/FFFFFF" alt="Twitch" loading="lazy"></a>
+        <a class="social-icon kick" href="https://kick.com/robpaaspoker" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/kick/000000" alt="Kick" loading="lazy"></a>
+        <a class="social-icon discord" href="https://discord.gg/Pz7nrhqhHF" target="_blank" rel="noopener"><img src="https://cdn.simpleicons.org/discord/FFFFFF" alt="Discord" loading="lazy"></a>
+      </nav>
+    </header>
+
+    <main class="board" aria-labelledby="board-title">
+      <div class="board-head">
+        <div class="bulbs" aria-hidden="true"></div>
+        <h1 id="board-title">Leaderboard</h1>
+        <div class="bulbs" aria-hidden="true"></div>
+        <div class="board-switch" role="group" aria-label="Which board">
+          <button type="button" id="sw-npc" aria-pressed="true">NPC</button>
+          <button type="button" id="sw-ctl" aria-pressed="false">Controlled</button>
+          <button type="button" id="sw-bomb" aria-pressed="false">Bombs</button>
+        </div>
+      </div>
+      <div class="board-cols" id="cols">
+        <section class="board-side" aria-labelledby="k-title">
+          <h2 id="k-title">Most kills</h2>
+          <div class="board-cap" aria-hidden="true"><span>#</span><span id="k-cap">Guy</span><span>Kills</span></div>
+          <ol id="board-k"><li class="empty">None yet.</li></ol>
+        </section>
+        <section class="board-side" id="d-side" aria-labelledby="d-title">
+          <h2 id="d-title">Most deaths</h2>
+          <div class="board-cap" aria-hidden="true"><span>#</span><span>Guy</span><span>Deaths</span></div>
+          <ol id="board-d"><li class="empty">None yet.</li></ol>
+        </section>
+      </div>
+    </main>
+    <a class="back" href="../../character/">&larr; Your guy</a>
+  </div>
+
+  <script>
+    // Knockouts on stream, from the guys Worker. Every sub ever is listed,
+    // 0 included; the visitor's own name (kept by /guy) is picked out.
+    // Two boards (2026-12-02, his ask): NPC (k, d: while nobody ran the guy)
+    // and Controlled (pk, pd: while its sub played it at /guy/play). A third,
+    // Bombs (2026-12-02 night): bomb kills (b) from the Worker's "bombs" list.
+    (function () {
+      var mode = "npc", last = [], bombs = [];
+      try { var saved = localStorage.getItem("rpp-board"); if (saved === "ctl" || saved === "bomb") mode = saved; } catch (e) {}
+      var you = "";
+      try { you = (localStorage.getItem("rpp-guy-login") || "").toLowerCase(); } catch (e) {}
+      function fill(id, list, field, word) {
+        var ol = document.getElementById(id);
+        ol.textContent = "";
+        // Most first; nobody yet scored sorts by name.
+        var rows = list.slice().sort(function (a, b) {
+          return b[field] - a[field] || String(a.name).localeCompare(String(b.name), undefined, { sensitivity: "base" });
+        });
+        if (!rows.length) {
+          var p = document.createElement("li"); p.className = "empty"; p.textContent = "None yet.";
+          ol.appendChild(p); return;
+        }
+        var rank = 0, last = null;
+        rows.forEach(function (r, i) {
+          if (r[field] !== last) { rank = i + 1; last = r[field]; }
+          var li = document.createElement("li");
+          var scored = r[field] > 0;
+          li.className = (scored ? "lit" : "") + (scored && rank === 1 ? " top" : "") + (r.login === you ? " you" : "");
+          [["rk", scored ? String(rank) : "–"], ["nm", r.name || r.login], ["ct", String(r[field])]].forEach(function (c) {
+            var sp = document.createElement("span"); sp.className = c[0]; sp.textContent = c[1]; li.appendChild(sp);
+          });
+          li.setAttribute("aria-label", (r.name || r.login) + ", " + r[field] + " " + word);
+          ol.appendChild(li);
+        });
+      }
+      function load() {
+        fetch("https://guys.robpaaspoker.com/stats.json").then(function (r) { return r.json(); }).then(function (j) {
+          last = ((j && j.list) || []).map(function (r) {
+            return { login: r.login, name: r.name, k: r.k || 0, d: r.d || 0, pk: r.pk || 0, pd: r.pd || 0 };
+          });
+          bombs = ((j && j.bombs) || []).map(function (r) { return { login: r.login, name: r.name, b: r.b || 0 }; });
+          draw();
+        }, function () {});
+      }
+      function draw() {
+        var ctl = mode === "ctl", bomb = mode === "bomb";
+        document.getElementById("sw-npc").setAttribute("aria-pressed", String(mode === "npc"));
+        document.getElementById("sw-ctl").setAttribute("aria-pressed", String(ctl));
+        document.getElementById("sw-bomb").setAttribute("aria-pressed", String(bomb));
+        document.getElementById("cols").classList.toggle("one", bomb);
+        document.getElementById("d-side").hidden = bomb;
+        document.getElementById("k-title").textContent = bomb ? "Most bomb kills" : "Most kills";
+        document.getElementById("k-cap").textContent = bomb ? "Bomber" : "Guy";
+        if (bomb) { fill("board-k", bombs, "b", "bomb kills"); return; }
+        fill("board-k", last, ctl ? "pk" : "k", "kills");
+        fill("board-d", last, ctl ? "pd" : "d", "deaths");
+      }
+      function pick(m) {
+        mode = m;
+        try { localStorage.setItem("rpp-board", m); } catch (e) {}
+        draw();
+      }
+      document.getElementById("sw-npc").addEventListener("click", function () { pick("npc"); });
+      document.getElementById("sw-ctl").addEventListener("click", function () { pick("ctl"); });
+      document.getElementById("sw-bomb").addEventListener("click", function () { pick("bomb"); });
+      draw();
+      load();
+      setInterval(load, 120000);
+    })();
+  </script>
+</body>
+</html>

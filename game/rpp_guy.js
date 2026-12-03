@@ -265,10 +265,11 @@
   // same for a figure another screen runs (its snapshot says so, 'G').
   // The shield (2026-12-02 night, his ask): Ctrl in Play, a bubble that
   // stops every knock and all damage for SHIELD_MS plus SHIELD_PT a shield
-  // point, then SHIELD_EVERY from when it went up before it goes up again.
+  // point, then SHIELD_EVERY from when it went up before it goes up again:
+  // 10 s since 2026-12-03 (his ask: double a Play attack's 5 s; it was 5 s).
   // The computer's guys put it up now and then when someone swings at them.
   // shieldUp: s.shieldUntil here, s.shieldOn for another screen's ('S').
-  const SHIELD_MS = 1000, SHIELD_PT = 500, SHIELD_EVERY = 5000;
+  const SHIELD_MS = 1000, SHIELD_PT = 500, SHIELD_EVERY = 10000;
   const shieldUp = b => !!(b.shieldOn || (b.shieldUntil && b.shieldUntil > Date.now()));
   const shielded = b => !!(b.guard || (b.move && b.move.name === 'fetal') || shieldUp(b));
   // How high their feet are: a climber's s.air is 0 and the climb carries the
