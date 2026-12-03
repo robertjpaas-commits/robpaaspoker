@@ -1040,7 +1040,8 @@
   };
   Stage.prototype.play = function (key, name) {
     const s = this.figs.get(key);
-    if (!s || !MOVE[name] || s.fly || s.down || s.climb || s.ball) return;
+    // No attacking behind the shield (2026-12-03, his ask): one or the other.
+    if (!s || !MOVE[name] || s.fly || s.down || s.climb || s.ball || shieldUp(s)) return;
     if (MOVE[name].wall) {
       // Off to the nearer wall; tick starts the climb when they reach it.
       const A = this.area;
@@ -1756,7 +1757,8 @@
     if (I.shield) { I.shield = false; this.shieldOn(s, t); }
     if (I.atk) {
       I.atk = false;
-      if (t >= s.moveAt && MOVE[mv]) { s.moveAt = t + this.moveEvery; this.play(s.key, mv); }
+      // Shield up: the press does nothing and the move stays loaded.
+      if (t >= s.moveAt && MOVE[mv] && !shieldUp(s)) { s.moveAt = t + this.moveEvery; this.play(s.key, mv); }
     }
     const speed = this._run(s);
     if (want) s.dir = want;
@@ -1777,7 +1779,9 @@
 
   // Up goes the shield, if it's ready and they're on their feet or in the air.
   Stage.prototype.shieldOn = function (s, t) {
-    if (t < (s.shieldAt || 0) || s.fly || s.down || s.drop || s.dying || s.bench || s.ball || s.climb) return false;
+    // Not mid-move either (2026-12-03, his ask: attack or shield, never both),
+    // the cannonball's run to the wall included.
+    if (t < (s.shieldAt || 0) || s.fly || s.down || s.drop || s.dying || s.bench || s.ball || s.climb || s.move || s.wallGo) return false;
     s.shieldUntil = t + SHIELD_MS + SHIELD_PT * (s.shd || 0);
     s.shieldAt = t + SHIELD_EVERY;
     return true;
@@ -2127,10 +2131,10 @@
         }
         if (s.wallGo && (s.x <= lo || s.x >= hi)) {
           // At the wall: up it, about halfway (40-60% of the area's height),
-          // in 36 to 54 s whatever their size (half speed, then a third of
-          // that, 2026-12-02, by request: slow enough to be kicked off; half
-          // that again 2026-12-03, his ask, so they stay in a jump's reach
-          // for longer).
+          // in about 26 to 39 s whatever their size (half speed, then a third
+          // of that, 2026-12-02, by request: slow enough to be kicked off; half
+          // that again 2026-12-03, then 70% of the 2026-12-02 speed the same
+          // night, his ask: half was "far too slow").
           s.x = clamp(s.x, lo, hi);
           // From where they are (2026-12-02, his report: set off on a rung or
           // in the air it started from the floor's count on top of their
@@ -2140,7 +2144,7 @@
           let top = room * (0.4 + rand() * 0.2);
           top = Math.min(Math.max(top, h0 + room * 0.1), Math.max(h0, room - 150));
           s.air = 0; s.vy = 0;
-          s.climb = { side: s.x <= lo ? -1 : 1, h: h0, top, speed: room * 0.25 / (18 + rand() * 9), slip: null };
+          s.climb = { side: s.x <= lo ? -1 : 1, h: h0, top, speed: room * 0.35 / (18 + rand() * 9), slip: null };
           s.wallGo = false; s.jumpT = -1; s.wave = false;
         }
         if (s.x < lo) { s.x = lo; s.dir = 1; }
