@@ -52,7 +52,7 @@
     .secondary { background: none; color: var(--ink); border: 1px solid var(--hairline-strong); border-radius: 2px; cursor: pointer;
       font: 500 14px var(--font-body); padding: 9px 16px; min-height: 40px; }
     .secondary:hover { border-color: var(--gold); }
-    a.secondary { display: inline-flex; align-items: center; text-decoration: none; box-sizing: border-box; }
+    a.primary, a.secondary { display: inline-flex; align-items: center; text-decoration: none; box-sizing: border-box; }
     .note { margin: 0; font-size: 14px; color: var(--ink-muted); }
     .note a { color: var(--gold); }
     .playing { display: flex; align-items: center; justify-content: center; }
@@ -98,7 +98,17 @@
     .countdown { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none;
       font: 700 72px var(--font-figure); color: var(--ink); text-shadow: 0 4px 18px #000; }
     /* Back in after a KO by this button once the count is done (2026-12-02, his ask). */
-    .respawn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 5; }
+    .respawn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 5;
+      /* Three times a normal button (his ask), a bit less on a phone-sized view. */
+      font-size: min(45px, 9vw); padding: min(30px, 6vw) min(66px, 13vw); min-height: 0; border-radius: 6px;
+      animation: respawn-pulse 1.4s ease-in-out infinite; }
+    /* It pulses so it's found (2026-12-02, his ask): a slight swell and a
+       gold ring going out. Kept under reduced motion, like /guy's PLAY. */
+    @keyframes respawn-pulse {
+      0%   { transform: translate(-50%, -50%) scale(1);    box-shadow: 0 0 0 0 rgba(201, 168, 76, .55); }
+      50%  { transform: translate(-50%, -50%) scale(1.08); }
+      100% { transform: translate(-50%, -50%) scale(1);    box-shadow: 0 0 0 36px rgba(201, 168, 76, 0); }
+    }
     /* The key legend (2026-12-02, his ask): one section per action, the keys
        on top and what they do under them, hairlines between sections. */
     .keys { margin: 0; padding: 0; list-style: none; display: flex; justify-content: center; }
@@ -188,8 +198,9 @@
             <li><span class="k"><kbd>W</kbd></span><span class="what">Wave</span></li>
           </ul>
           <!-- Back to /guy to change your guy (2026-12-02, his ask). -->
-          <a class="secondary" href="../" id="customize" hidden>Customize your guy</a>
-          <button class="secondary leave" type="button" id="leave" hidden>Leave</button>
+          <!-- Gold, both (2026-12-02, his ask). -->
+          <a class="primary" href="../" id="customize" hidden>Customize your guy</a>
+          <button class="primary leave" type="button" id="leave" hidden>Leave</button>
         </div>
       </div>
       <p class="note" id="note" hidden></p>
