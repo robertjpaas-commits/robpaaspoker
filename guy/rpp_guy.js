@@ -190,6 +190,9 @@
   // by request): no knock, no damage, not picked as a target. guard: the
   // same for a figure another screen runs (its snapshot says so, 'G').
   const shielded = b => !!(b.guard || (b.move && b.move.name === 'fetal'));
+  // How high their feet are: a climber's s.air is 0 and the climb carries the
+  // height (a remote climber's snapshot sends it as air).
+  const hOf = b => (b.climb && b.climb.h != null ? b.climb.h : (b.air || 0));
   // The room on the overlay (4K px): the table area, its floor the top of the
   // bottom bar, and the platforms over it (2026-12-02, by request: a couple to
   // jump onto, for the robpaaspoker.com/guy/play game). h: height of the top
@@ -987,10 +990,18 @@
   Stage.prototype.knock = function (s, by, power) {
     // One another screen runs: that screen takes the hit (hitFrom there).
     if (s.remote) { if (this.onRemoteHit) this.onRemoteHit(s, by, power); return; }
+    // Hit while climbing the wall (2026-12-02, his ask): off it, from the
+    // height they'd got to, away from the wall whichever way the hit came.
+    const offWall = s.climb ? s.climb.side : 0;
+    if (s.climb) {
+      s.air = s.climb.h || 0; s.climb = null;
+      // The move is spent: the computer's wait for the next starts now.
+      if (!s.ctrl) s.moveAt = Date.now() + this.moveEvery * (0.8 + rand() * 0.4);
+    }
     // Farther the bigger the hitter is than them.
     const ratio = clamp(by.big / s.big, 0.35, 4), sc = this.scale;
     const M = by.move && MOVE[by.move.name];
-    const dir = M && M.both ? ((s.x + s.bw / 2) >= (by.x + by.bw / 2) ? 1 : -1) : by.dir;
+    const dir = offWall ? -offWall : M && M.both ? ((s.x + s.bw / 2) >= (by.x + by.bw / 2) ? 1 : -1) : by.dir;
     const side = (M && M.side) || 1, upK = (M && M.up) || 1;
     // They turn to face the hitter and go backwards, flipping head over heels.
     s.dir = -dir;
@@ -1029,8 +1040,8 @@
     const was = s.move;
     s.move = { name: 'splash', hit: new Set() };
     for (const b of list) {
-      if (b === s || b.fly || b.drop || b.climb || b.ball || b.bench || b.dying || shielded(b)) continue;
-      if (Math.abs((b.air || 0) - (s.air || 0)) > R * 0.35) continue;
+      if (b === s || b.fly || b.drop || b.ball || b.bench || b.dying || shielded(b)) continue;
+      if (Math.abs(hOf(b) - (s.air || 0)) > R * 0.35) continue;
       if (Math.abs((b.x + b.bw / 2) - cx) < R + b.bw / 2) this.knock(b, s, MOVE.splash.power);
     }
     s.move = was;
@@ -1164,7 +1175,7 @@
     const r1 = v => Math.round(v * 10) / 10;
     const st = (shielded(s) ? 'G' : '') + (s.fly ? 'F' : '') + (s.down ? 'D' : '') + (s.ball ? 'B' : '') + (s.climb ? 'C' : '') +
       (s.dying ? 'X' : '') + (s.drop ? 'V' : '') + (N.hide ? 'H' : '');
-    return { k: s.key, z: s.size, x: r1(N.x), y: r1(N.y), a: r1(s.air || 0), d: N.d, r: Math.round(N.r),
+    return { k: s.key, z: s.size, x: r1(N.x), y: r1(N.y), a: r1(hOf(s)), d: N.d, r: Math.round(N.r),
       n: Math.round(N.n), f: N.f || 0, h: s.hp || 0, m: s.maxHp || 0, st,
       P: NET_P.map(n => Math.round(N.P[n] * 100) / 100) };
   };
@@ -1180,7 +1191,7 @@
   // mv, who} as onRemoteHit's caller sent it. False if it can't be hit now.
   Stage.prototype.hitFrom = function (key, by, power) {
     const s = this.figs.get(key);
-    if (!s || s.remote || !by || s.fly || s.drop || s.climb || s.ball || s.bench || s.dying || shielded(s)) return false;
+    if (!s || s.remote || !by || s.fly || s.drop || s.ball || s.bench || s.dying || shielded(s)) return false;
     const num = (v, d) => (isFinite(+v) ? +v : d);
     const proxy = { key: String(by.k || ''), big: clamp(num(by.big, s.big), 8, 600), size: clamp(num(by.size, s.size), 8, 600),
       dir: num(by.dir, 1) < 0 ? -1 : 1, x: num(by.x, s.x), bw: num(by.bw, s.bw),
@@ -1448,9 +1459,10 @@
           s.fxKind = o.fx;
           if (hitting) {
             for (const b of list) {
-              if (b === s || b.fly || b.drop || b.climb || b.ball || b.bench || b.dying || shielded(b) || s.move.hit.has(b)) continue;
+              if (b === s || b.fly || b.drop || b.ball || b.bench || b.dying || shielded(b) || s.move.hit.has(b)) continue;
               // Only someone at about their height (not on a platform overhead).
-              if (Math.abs((b.air || 0) - (s.air || 0)) > (D + b.big) * 0.75) continue;
+              // A climber counts: kicked off the wall (2026-12-02, his ask).
+              if (Math.abs(hOf(b) - (s.air || 0)) > (D + b.big) * 0.75) continue;
               const d = ((b.x + b.bw / 2) - (s.x + s.bw / 2)) * s.dir;
               if (d >= M.reach[0] * D - b.big * 0.25 && d <= M.reach[1] * D + b.big * 0.25) {
                 s.move.hit.add(b);
@@ -1583,7 +1595,8 @@
         }
         if (s.wallGo && (s.x <= lo || s.x >= hi)) {
           // At the wall: up it, about halfway (40-60% of the area's height),
-          // in 6 to 9 s whatever their size (half speed, 2026-12-02, by request).
+          // in 18 to 27 s whatever their size (half speed, then a third of
+          // that, 2026-12-02, by request: slow enough to be kicked off).
           s.x = clamp(s.x, lo, hi);
           // From where they are (2026-12-02, his report: set off on a rung or
           // in the air it started from the floor's count on top of their
@@ -1593,7 +1606,7 @@
           let top = room * (0.4 + rand() * 0.2);
           top = Math.min(Math.max(top, h0 + room * 0.1), Math.max(h0, room - 150));
           s.air = 0; s.vy = 0;
-          s.climb = { side: s.x <= lo ? -1 : 1, h: h0, top, speed: room * 0.5 / (6 + rand() * 3), slip: null };
+          s.climb = { side: s.x <= lo ? -1 : 1, h: h0, top, speed: room * 0.5 / (18 + rand() * 9), slip: null };
           s.wallGo = false; s.jumpT = -1; s.wave = false;
         }
         if (s.x < lo) { s.x = lo; s.dir = 1; }
