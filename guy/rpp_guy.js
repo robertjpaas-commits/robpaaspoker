@@ -377,6 +377,10 @@
      5 px of gold, then 2.5, now 1.5 px of grey. */
   .rpp-plat { position:absolute; height:1.5px; border-radius:1px; pointer-events:none;
     background:#9A9A9A; box-shadow:0 1px 3px rgba(0,0,0,.6); }
+  /* On the stream (drawPlatforms' ghost), a platform shows only while
+     someone stands on it (2026-12-02 late, his ask); the play page shows them all. */
+  .rpp-plat.ghost { opacity:0; transition:opacity .35s ease; }
+  .rpp-plat.ghost.lit { opacity:1; }
   `;
     document.head.appendChild(s);
   }
@@ -1106,6 +1110,21 @@
     return p ? (cx - p.left < p.right - cx ? -1 : 1) : s.dir;
   };
 
+  // Which of the area's platforms someone is standing on: a Set of their
+  // indices. Remote figures count too (their height comes from snapshots).
+  Stage.prototype.standing = function () {
+    const A = this.area, P = A.platforms || [], on = new Set();
+    for (const s of this.figs.values()) {
+      if (s.bench || s.dying || s.fly || s.ball || s.climb || s.drop || s.down) continue;
+      const air = s.air || 0;
+      if (air < 1) continue;
+      const cx = s.x + s.bw / 2;
+      const lo = s.x <= A.left + 12 ? A.left : cx, hi = s.x + s.bw >= A.right - 12 ? A.right : cx;
+      P.forEach((p, i) => { if (Math.abs(p.h - air) < 2 && hi >= p.left && lo <= p.right) on.add(i); });
+    }
+    return on;
+  };
+
   // ── across screens (robpaaspoker.com/guy/play, 2026-12-02) ────────────────
   // Each figure is run by one screen: the overlay runs the computer's (NPCs),
   // a player's browser runs theirs. The others draw it from snapshots, about
@@ -1597,11 +1616,12 @@
   };
 
   // The platforms of an area, drawn into layer (the same coordinates as the
-  // figures). Returns the elements, to show or hide.
-  function drawPlatforms(layer, area) {
+  // figures). Returns the elements, to show or hide. ghost: hidden until
+  // someone stands on one (Stage.standing, the caller lights them).
+  function drawPlatforms(layer, area, ghost) {
     css();
     return (area.platforms || []).map(p => {
-      const e = div('rpp-plat');
+      const e = div('rpp-plat' + (ghost ? ' ghost' : ''));
       e.style.left = p.left + 'px'; e.style.width = (p.right - p.left) + 'px';
       e.style.top = (area.ground - p.h) + 'px';
       layer.appendChild(e);
