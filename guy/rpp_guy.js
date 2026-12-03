@@ -112,7 +112,8 @@
       top: TOPS[l.top] ? l.top : 'none', topColor: col(l.topColor, old),
       pants: PANTS[l.pants] ? l.pants : 'none', pantsColor: col(l.pantsColor, 'blue'),
       shoes: SHOES[l.shoes] ? l.shoes : 'none', shoesColor: col(l.shoesColor, 'black'),
-      move: MOVES[l.move] ? l.move : l.move === 'doublejump' ? 'pound' : 'none' };
+      move: MOVES[l.move] ? l.move : l.move === 'doublejump' ? 'pound' : 'none',
+      style: STYLES[l.style] ? l.style : '' };
   }
   function shade(hex, f) {
     const n = parseInt(hex.slice(1), 16);
@@ -540,6 +541,17 @@
     const list = ['kick', 'spinkick', 'punch', 'uppercut', 'pound', 'slide', 'climb'];
     return list[(Math.imul(h, 2654435761) >>> 0) % list.length];
   }
+  // How the computer runs a guy (2026-12-02 late, his ask): timid runs away
+  // and climbs for the top, aggressive hunts, mixed swaps between the two
+  // every so often. Picked on /guy (Move tab); someone who never picked one
+  // gets one from their name, so it stays the same every stream.
+  const STYLES = { timid: 'Timid', aggressive: 'Aggressive', mixed: 'Mixed' };
+  function nameStyle(name) {
+    let h = 2166136261;
+    for (const ch of String(name || '?').toLowerCase()) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+    const list = Object.keys(STYLES);
+    return list[(Math.imul(h ^ 0x5bd1e995, 2246822519) >>> 0) % list.length];
+  }
   // A random face and outfit: the page's "Mix it up" and a new account's start.
   function randomLook() {
     const any = o => { const k = Object.keys(o); return k[Math.floor(rand() * k.length)]; };
@@ -548,7 +560,7 @@
     return { color: col(), text: '', skin: any(SKINS), eyes: any(EYES), brows: any(BROWS), mouth: any(MOUTHS),
       glasses: some(GLASSES, 0.6), beard: some(BEARDS, 0.6), scar: some(SCARS, 0.75), hair: any(HAIR), beardColor: any(HAIR),
       hat: some(HATS, 0.15), hatColor: col(), pants: some(PANTS, 0.3), pantsColor: col(),
-      shoes: some(SHOES, 0.2), shoesColor: col(), move: some(MOVES, 0) };
+      shoes: some(SHOES, 0.2), shoesColor: col(), move: some(MOVES, 0), style: any(STYLES) };
   }
   function faceSvg(look) {
     const sv = svgEl('svg', { viewBox: '0 0 100 100', width: '100%', height: '100%' });
@@ -588,6 +600,7 @@
     // A move they picked stays; none at all (or an old None) gets one.
     if (!person.dummy && !(raw && (MOVES[raw.move] || raw.move === 'doublejump')))
       look.move = nameMove(person.login || person.name);
+    if (!look.style) look.style = nameStyle(person.login || person.name);
     const vip = !!(person.crown || person.gem);
     const big = vip ? Math.round(size * 1.35) : Math.round(size);
     const bw = Math.round(big * BODY.wide), sw = Math.max(3, big * 0.085);
@@ -1100,19 +1113,25 @@
     }
     return true;
   };
+  // Speed points (extra.spd, 2026-12-02 late, his ask): each one runs 20%
+  // quicker and jumps 10% higher. _run: their run speed; _jumpH: their full
+  // jump (0 in an area without platform jumps).
+  const SPD_RUN = 0.2, SPD_JUMP = 0.1;
+  Stage.prototype._run = function (s) { return (this.area.runSpeed || 330) * this.scale * (1 + SPD_RUN * (s.spd || 0)); };
+  Stage.prototype._jumpH = function (s) { return (this.area.jumpH || 0) * (1 + SPD_JUMP * (s.spd || 0)); };
   // full: as high as a platform jump (ARENA.jumpH); otherwise the little hop.
   Stage.prototype._jump = function (s, full) {
-    const G = 2600 * this.scale, A = this.area;
+    const G = 2600 * this.scale, A = this.area, J = this._jumpH(s);
     // Where there's a jumpH, no jump goes higher (the idle hop included).
-    const h = A.jumpH ? (full ? A.jumpH : Math.min(A.jumpH, s.big * 1.3)) : s.big * 1.3;
+    const h = A.jumpH ? (full ? J : Math.min(J, s.big * 1.3)) : s.big * 1.3;
     s.vy = Math.sqrt(2 * G * h); s.air += 0.6;
   };
   // A platform over them that a full jump reaches.
   Stage.prototype._under = function (s) {
     const A = this.area, P = A.platforms;
     if (!P || !A.jumpH) return false;
-    const cx = s.x + s.bw / 2;
-    return P.some(p => cx >= p.left + 10 && cx <= p.right - 10 && p.h > s.air + 5 && p.h - s.air < A.jumpH - 10);
+    const cx = s.x + s.bw / 2, J = this._jumpH(s);
+    return P.some(p => cx >= p.left + 10 && cx <= p.right - 10 && p.h > s.air + 5 && p.h - s.air < J - 10);
   };
   // Whether the area has ladders up its walls (rungs at the wall, higher than
   // a jump): only then does a chase go up them.
@@ -1147,6 +1166,309 @@
     const cx = s.x + s.bw / 2;
     const p = (this.area.platforms || []).find(q => Math.abs(q.h - s.air) < 1 && cx >= q.left && cx <= q.right);
     return p ? (cx - p.left < p.right - cx ? -1 : 1) : s.dir;
+  };
+
+  // ── the computer's guys in fight mode (2026-12-02 late, his ask) ─────────
+  // They used to know only left and right: up on a platform they ran from
+  // (or after) whoever was nearest side to side, even someone far below, and
+  // ran off the end or stood flipping at the wall. Now the room is a set of
+  // surfaces (the floor and each platform) and a guy gets from one to the
+  // next by a jump (up, or across a gap) or by stepping off an end, steering
+  // in the air like a player. Where he can stand on a surface is a range of
+  // s.x (his left edge), so the wall-side rungs a wide guy stands on while
+  // pressed to the wall count. _plan finds the quickest way to every surface
+  // from where he is; _think picks where to go from his style (STYLES):
+  // aggressive hunts, timid runs and climbs for the top, mixed swaps between
+  // the two; _brain follows it a hop at a time.
+
+  // Whether platform p is under a guy whose left edge is at x (_floor's rule).
+  Stage.prototype._holds = function (x, bw, p) {
+    const A = this.area, cx = x + bw / 2;
+    const lo = x <= A.left + 12 ? A.left : cx, hi = x + bw >= A.right - 12 ? A.right : cx;
+    return hi >= p.left && lo <= p.right;
+  };
+  // The surfaces and the hops between them, for a guy bw wide. 0 is the
+  // floor. a..b: where his left edge can be to stand on it (a little in from
+  // the ends). to: hops, each {j, up, reach} (up: a jump; else a step off
+  // the end at one of offs).
+  Stage.prototype._surfs = function (s) {
+    const A = this.area, bw = s.bw, key = Math.round(bw) + ':' + (s.spd || 0);
+    if (this._navA !== A) { this._navA = A; this._navC = new Map(); }
+    let N = this._navC.get(key);
+    if (N) return N;
+    const lo = A.left + 10, hi = A.right - bw - 10;
+    N = [{ h: 0, a: lo, b: hi, p: null, to: [], offs: [] }];
+    for (const p of A.platforms || []) {
+      const m = Math.min(8, (p.right - p.left) / 4);
+      let a = Math.max(lo, p.left + m - bw / 2), b = Math.min(hi, p.right - m - bw / 2);
+      // Against a wall: pressed to it counts, and so does the stretch out
+      // from it while his middle is still over the rung.
+      if (this._holds(lo, bw, p)) { a = lo; b = p.left - bw / 2 <= lo + 2 ? Math.max(b, lo + 1) : lo + 1; }
+      if (this._holds(hi, bw, p)) { b = hi; a = p.right - bw / 2 >= hi - 2 ? Math.min(a, hi - 1) : hi - 1; }
+      if (a > b) continue;
+      // Where he drops off it: the first spot past either end where it no
+      // longer holds him (none at a wall), found by stepping out a pixel at
+      // a time (pressed to a wall, a wide guy is held well past the rung).
+      const offs = [];
+      for (const [from, dir] of [[a, -1], [b, 1]]) {
+        for (let x = from; x >= lo && x <= hi; x += dir) if (!this._holds(x, bw, p)) { offs.push(x + dir * 2); break; }
+      }
+      N.push({ h: p.h, a, b, p, to: [], offs });
+    }
+    const G = 2600 * this.scale, run = this._run(s), J = this._jumpH(s);
+    const v0 = Math.sqrt(2 * G * J);
+    const away = (x, T) => x < T.a ? T.a - x : x > T.b ? x - T.b : 0;
+    for (let i = 0; i < N.length; i++) {
+      const S = N[i];
+      for (let j = 0; j < N.length; j++) {
+        if (i === j) continue;
+        const T = N[j], dh = T.h - S.h;
+        if (dh > J - 6) continue;
+        if (dh >= -2) {
+          // A jump: the air time up to dh and back down to it, at a run.
+          const reach = run * (v0 + Math.sqrt(Math.max(0, v0 * v0 - 2 * G * Math.max(0, dh)))) / G;
+          if (Math.max(0, T.a - S.b, S.a - T.b) <= reach * 0.8) S.to.push({ j, up: true, reach });
+        } else {
+          const reach = run * Math.sqrt(2 * -dh / G);
+          const offs = S.offs.filter(x => away(x, T) <= reach * 0.85);
+          if (offs.length) S.to.push({ j, up: false, offs });
+        }
+      }
+    }
+    this._navC.set(key, N);
+    return N;
+  };
+  // Which surface someone is on (or over, in the air): an index into N.
+  Stage.prototype._surfOf = function (b, N) {
+    const h = this._floor(b, b.air || 0);
+    if (h < 0.5) return 0;
+    for (let k = 1; k < N.length; k++) if (Math.abs(N[k].h - h) < 1 && this._holds(b.x, b.bw, N[k].p)) return k;
+    let best = 0, bd = Infinity;
+    for (let k = 1; k < N.length; k++) {
+      if (Math.abs(N[k].h - h) >= 1) continue;
+      const d = Math.abs((N[k].a + N[k].b) / 2 - b.x);
+      if (d < bd) { bd = d; best = k; }
+    }
+    return best;
+  };
+  // Every surface holding s up (or under him, in the air): a wide guy at a
+  // wall can be on a rung and a platform at the same height at once.
+  Stage.prototype._holding = function (s, N) {
+    const h = this._floor(s, s.air || 0), on = [];
+    if (h < 0.5) return [0];
+    for (let k = 1; k < N.length; k++) if (Math.abs(N[k].h - h) < 1 && this._holds(s.x, s.bw, N[k].p)) on.push(k);
+    return on.length ? on : [this._surfOf(s, N)];
+  };
+  // The quickest way (in seconds) from where s stands (on the surfaces
+  // froms) to every surface: cost, where he lands on it (pos), the surface
+  // the route starts from (src) and its first hop (first).
+  Stage.prototype._plan = function (s, N, froms, t) {
+    const n = N.length, run = this._run(s);
+    const cost = new Array(n).fill(Infinity), pos = new Array(n), first = new Array(n).fill(-1), src = new Array(n).fill(-1);
+    const done = new Uint8Array(n);
+    for (const f of froms) { cost[f] = 0; pos[f] = s.x; first[f] = f; src[f] = f; }
+    const bad = s.navBad || {};
+    for (;;) {
+      let i = -1, bc = Infinity;
+      for (let k = 0; k < n; k++) if (!done[k] && cost[k] < bc) { bc = cost[k]; i = k; }
+      if (i < 0) break;
+      done[i] = 1;
+      const S = N[i], x0 = pos[i];
+      for (const e of S.to) {
+        if (done[e.j] || (bad[i + '>' + e.j] || 0) > t) continue;
+        const T = N[e.j];
+        let take;
+        if (e.up) take = clamp(clamp(x0, T.a, T.b), S.a, S.b);
+        else take = e.offs.reduce((m, x) => Math.abs(x - x0) < Math.abs(m - x0) ? x : m, e.offs[0]);
+        const land = clamp(take, T.a, T.b);
+        const c = bc + (Math.abs(take - x0) + Math.abs(land - take)) / run + 0.35;
+        if (c < cost[e.j]) { cost[e.j] = c; pos[e.j] = land; src[e.j] = src[i]; first[e.j] = src[i] === i ? e.j : first[i]; }
+      }
+    }
+    return { cost, pos, first, src };
+  };
+  // Someone a guy can go after: on his feet and hittable.
+  const fair = b => !(b.fly || b.drop || b.down || b.climb || b.ball || b.bench || b.dying || b.dead || shielded(b));
+  // Where to go now: s.goal {k: surface, x, why} and s.mode.
+  Stage.prototype._think = function (s, t, list) {
+    const N = this._surfs(s), on = this._holding(s, N), S = on[0], plan = this._plan(s, N, on, t);
+    const D = s.big, run = this._run(s);
+    s.navS = on.join(','); s.thinkAt = t + 250 + rand() * 200;
+    const style = s.fig.look.style || 'mixed';
+    if (style === 'mixed' && t > (s.moodUntil || 0)) {
+      s.mood = rand() < 0.5 ? 'hunt' : 'flee'; s.moodUntil = t + 6000 + rand() * 8000;
+    }
+    const mode = style === 'aggressive' ? 'hunt' : style === 'timid' ? 'flee' : s.mood;
+    // Hunting: the one quickest to reach, a player before the computer's
+    // own (by a bit), and the same one as before unless another is much nearer.
+    if (mode === 'hunt') {
+      let prey = null, pc = Infinity, cur = Infinity;
+      for (const b of list) {
+        if (b === s || !fair(b)) continue;
+        const k = this._surfOf(b, N);
+        if (!isFinite(plan.cost[k])) continue;
+        let c = plan.cost[k] + Math.abs(b.x - plan.pos[k]) / run;
+        if (b.ctrl || b.src === 'play') c *= 0.7;
+        if (b === s.prey) cur = c;
+        if (c < pc) { pc = c; prey = b; }
+      }
+      if (s.prey && prey !== s.prey && cur < pc * 1.4 + 0.3) prey = s.prey;
+      if (prey) {
+        s.prey = prey; s.mode = 'hunt';
+        const k = this._surfOf(prey, N), T = N[k];
+        // Loaded: right up to them. Not: stay close, a step off their side.
+        const side = s.x + s.bw / 2 < prey.x + prey.bw / 2 ? -1 : 1;
+        const loaded = t > s.moveAt;
+        const gx = loaded ? prey.x + prey.bw / 2 - s.bw / 2 : prey.x + side * (prey.bw / 2 + s.bw / 2 + D * 0.2);
+        s.goal = { k, x: clamp(gx, T.a, T.b), plan };
+        return;
+      }
+      s.prey = null;
+    } else s.prey = null;
+    // Running away: from anyone close (height counts), to the surface
+    // farthest from them that's quick to get to; timid ones like it high.
+    const threats = [];
+    if (mode === 'flee') {
+      const cx = s.x + s.bw / 2, h = N[S].h;
+      for (const b of list) {
+        if (b === s || b.bench || b.dying || b.dead || b.down || b.fly) continue;
+        const bh = b.climb ? hOf(b) : this._floor(b, b.air || 0), d = Math.hypot(b.x + b.bw / 2 - cx, (bh - h) * 1.3);
+        if (d < 7 * Math.max(D, b.big || D)) threats.push({ x: b.x + b.bw / 2, h: bh });
+      }
+    }
+    if (threats.length) {
+      s.mode = 'flee';
+      let best = null, bs = -Infinity;
+      const keep = s.goal && s.goal.why === 'flee' && t < s.goal.until ? s.goal : null;
+      for (let k = 0; k < N.length; k++) {
+        if (!isFinite(plan.cost[k]) || plan.cost[k] > 25) continue;
+        const T = N[k];
+        for (const x of [T.a, T.b]) {
+          const safe = Math.min(...threats.map(th => Math.hypot(x + s.bw / 2 - th.x, (T.h - th.h) * 1.3)));
+          const sc = safe + (style === 'timid' ? 0.5 : 0.1) * T.h - (style === 'timid' ? 60 : 120) * plan.cost[k] + (keep && keep.k === k ? 80 : 0);
+          if (sc > bs) { bs = sc; best = { k, x }; }
+        }
+      }
+      if (best) { s.goal = { k: best.k, x: best.x, why: 'flee', until: t + 1500, plan }; return; }
+    }
+    // Nobody to run from or after: wander. Timid ones head for the top and
+    // pace about up there; the rest jump about, now and then right up top.
+    s.mode = 'wander';
+    const W = s.goal && s.goal.why === 'wander' && t < s.goal.until && isFinite(plan.cost[s.goal.k]) ? s.goal : null;
+    if (W) { W.plan = plan; return; }
+    const top = Math.max(...N.map(q => q.h)), tops = [];
+    const near = [];
+    N.forEach((q, k) => { if (!isFinite(plan.cost[k])) return; if (q.h === top) tops.push(k); if (plan.cost[k] < 6) near.push(k); });
+    const r = rand();
+    let k = S;
+    if (style === 'timid' ? r < 0.85 : r < 0.25) k = tops.length ? tops[Math.floor(rand() * tops.length)] : S;
+    else if (r < (style === 'timid' ? 0.95 : 0.6) && near.length) k = near[Math.floor(rand() * near.length)];
+    const T = N[k];
+    s.goal = { k, x: T.a + rand() * (T.b - T.a), why: 'wander', until: t + 8000 + rand() * 10000, plan };
+  };
+  // One frame of a computer-run guy in fight mode: think, use the move if
+  // it's loaded and someone's in reach, then run, jump or step off along the
+  // route. Returns {P, lift, flow} like _drive.
+  Stage.prototype._brain = function (s, t, dt, lo, hi, G, list) {
+    const A = this.area, D = s.big, run = this._run(s);
+    const N = this._surfs(s);
+    const air = this._airborne(s);
+    const mv = s.fig.look.move, M = MOVE[mv], loaded = !!M && mv !== 'none' && t > s.moveAt;
+    if (!air) {
+      s.navAir = null;
+      if (t > (s.thinkAt || 0) || this._holding(s, N).join(',') !== s.navS || !s.goal) this._think(s, t, list);
+      // The move: the cannonball when there's someone to hunt or run from
+      // (not while just wandering); the fetal position with someone close;
+      // the rest at anyone in reach (who stops for it, so it can't walk out
+      // of reach during the wind-up).
+      if (loaded) {
+        if (M.wall) { if (s.mode !== 'wander') { this.play(s.key, mv); return null; } }
+        else if (M.calm) { if (this._nearest(s, BLAST * D * 0.5, BLAST * D * 0.3)) { this.play(s.key, mv); return null; } }
+        else {
+          const tg = this._nearest(s, M.go * D + (s.bw / 2) * 0.2, D * 1.5);
+          if (tg && (s.mode !== 'wander' || tg === s.prey)) {
+            s.dir = (tg.x + tg.bw / 2) >= (s.x + s.bw / 2) ? 1 : -1;
+            tg.pauseUntil = Math.max(tg.pauseUntil || 0, t + M.ms * M.hit[1] + 150); tg.wave = false;
+            this.play(s.key, mv);
+            return null;
+          }
+        }
+      }
+    }
+    // S: the surface his route starts from (-1: no goal).
+    const g = s.goal, S = !g ? -1 : g.plan.cost[g.k] === 0 ? g.k : g.plan.src[g.k];
+    let vx = 0, jump = false;
+    if (air) {
+      // In the air: steer for the surface he's hopping to (a drop first
+      // carries on off the end, or he'd land back where he stepped off).
+      const H = s.navAir, T = H && N[H.to];
+      if (T) {
+        if (H.drop && s.air > H.h - 6) vx = H.dir * run;
+        else {
+          const aim = T.a <= lo + 0.5 && s.x < T.a + 20 ? lo - 50 : T.b >= hi - 0.5 && s.x > T.b - 20 ? hi + 50
+            : clamp(s.x, Math.min(T.a + 3, (T.a + T.b) / 2), Math.max(T.b - 3, (T.a + T.b) / 2));
+          vx = clamp((aim - s.x) * 8, -run, run);
+        }
+      } else vx = s.navVx || 0;
+    } else if (g && g.k === S) {
+      // Where he wants to be: go there and stand (wandering: stroll, with
+      // the odd stop and wave).
+      s.navEdge = null;
+      const T = N[g.k], gx = clamp(g.x, T.a, T.b), dx = gx - s.x;
+      const pace = s.mode === 'hunt' ? 0.8 * run : s.mode === 'flee' ? 0.9 * run : s.speed * (1 + SPD_RUN * (s.spd || 0));
+      if (t < s.pauseUntil) vx = 0;
+      else if (Math.abs(dx) > 3) vx = Math.sign(dx) * Math.min(pace, Math.abs(dx) * 10);
+      else if (s.mode === 'wander' && rand() < dt * 0.5) {
+        s.pauseUntil = t + 2000 + rand() * 5000;
+        s.wave = rand() < 0.4; s.waveUntil = t + 1500 + rand() * 1500;
+        g.until = Math.min(g.until, t + 2000 + rand() * 6000);
+      }
+      // Facing whoever he's after, standing near them.
+      if (!vx && s.prey) s.dir = s.prey.x > s.x ? 1 : -1;
+      if (s.mode === 'wander' && !vx && t > s.jumpAt) { jump = 'hop'; s.jumpAt = t + 3000 + rand() * 7000; }
+    } else if (g) {
+      // On the way: the next hop of the route.
+      const k = g.plan.first[g.k], e = k >= 0 && N[S].to.find(q => q.j === k);
+      const edge = S + '>' + k;
+      if (s.navEdge !== edge) { s.navEdge = edge; s.navEdgeT = t; }
+      if (!e) { s.thinkAt = 0; }
+      else if (t - s.navEdgeT > 5000) {
+        // Stuck at this hop: leave it out of his routes for a while.
+        (s.navBad || (s.navBad = {}))[edge] = t + 15000; s.thinkAt = 0; s.navEdge = null;
+      } else {
+        const T = N[k], Sx = N[S];
+        if (e.up) {
+          const left = s.x < T.a ? T.a - s.x : s.x > T.b ? s.x - T.b : 0;
+          const take = clamp(clamp(s.x, T.a, T.b), Sx.a, Sx.b);
+          if (left <= e.reach * 0.7 || Math.abs(take - s.x) < 2) {
+            jump = 'up'; vx = Math.sign(clamp(s.x, T.a, T.b) - s.x) * run;
+          } else vx = Math.sign(take - s.x) * run;
+          s.navAir = { to: k, drop: false, h: Sx.h };
+        } else {
+          const off = e.offs.reduce((m, x) => Math.abs(x - s.x) < Math.abs(m - s.x) ? x : m, e.offs[0]);
+          const dir = off < s.x ? -1 : 1;
+          vx = dir * run;
+          s.navAir = { to: k, drop: true, dir, h: Sx.h };
+        }
+      }
+    }
+    if (vx) s.dir = vx > 0 ? 1 : -1;
+    s.navVx = vx;
+    s.x += vx * dt;
+    // At a wall: stopped there, facing the way he means to go (no turning
+    // round, which used to pull a climber off the ladder).
+    if (s.x < lo) s.x = lo;
+    if (s.x > hi) s.x = hi;
+    if (jump && !air) this._jump(s, jump === 'up' || (this._under(s) && rand() < 0.5));
+    const sp = Math.abs(vx);
+    s.phase += dt * sp / D * Math.PI * 2 * 0.5;
+    s.act += ((sp > 5 ? Math.min(1, sp / s.speed) : 0) - s.act) * Math.min(1, dt * 8);
+    let P = mix(idlePose(t, s.wave && t < (s.waveUntil || 0)), runPose(s.phase), s.act);
+    let lift = s.act * Math.abs(Math.sin(s.phase)) * D * 0.05;
+    const inAir = this._fall(s, dt, G);
+    if (inAir) { P = mix(P, JUMP, 0.85); lift = 0; }
+    s.fxKind = null;
+    return { P, lift, flow: s.act };
   };
 
   // Which of the area's platforms someone is standing on: a Set of their
@@ -1261,7 +1583,7 @@
       I.atk = false;
       if (t >= s.moveAt && MOVE[mv]) { s.moveAt = t + this.moveEvery; this.play(s.key, mv); }
     }
-    const speed = (this.area.runSpeed || 330) * this.scale;
+    const speed = this._run(s);
     if (want) s.dir = want;
     const rate = want ? (onFeet ? 12 : 4) : (onFeet ? 9 : 0.3);
     s.mvx = (s.mvx || 0) + (want * speed - (s.mvx || 0)) * Math.min(1, dt * rate);
@@ -1487,6 +1809,13 @@
         const r = this._drive(s, t, dt, lo, hi, G);
         P = r.P; lift = r.lift; flow = r.flow;
       }
+      if (!P && this.fight && !s.ctrl && !s.wallGo) {
+        // The computer's guy, platforms and all (_brain); null: he has just
+        // started his move (the cannonball's run to the wall goes below).
+        const r = this._brain(s, t, dt, lo, hi, G, list);
+        if (r) { P = r.P; lift = r.lift; flow = r.flow; }
+        else if (!s.wallGo) { P = idlePose(t, false); flow = 0; }
+      }
       if (!P) {
         // Running along the ground: the odd stop (sometimes with a wave), the
         // odd jump with arms up, a turn at either end, and the move now and then.
@@ -1578,7 +1907,7 @@
         // wallGo: off to a wall to climb it, a bit quicker and no stops. A
         // player's guy goes at 1.5x their own run (same night, his ask: it was
         // the computer's walk x 2.2, a third of that).
-        const wallPace = s.ctrl ? 1.5 * (A.runSpeed || 330) * this.scale / s.speed : 2.2;
+        const wallPace = s.ctrl ? 1.5 * this._run(s) / s.speed : 2.2 * (1 + SPD_RUN * (s.spd || 0));
         const keen = s.chase || s.wallGo || flee;
         const moving = (s.chase || s.wallGo) ? true : t > s.pauseUntil;
         if (moving) {
@@ -1700,6 +2029,6 @@
   }
 
   root.RPPGuy = { BODY, LEGS, COLORS, SKINS, HEADS, HAIR, EYES, BROWS, MOUTHS, GLASSES, BEARDS, SCARS, HATS, TOPS, PANTS,
-    SHOES, MOVES, MOVE, HEAD, ARENA, sanitize, create, Stage, faceSvg, nameFace, nameMove, randomLook, drawPlatforms,
+    SHOES, MOVES, STYLES, MOVE, HEAD, ARENA, sanitize, create, Stage, faceSvg, nameFace, nameMove, nameStyle, randomLook, drawPlatforms,
     poses: { runPose, idlePose, flyPose, mix, JUMP }, movePose };
 })(window);

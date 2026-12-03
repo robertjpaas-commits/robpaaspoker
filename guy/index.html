@@ -326,6 +326,8 @@
             <div class="row"><div class="row-label">Move</div><div class="chips" id="g-move"></div>
               <p class="row-note">On stream it loads every 5 seconds, and yours goes after the nearest guy to use it. Anyone it hits goes flying.</p></div>
             <div class="row"><div class="row-label"></div><div><button class="secondary" type="button" id="try">Try the move</button></div></div>
+            <div class="row"><div class="row-label">Fighting style</div><div class="chips" id="g-style"></div>
+              <p class="row-note">How your guy plays when nobody's controlling it. Timid runs away and climbs for the top, Aggressive hunts, Mixed switches between the two.</p></div>
           </div>
 
           <div class="save-row">
@@ -337,7 +339,7 @@
 
   </div>
 
-  <script src="rpp_guy.js?v=28"></script>
+  <script src="rpp_guy.js?v=29"></script>
   <script>
     (function () {
       var API = "https://guys.robpaaspoker.com";
@@ -536,6 +538,8 @@
         // No move (or an old None): the one the stream gives them from their
         // name, so they start with a move (2026-12-02, by request).
         if (look.move === "none") look.move = G.nameMove(me.login);
+        // The same for the fighting style (2026-12-02 late).
+        if (!look.style) look.style = G.nameStyle(me.login);
         saved = JSON.stringify(look);
         var fresh = look.auto;
         // Never made a face: their Twitch picture (by request), a random
@@ -677,7 +681,7 @@
         Object.keys(G.COLORS).forEach(function (k) { chip(group, k, G.COLORS[k][0], G.COLORS[k][1]); });
       }
       var GROUPS = ["head", "skin", "eyes", "brows", "mouth", "glasses", "beard", "hair", "beardColor", "scar", "color", "text",
-        "hat", "hatColor", "pants", "pantsColor", "shoes", "shoesColor", "move"];
+        "hat", "hatColor", "pants", "pantsColor", "shoes", "shoesColor", "move", "style"];
       function buildChoices() {
         GROUPS.forEach(function (g) { $("g-" + g).textContent = ""; });
         Object.keys(G.HEADS).forEach(function (k) { chip("head", k, G.HEADS[k]); });
@@ -698,6 +702,7 @@
         Object.keys(G.SHOES).forEach(function (k) { chip("shoes", k, G.SHOES[k]); });
         swatches("shoesColor");
         Object.keys(G.MOVES).forEach(function (k) { chip("move", k, G.MOVES[k]); });
+        Object.keys(G.STYLES).forEach(function (k) { chip("style", k, G.STYLES[k]); });
         GROUPS.forEach(press);
         showRows();
         refreshFaces();
