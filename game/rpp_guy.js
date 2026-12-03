@@ -2145,17 +2145,18 @@
           // again after he watched it; then, his ask, the very first speed
           // (2026-12-02, before any slowing: half the room in 3-4.5 s), keeping
           // the quarter height: about 1.5 to 2.3 s. Then 20% slower than that
-          // (his ask): about 1.9 to 2.8 s.
+          // (his ask): about 1.9 to 2.8 s. Then 4 s flat, whatever the height
+          // (CLIMB_S, his ask).
           s.x = clamp(s.x, lo, hi);
           // From where they are (2026-12-02, his report: set off on a rung or
           // in the air it started from the floor's count on top of their
           // height, shot up and lost its place): the climb takes over their
           // height, and goes at least a bit higher, never past the room.
-          const room = A.ground - (A.top || 0), h0 = s.air || 0;
+          const room = A.ground - (A.top || 0), h0 = s.air || 0, CLIMB_S = 4;
           let top = room * (0.22 + rand() * 0.06);
           top = Math.min(Math.max(top, h0 + room * 0.1), Math.max(h0, room - 150));
           s.air = 0; s.vy = 0;
-          s.climb = { side: s.x <= lo ? -1 : 1, h: h0, top, speed: room * 0.4 / (3 + rand() * 1.5), slip: null };
+          s.climb = { side: s.x <= lo ? -1 : 1, h: h0, top, speed: (top - h0) / CLIMB_S, slip: null };
           s.wallGo = false; s.jumpT = -1; s.wave = false;
         }
         if (s.x < lo) { s.x = lo; s.dir = 1; }
