@@ -177,7 +177,7 @@
     // guy heights, no damage to itself). calm: goes off wherever it is.
     fetal:      { ms: 2000, hit: [2, 2],       reach: [0, 0],      power: 0,   go: 0, calm: true },
     // Wall cannonball (2026-12-02, by request; the key stays "climb", saved
-    // looks use it): runs to the nearer side wall, climbs it about halfway,
+    // looks use it): runs to the nearer side wall, climbs a quarter of the way up,
     // kicks off it, tucks into a spinning ball and lands with a splash that
     // knocks everyone within BALL_R guy heights flying (it cost the
     // cannonballer 1 health until 2026-12-02 late; no longer, his ask). Stage runs it (wallGo, climb, ball), not movePose.
@@ -2135,17 +2135,19 @@
           // in about 26 to 39 s whatever their size (half speed, then a third
           // of that, 2026-12-02, by request: slow enough to be kicked off; half
           // that again 2026-12-03, then 70% of the 2026-12-02 speed the same
-          // night, his ask: half was "far too slow").
+          // night, his ask: half was "far too slow"). Then a quarter of the way
+          // up (22-28%) at half as fast again as that, about 9 to 13 s
+          // (2026-12-03, his ask: "almost never going to happen").
           s.x = clamp(s.x, lo, hi);
           // From where they are (2026-12-02, his report: set off on a rung or
           // in the air it started from the floor's count on top of their
           // height, shot up and lost its place): the climb takes over their
           // height, and goes at least a bit higher, never past the room.
           const room = A.ground - (A.top || 0), h0 = s.air || 0;
-          let top = room * (0.4 + rand() * 0.2);
+          let top = room * (0.22 + rand() * 0.06);
           top = Math.min(Math.max(top, h0 + room * 0.1), Math.max(h0, room - 150));
           s.air = 0; s.vy = 0;
-          s.climb = { side: s.x <= lo ? -1 : 1, h: h0, top, speed: room * 0.35 / (18 + rand() * 9), slip: null };
+          s.climb = { side: s.x <= lo ? -1 : 1, h: h0, top, speed: room * 0.5 / (18 + rand() * 9), slip: null };
           s.wallGo = false; s.jumpT = -1; s.wave = false;
         }
         if (s.x < lo) { s.x = lo; s.dir = 1; }
