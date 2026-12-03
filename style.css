@@ -851,3 +851,96 @@ section + section {
   white-space: nowrap;
   border: 0;
 }
+
+/* ---------- home: the stream game (2026-12-02, by request) ---------- */
+
+/* Top of the home page: a black box with the stream's guys fighting on
+   platforms (guy/rpp_guy.js, fight mode) behind a big gold Play button; the
+   whole box opens guy/play/. A game door, so like /guy's Play button it
+   breaks DESIGN.md on purpose: gradient, glow and motion live only here. */
+.arcade {
+  position: relative;
+  display: block;
+  height: 380px;
+  margin: 28px 0 48px;
+  background: #000;
+  border: 1px solid #3a2f18;
+  border-radius: 6px;
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color .2s ease-out, box-shadow .2s ease-out;
+}
+.arcade:hover { border-color: #9a7c3c; box-shadow: 0 0 0 1px #9a7c3c, 0 0 40px rgba(201, 168, 76, .18); }
+.arcade:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+.arcade-stage { position: absolute; inset: 0; z-index: 1; font-family: var(--font-body); }
+/* The floor: the stream's bar, a gold edge with the black band under it. */
+.arcade::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 26px; z-index: 0;
+  background: #070605; border-top: 1px solid #6b5220;
+}
+.arcade .rpp-plat { height: 3px; background: #c9a84c; box-shadow: 0 0 8px rgba(201, 168, 76, .45); }
+
+.arcade-copy {
+  position: absolute; left: 0; right: 0; top: 30px; z-index: 5;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  pointer-events: none;
+}
+.arcade-eyebrow {
+  font: 600 12px var(--font-body); letter-spacing: .2em; text-transform: uppercase; color: var(--gold);
+}
+.arcade-title {
+  margin: 8px 0 20px;
+  font-family: var(--font-display); font-size: 44px; font-weight: 700; line-height: 1;
+  color: var(--ink); text-shadow: 0 2px 12px #000;
+}
+.arcade-btn {
+  position: relative; overflow: hidden; display: inline-flex;
+  padding: 14px 76px 12px; border-radius: 14px; color: #1a1408;
+  background: linear-gradient(180deg, #ffe9a8 0%, #e8c766 38%, #c9a84c 70%, #a8873a 100%);
+  border: 2px solid #fff0c2;
+  box-shadow: 0 7px 0 #6b5220, 0 14px 30px rgba(0, 0, 0, .7), 0 0 34px rgba(255, 210, 110, .45);
+  animation: arcade-float 2.6s ease-in-out infinite;
+  transition: transform .12s ease-out, box-shadow .12s ease-out, filter .12s ease-out;
+}
+/* A ring pulses out of the button. */
+.arcade-btn::before {
+  content: ""; position: absolute; inset: -2px; border-radius: 14px; border: 3px solid #ffd77a;
+  animation: arcade-ring 2.2s ease-out infinite;
+}
+.arcade:hover .arcade-btn { animation-play-state: paused; transform: translateY(-4px) scale(1.06); filter: brightness(1.08);
+  box-shadow: 0 11px 0 #6b5220, 0 20px 36px rgba(0, 0, 0, .7), 0 0 56px rgba(255, 210, 110, .75); }
+.arcade:active .arcade-btn { transform: translateY(6px) scale(.98); filter: brightness(.97);
+  box-shadow: 0 1px 0 #6b5220, 0 6px 14px rgba(0, 0, 0, .7), 0 0 24px rgba(255, 210, 110, .4); }
+.arcade-btn-word {
+  position: relative; z-index: 1; font: 700 54px/1 var(--font-figure); letter-spacing: .18em; padding-left: .18em;
+  text-transform: uppercase; text-shadow: 0 1px 0 rgba(255, 245, 210, .7);
+}
+.arcade-btn-shine {
+  position: absolute; top: -20%; bottom: -20%; left: -40%; width: 30%; z-index: 0;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .75), rgba(255, 255, 255, 0));
+  transform: skewX(-20deg); animation: arcade-shine 3.2s ease-in-out infinite;
+}
+.arcade-sub {
+  margin-top: 22px; font: 600 13px var(--font-body); letter-spacing: .08em; color: var(--ink-muted);
+  text-shadow: 0 1px 6px #000;
+}
+.arcade:hover .arcade-sub { color: var(--ink); }
+@keyframes arcade-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes arcade-ring { 0% { transform: scale(1); opacity: .85; } 70%, 100% { transform: scale(1.22, 1.5); opacity: 0; } }
+@keyframes arcade-shine { 0%, 55% { left: -40%; } 85%, 100% { left: 120%; } }
+@media (prefers-reduced-motion: reduce) {
+  .arcade-btn, .arcade-btn-shine { animation: none; }
+  .arcade-btn::before, .arcade-btn-shine { display: none; }
+}
+@media (max-width: 560px) {
+  .arcade { height: 400px; margin-top: 20px; margin-bottom: 32px; }
+  .arcade-copy { padding: 0 12px; }
+  .arcade-copy { top: 22px; }
+  .arcade-title { font-size: 34px; margin-bottom: 16px; }
+  .arcade-btn { padding: 11px 52px 9px; }
+  .arcade-btn-word { font-size: 42px; }
+  .arcade-sub { margin-top: 18px; padding: 0 20px; font-size: 12px; }
+}

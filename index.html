@@ -17,7 +17,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="favicon.png">
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=41">
+  <link rel="stylesheet" href="style.css?v=42">
   <!-- Who Rob is, for search engines and AI tools: the same Person as about/. -->
   <script type="application/ld+json">
   {
@@ -95,6 +95,24 @@
     <!-- prerender:summary -->
     <p class="visually-hidden">Rob Paas (RobPaasPoker) is a professional online tournament poker player and Twitch streamer based in London, Ontario, Canada. His 2026 goal is $100,000 in poker profit: so far +$120,185, $29K ahead of pace, over 156 days and 1,376.6 hours played. Updated <time datetime="2026-12-01">December 1, 2026</time>.</p>
     <!-- /prerender:summary -->
+
+    <!-- ── The stream game (2026-12-02, by request): top of the page, on black,
+         the guys fighting on platforms behind a big Play button. The whole box
+         opens guy/play/. Replaces the "Stream Character Creator" row that sat
+         in the link list at the bottom. A game door, so like /guy's own Play
+         button it breaks DESIGN.md on purpose (glow, gradient, motion). ── -->
+    <a class="arcade" href="guy/play/" aria-label="Play the stream game: run your guy live on stream">
+      <div class="arcade-stage" id="arcade-stage" aria-hidden="true"></div>
+      <div class="arcade-copy">
+        <div class="arcade-eyebrow">The stream game</div>
+        <div class="arcade-title">Jump in the fight</div>
+        <span class="arcade-btn">
+          <span class="arcade-btn-shine" aria-hidden="true"></span>
+          <span class="arcade-btn-word">Play</span>
+        </span>
+        <div class="arcade-sub">Run your guy on the platformer live on my stream</div>
+      </div>
+    </a>
 
     <!-- ── Shorts from the stream: muted loops that play while on screen ── -->
     <section class="card clips reveal" aria-labelledby="clips-title">
@@ -175,10 +193,6 @@
       <a class="card cta-card suit-diamond" href="app/">
         <div class="cta-title">Poker Software</div>
         <div class="cta-sub">My table tiler, HUD and hand tracker for Windows &rarr;</div>
-      </a>
-      <a class="card cta-card suit-heart" href="guy/">
-        <div class="cta-title">Stream Character Creator</div>
-        <div class="cta-sub">Subs: build the stick figure that fights on my stream &rarr;</div>
       </a>
     </section>
 
@@ -693,6 +707,92 @@
       .then((r) => r.json())
       .then((d) => renderSession(d.session))
       .catch(() => {});
+  </script>
+
+  <!-- The stream game's fighting guys (the box at the top). rpp_guy.js is the
+       overlay's own figure code, so they look and fight as they do on stream. -->
+  <script src="guy/rpp_guy.js?v=30"></script>
+  <script>
+    (function () {
+      var G = window.RPPGuy, box = document.getElementById("arcade-stage");
+      if (!G || !box) return;
+      var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var cast = [
+        { skin: "tan", eyes: "dots", glasses: "shades", mouth: "smirk", color: "red", hat: "cowboy", hatColor: "black",
+          pants: "pants", pantsColor: "blue", shoes: "boots", shoesColor: "black", move: "punch", style: "aggressive" },
+        { skin: "peach", eyes: "happy", mouth: "grin", color: "teal", hat: "propeller", hatColor: "red",
+          shoes: "sneakers", shoesColor: "white", move: "spinkick", style: "mixed" },
+        { skin: "brown", eyes: "dots", brows: "angry", mouth: "frown", beard: "beard", hair: "black", scar: "eye", color: "purple",
+          hat: "viking", hatColor: "gold", pants: "shorts", pantsColor: "black", move: "pound", style: "aggressive" },
+        { skin: "deep", eyes: "wink", mouth: "smile", beard: "mustache", hair: "black", color: "gold", hat: "santa", hatColor: "red",
+          pants: "pants", pantsColor: "green", shoes: "sneakers", shoesColor: "red", move: "uppercut", style: "mixed" },
+        { skin: "peach", eyes: "hearts", mouth: "tongue", hair: "ginger", color: "pink", hat: "catears",
+          hatColor: "pink", shoes: "boots", shoesColor: "white", move: "slide", style: "aggressive" },
+        { skin: "tan", eyes: "dots", brows: "angry", mouth: "grin", hair: "brown", color: "blue", hat: "beanie", hatColor: "gold",
+          pants: "pants", pantsColor: "black", shoes: "sneakers", shoesColor: "black", move: "kick", style: "mixed" },
+      ];
+      var stage = null, run = 0, width = 0, H = 52;
+      // A knocked-out guy drops back in from the top a moment later.
+      function join(i, drop) {
+        var s = stage.add("g" + i, { name: "" }, H * (0.85 + (i % 3) * 0.15), cast[i], { maxHp: 3, drop: drop });
+        s.moveAt = Date.now() + 800 + i * 700;
+        return s;
+      }
+      function build() {
+        width = box.clientWidth;
+        var w = width, h = box.clientHeight;
+        H = w < 560 ? 44 : 52;
+        var k = H / 52;
+        box.textContent = "";
+        // Two low platforms inside, a higher one at each side, clear of the words.
+        var pw = Math.round(90 * k), lo = Math.round(66 * k), hi = Math.round(132 * k);
+        var at = w < 560 ? [[0.14, lo], [0.86, lo]] : [[0.09, hi], [0.25, lo], [0.75, lo], [0.91, hi]];
+        var area = { left: 0, right: w, ground: h - 26, top: 0, W: w, H: h, jumpH: Math.round(96 * k), runSpeed: 300,
+          platforms: at.map(function (p) { var c = Math.round(w * p[0]); return { left: c - pw / 2, right: c + pw / 2, h: p[1] }; }) };
+        G.drawPlatforms(box, area);
+        stage = new G.Stage(box, area, { place: "bar", moveEvery: 3500, fight: true, scale: H / 88,
+          onDie: function (s) {
+            var key = s.key, i = +key.slice(1), mine = stage;
+            mine.remove(key);
+            setTimeout(function () { if (stage === mine && !mine.figs.has(key)) join(i, 0); }, 1500);
+          } });
+        var n = w < 560 ? 4 : cast.length;
+        for (var i = 0; i < n; i++) { var s = join(i); s.x = (w - 60) * (i + 0.5) / n; }
+        stage.tick();
+        go();
+      }
+      // Runs only while the box is on screen, and not at all with reduced motion.
+      var seen = true;
+      function go() {
+        if (still || !seen) return;
+        var id = ++run;
+        stage.last = performance.now();
+        (function step() {
+          if (id !== run) return;
+          stage.tick();
+          requestAnimationFrame(step);
+        })();
+      }
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(function (e) {
+          var now = e[0].isIntersecting;
+          if (now === seen) return;
+          seen = now;
+          if (seen) go(); else run++;
+        }).observe(box);
+      }
+      var t;
+      window.addEventListener("resize", function () {
+        clearTimeout(t);
+        t = setTimeout(function () {
+          if (box.clientWidth === width) return;
+          run++;
+          if (stage) stage.clear();
+          build();
+        }, 200);
+      });
+      build();
+    })();
   </script>
 </body>
 </html>
