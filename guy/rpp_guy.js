@@ -191,7 +191,9 @@
   // as big again. Each blast point adds 25% of that, no cap. Until then they
   // were a flat band, SPLASH 13.5 and BLAST 7 of the blaster's own head
   // sizes, which grew with his months.
-  const BLAST_UNIT = 44, FETAL_R = 3, BALL_R = 4.5, BLAST_PT = 0.25;
+  // The cannonball's halved (4.5 to 2.25, 2026-12-03, his ask), so it's
+  // smaller than the fetal blast now.
+  const BLAST_UNIT = 44, FETAL_R = 3, BALL_R = 2.25, BLAST_PT = 0.25;
 
   // Stat points (2026-12-02 night, his ask). Everyone starts the same: 3
   // health and 1 in everything else; each month subbed past the first gives
@@ -225,6 +227,38 @@
       while (b[d.k] > 0 && spent > pts) { b[d.k]--; spent -= d.cost; }
     }
     return { maxHp: 3 + b.hp, atk: 1 + b.atk, shd: b.def, blast: b.blast, spd: b.spd, bought: b, spent, points: pts };
+  }
+  // Points not spent at /guy go to random stats where the guy fights
+  // (2026-12-03, his ask: a 5-month sub who never opened the Stats tab fought
+  // like a first-month one). Spent points stay as bought; only what's left is
+  // drawn, one stat at a time from those it can still afford, weighted 1/cost
+  // so every stat gets about the same share of points (attack at 4 would
+  // otherwise eat half). Seeded by login alone, so the overlay, Play and every
+  // other screen give a guy the same build, a reload doesn't reshuffle it, and
+  // another month's 2 points add to it rather than redrawing it. The /guy
+  // Stats tab and its preview show only what was bought (no seed).
+  function seedRand(seed) {
+    let h = 2166136261;
+    const str = String(seed).toLowerCase();
+    for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619);
+    return () => {
+      h = (h + 0x6D2B79F5) | 0;
+      let t = Math.imul(h ^ (h >>> 15), 1 | h);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function autoSpend(f, seed) {
+    const b = Object.assign({}, f.bought), rnd = seedRand(seed);
+    let left = f.points - f.spent;
+    for (;;) {
+      const can = STATS.filter(d => d.cost <= left);
+      if (!can.length) break;
+      let r = rnd() * can.reduce((a, d) => a + 1 / d.cost, 0), d = can[can.length - 1];
+      for (const c of can) { r -= 1 / c.cost; if (r < 0) { d = c; break; } }
+      b[d.k]++; left -= d.cost;
+    }
+    return { maxHp: 3 + b.hp, atk: 1 + b.atk, shd: b.def, blast: b.blast, spd: b.spd };
   }
   // In the fetal position nothing can hit you until it goes off (2026-12-02,
   // by request): no knock, no damage, not picked as a target. guard: the
@@ -1700,7 +1734,7 @@
     s.fxKind = b.f || null;
     this._fx(s, x, y, t);
   };
-  // A player's guy (extra.ctrl): s.input {l, r, jump, atk}; jump and atk are
+  // A player's guy (extra.ctrl): s.input {l, r, down, jump, atk}; jump and atk are
   // presses, used up here. The move goes once every moveEvery ms, counted
   // from the press (2026-12-02, by request: Shift, once every 5 s).
   // Momentum (same night, his ask: "run, jump, and karate kick someone"):
@@ -1711,7 +1745,10 @@
     const I = s.input || (s.input = {}), D = s.big, mv = s.fig.look.move;
     const want = (I.r ? 1 : 0) - (I.l ? 1 : 0);
     const onFeet = !this._airborne(s);
-    if (I.jump) { I.jump = false; if (onFeet) this._jump(s, true); }
+    // Down held with the jump (2026-12-03, his ask): off the platform or rung
+    // they stand on, down through it. Platforms are one-way (_floor), so feet
+    // a pixel under its top are below it and they fall. On the floor it's a jump.
+    if (I.jump) { I.jump = false; if (onFeet) { if (I.down && s.air > 0.5) { s.air -= 1; s.vy = 0; } else this._jump(s, true); } }
     // W: a wave, for two seconds (2026-12-02, his ask). It shows standing;
     // running, the run pose takes over the arm.
     if (I.wave) { I.wave = false; s.waveUntil = t + 2000; }
@@ -2090,8 +2127,10 @@
         }
         if (s.wallGo && (s.x <= lo || s.x >= hi)) {
           // At the wall: up it, about halfway (40-60% of the area's height),
-          // in 18 to 27 s whatever their size (half speed, then a third of
-          // that, 2026-12-02, by request: slow enough to be kicked off).
+          // in 36 to 54 s whatever their size (half speed, then a third of
+          // that, 2026-12-02, by request: slow enough to be kicked off; half
+          // that again 2026-12-03, his ask, so they stay in a jump's reach
+          // for longer).
           s.x = clamp(s.x, lo, hi);
           // From where they are (2026-12-02, his report: set off on a rung or
           // in the air it started from the floor's count on top of their
@@ -2101,7 +2140,7 @@
           let top = room * (0.4 + rand() * 0.2);
           top = Math.min(Math.max(top, h0 + room * 0.1), Math.max(h0, room - 150));
           s.air = 0; s.vy = 0;
-          s.climb = { side: s.x <= lo ? -1 : 1, h: h0, top, speed: room * 0.5 / (18 + rand() * 9), slip: null };
+          s.climb = { side: s.x <= lo ? -1 : 1, h: h0, top, speed: room * 0.25 / (18 + rand() * 9), slip: null };
           s.wallGo = false; s.jumpT = -1; s.wave = false;
         }
         if (s.x < lo) { s.x = lo; s.dir = 1; }
@@ -2207,7 +2246,9 @@
     SHOES, MOVES, STYLES, MOVE, HEAD, ARENA, sanitize, create, Stage, faceSvg, nameFace, nameMove, nameStyle, randomLook, drawPlatforms,
     STATS, statPoints, statsFor, cleanStats,
     // What a figure fights with, for Stage.add's extra: {maxHp, atk, shd, blast, spd}.
-    fightExtra: (look, months) => { const f = statsFor(look, months); return { maxHp: f.maxHp, atk: f.atk, shd: f.shd, blast: f.blast, spd: f.spd }; },
+    // seed (their login): unspent points go to random stats (autoSpend).
+    fightExtra: (look, months, seed) => { const f = statsFor(look, months); return seed ? autoSpend(f, seed) : { maxHp: f.maxHp, atk: f.atk, shd: f.shd, blast: f.blast, spd: f.spd }; },
+    autoSpend,
     SHIELD_MS, SHIELD_PT, SHIELD_EVERY,
     poses: { runPose, idlePose, flyPose, mix, JUMP }, movePose };
 })(window);

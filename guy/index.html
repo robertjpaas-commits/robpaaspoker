@@ -355,7 +355,7 @@
 
   </div>
 
-  <script src="rpp_guy.js?v=31"></script>
+  <script src="rpp_guy.js?v=33"></script>
   <script>
     (function () {
       var API = "https://guys.robpaaspoker.com";
@@ -572,9 +572,10 @@
         $("doors").hidden = true;
         $("edit").hidden = false;
         var growth = 1 + 0.5 * (Math.max(1, me.months) - 1);
-        $("size-note").textContent = me.f ? "Followers get one life a day in Play." : me.months > 1
+        // Lives in Play (2026-12-03, his ask): said for subs too.
+        $("size-note").textContent = me.f ? "Followers get one life a day in Play. Subs get unlimited lives." : (me.months > 1
           ? "Subbed " + me.months + " months, so on stream it's " + (Math.round(growth * 10) / 10) + "x the size of a new sub's."
-          : "On stream it grows every month you stay subbed.";
+          : "On stream it grows every month you stay subbed.") + " Subs get unlimited lives in Play.";
         buildChoices();
         runId++;
         stage = newStage(HEAD, 34);
@@ -787,7 +788,8 @@
         } else {
           var b = document.createElement("b"); b.textContent = String(left);
           t.appendChild(b);
-          t.appendChild(document.createTextNode(" of " + pts + " point" + (pts === 1 ? "" : "s") + " left"));
+          t.appendChild(document.createTextNode(" of " + pts + " point" + (pts === 1 ? "" : "s") + " left" +
+            (left > 0 ? ". Any you don't spend go to random stats." : "")));
         }
         $("stat-reset").hidden = !statSpent();
       }
