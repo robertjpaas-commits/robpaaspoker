@@ -373,9 +373,10 @@
   .rpp-sp .tag .npc { font-size:.62em; letter-spacing:.2em; opacity:.8; line-height:1; }
   .rpp-sp.bench .tag .npc { display:none; }
   /* The platforms (ARENA). */
-  /* Half as thick (2.5 px, was 5) since 2026-12-02 late, his ask: less in the way on stream. */
-  .rpp-plat { position:absolute; height:2.5px; border-radius:1px; pointer-events:none;
-    background:linear-gradient(#E8CC7A, #C9A84C 45%, #7A5E28); box-shadow:0 2px 6px rgba(0,0,0,.65); }
+  /* Thin and grey (2026-12-02 late, his asks: less in the way on stream).
+     5 px of gold, then 2.5, now 1.5 px of grey. */
+  .rpp-plat { position:absolute; height:1.5px; border-radius:1px; pointer-events:none;
+    background:#9A9A9A; box-shadow:0 1px 3px rgba(0,0,0,.6); }
   `;
     document.head.appendChild(s);
   }
