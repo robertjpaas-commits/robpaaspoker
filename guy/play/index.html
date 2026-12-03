@@ -259,7 +259,7 @@
     </main>
   </div>
 
-  <script src="../rpp_guy.js?v=29"></script>
+  <script src="../rpp_guy.js?v=30"></script>
   <script>
   (function () {
     "use strict";
@@ -469,7 +469,7 @@
     var KINDS = { pop: 1, dust: 1, ring: 1, blast: 1, swish: 1 };
     function playBursts(list) {
       (Array.isArray(list) ? list : []).slice(0, 60).forEach(function (b) {
-        if (Array.isArray(b) && KINDS[b[0]]) stage.burst(b[0], +b[1] || 0, +b[2] || 0, Math.min(800, +b[3] || 0), +b[4] || 1, true);
+        if (Array.isArray(b) && KINDS[b[0]]) stage.burst(b[0], +b[1] || 0, +b[2] || 0, Math.min(6000, +b[3] || 0), +b[4] || 1, true);
       });
     }
     function setPlayers(list) {
@@ -484,7 +484,8 @@
         if (was.has(k) || (me && k === me.key)) return;
         var n = stage.figs.get(k), up = n && n.src === "npc" && !n.dying && !n.drop && !n.fly;
         var sub = (!p.f && subsBy[p.login]) || {}, months = p.f ? 1 : Math.max(1, sub.months || p.months || 1);
-        send({ t: "you", to: k, size: sizeOf(months), maxHp: hpOf(months), hp: up && n.hp ? n.hp : hpOf(months),
+        var mhp = fightOf(looks[lk(p.p, p.login)], months).maxHp;
+        send({ t: "you", to: k, size: sizeOf(months), maxHp: mhp, hp: up && n.hp ? n.hp : mhp,
           x: up ? Math.round(n.x) : null, air: up ? Math.round(n.air || 0) : 0, dir: up ? n.dir : 1, img: sub.img || p.img || "" });
         if (n && n.src === "npc") stage.remove(k);
         delete deadUntil[k];
@@ -501,7 +502,8 @@
     var NPC_RESPAWN_MS = 60000, NPC_MAX = 40, BENCH_MAX = 34;
     var PEN = { left: 1020, right: 2140, top: 2034, ground: 2122, scale: 0.6 };
     var sizeOf = function (m) { return Math.round(88 * 0.5 * (1 + 0.5 * (Math.max(1, m) - 1))); };
-    var hpOf = function (m) { return 3 + Math.max(1, m) - 1; };
+    // Health and the rest from the stat points spent at /guy (2026-12-02 night).
+    var fightOf = function (look, m) { return G.fightExtra(look || null, m); };
     var benchZ = function (m) { return Math.min(BENCH_MAX, Math.round(Math.min(58, 88 * 0.5 * Math.min(1.3, 1 + 0.1 * (Math.max(1, m) - 1))))); };
     // Where a guy was, for the NPC that takes over from it.
     function spot(s) { if (s && !s.dying && !s.drop) spots[s.key] = { x: s.x, air: Math.max(0, s.air || 0), dir: s.dir, hp: s.hp }; }
@@ -549,7 +551,7 @@
         if (s && s.src === "npc" && s.sig === sig) return;
         if (s) { if (s.src === "npc") spot(s); stage.remove(k); }
         var at = spots[k]; delete spots[k];
-        var extra = { src: "npc", sig: sig, maxHp: hpOf(months), who: { login: sub.login, name: sub.name } };
+        var extra = Object.assign(fightOf(look, months), { src: "npc", sig: sig, who: { login: sub.login, name: sub.name } });
         if (at) { extra.x = at.x; extra.air = at.air; extra.dir = at.dir < 0 ? -1 : 1; if (at.hp > 0) extra.hp = at.hp; }
         else extra.drop = Math.random() * 3000;
         var person = Object.assign({ name: sub.name, login: sub.login, img: sub.img || "", crown: false, gem: false, kind: "", npc: true }, NAME_BAND);
@@ -697,11 +699,12 @@
       stage.remove(me.key);
       var months = Math.max(1, me.months || 1);
       var size = o.size || Math.round(88 * 0.5 * (1 + 0.5 * (months - 1)));
-      var maxHp = o.maxHp || (3 + months - 1);
+      // Your own stats, from your saved look (the overlay's copy can be a minute old).
+      var fight = fightOf(looks[lk(me.p, me.login)] || me.look, me.f ? 1 : months), maxHp = fight.maxHp;
       var person = Object.assign({ name: me.name, login: me.login, img: o.img || me.img || "",
         crown: !!o.crown, gem: !!o.gem, npc: false }, NAME_BAND);
-      var extra = { ctrl: true, maxHp: maxHp, hp: o.hp || maxHp, who: { login: me.login, name: me.name },
-        moveAt: 0, input: input };
+      var extra = Object.assign(fight, { ctrl: true, hp: Math.min(maxHp, o.hp || maxHp), who: { login: me.login, name: me.name },
+        moveAt: 0, input: input });
       // No handover: where this page's own NPC of you stood, if it ran one.
       var at = spots[me.key]; delete spots[me.key];
       if ((o.x == null || !isFinite(+o.x)) && at && !backAt) { o.x = at.x; o.air = at.air; o.dir = at.dir; if (!o.hp && at.hp > 0) extra.hp = Math.min(maxHp, at.hp); }

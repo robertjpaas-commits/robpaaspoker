@@ -182,6 +182,16 @@
     }
     .swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface-1), 0 0 0 4px var(--gold); }
     .swatch.default { background: repeating-linear-gradient(45deg, #2a2722 0 6px, #1c1a17 6px 12px); }
+    /* Stats (2026-12-02 night): points left and Reset, then a row per stat. */
+    .stat-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 0; }
+    .stat-left { margin: 0; font-size: 14px; color: var(--ink-muted); }
+    .stat-left b { color: var(--ink); font-weight: 600; }
+    .stepper { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .stepper .chip { width: 40px; padding: 0; font-size: 18px; line-height: 1; }
+    .stepper .chip:disabled { opacity: .35; cursor: default; }
+    .stepper .chip:disabled:hover { color: var(--ink-muted); border-color: var(--hairline); }
+    .stat-val { min-width: 56px; text-align: center; font: 600 17px var(--font-body); color: var(--ink); font-variant-numeric: tabular-nums; }
+    .stat-cost { font-size: 13px; color: var(--ink-subtle); }
     .save-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 8px; padding-top: 20px; border-top: 1px solid var(--hairline); }
     .save-row .note { margin: 0; }
     [hidden] { display: none !important; }
@@ -291,6 +301,7 @@
             <button class="tab" role="tab" type="button" id="tab-hat" aria-controls="pane-hat" aria-selected="false">Hat</button>
             <button class="tab" role="tab" type="button" id="tab-legs" aria-controls="pane-legs" aria-selected="false">Pants &amp; shoes</button>
             <button class="tab" role="tab" type="button" id="tab-move" aria-controls="pane-move" aria-selected="false">Move</button>
+            <button class="tab" role="tab" type="button" id="tab-stats" aria-controls="pane-stats" aria-selected="false">Stats</button>
           </div>
 
           <div class="pane" role="tabpanel" id="pane-face" aria-labelledby="tab-face">
@@ -329,6 +340,13 @@
             <div class="row"><div class="row-label">Fighting style</div><div class="chips" id="g-style"></div>
               <p class="row-note">How your guy plays when nobody's controlling it. Timid runs away and climbs for the top, Aggressive hunts, Mixed switches between the two.</p></div>
           </div>
+          <div class="pane" role="tabpanel" id="pane-stats" aria-labelledby="tab-stats" hidden>
+            <div class="stat-top">
+              <p class="stat-left" id="stat-left"></p>
+              <button class="secondary" type="button" id="stat-reset">Reset</button>
+            </div>
+            <div id="g-stats"></div>
+          </div>
 
           <div class="save-row">
             <button class="primary" type="button" id="save">Save</button>
@@ -339,7 +357,7 @@
 
   </div>
 
-  <script src="rpp_guy.js?v=29"></script>
+  <script src="rpp_guy.js?v=30"></script>
   <script>
     (function () {
       var API = "https://guys.robpaaspoker.com";
@@ -556,6 +574,8 @@
           look.head = "twitch";
         }
         look.auto = false;
+        // Stat points: what their months allow (a follower gets none).
+        look.stats = G.statsFor(look, statMonths()).bought;
         $("doors").hidden = true;
         $("edit").hidden = false;
         $("edit-name").textContent = me.name;
@@ -580,7 +600,8 @@
         var old = stage.figs.get("me");
         var x = old ? old.x : $("stage").clientWidth * 0.4, dir = old ? old.dir : 1;
         stage.remove("me");
-        var s = stage.add("me", { name: me.name, login: me.login, img: me.img }, HEAD, look);
+        var f = G.fightExtra(look, statMonths());
+        var s = stage.add("me", { name: me.name, login: me.login, img: me.img }, HEAD, look, { atk: f.atk, def: f.def, blast: f.blast, spd: f.spd });
         s.x = x; s.dir = dir; s.moveAt = Date.now() + 2500;
         s.fig.el.style.zIndex = "5";
         s.fig.el.classList.remove("pop");
@@ -706,7 +727,82 @@
         GROUPS.forEach(press);
         showRows();
         refreshFaces();
+        buildStats();
       }
+
+      // ── stats (2026-12-02 night) ──
+      // Everyone starts at 3 health and 1 of everything; 2 points for every
+      // month subbed past the first, spent with + and -. Rules: RPPGuy.STATS.
+      var STAT_SHOW = {
+        hp: function (n) { return String(3 + n); },
+        atk: function (n) { return String(1 + n); },
+        def: function (n) { return String(1 + n); },
+        blast: function (n) { return (100 + 25 * n) + "%"; },
+        spd: function (n) { return (100 + 20 * n) + "%"; }
+      };
+      var STAT_COST = {
+        hp: "+1 health per point",
+        atk: "+1 damage per 2 points",
+        def: "Blocks 1 more damage per 2 points (every hit still does at least 1)",
+        blast: "+25% per point",
+        spd: "+20% run and +10% jump per point"
+      };
+      function statMonths() { return me && !me.f ? Math.max(1, me.months || 1) : 1; }
+      function statSpent() {
+        return G.STATS.reduce(function (a, d) { return a + (look.stats[d.k] || 0) * d.cost; }, 0);
+      }
+      function buildStats() {
+        var box = $("g-stats");
+        box.textContent = "";
+        G.STATS.forEach(function (d) {
+          var row = document.createElement("div"); row.className = "row";
+          var lab = document.createElement("div"); lab.className = "row-label"; lab.textContent = d.name;
+          var st = document.createElement("div"); st.className = "stepper";
+          var minus = document.createElement("button"), val = document.createElement("span"), plus = document.createElement("button");
+          minus.type = plus.type = "button"; minus.className = plus.className = "chip";
+          minus.textContent = "−"; plus.textContent = "+";
+          minus.setAttribute("aria-label", "Less " + d.name.toLowerCase());
+          plus.setAttribute("aria-label", "More " + d.name.toLowerCase());
+          minus.id = "st-minus-" + d.k; plus.id = "st-plus-" + d.k;
+          val.className = "stat-val"; val.id = "st-val-" + d.k;
+          var cost = document.createElement("span"); cost.className = "stat-cost"; cost.textContent = STAT_COST[d.k];
+          minus.addEventListener("click", function () { stepStat(d, -1); });
+          plus.addEventListener("click", function () { stepStat(d, 1); });
+          st.appendChild(minus); st.appendChild(val); st.appendChild(plus); st.appendChild(cost);
+          row.appendChild(lab); row.appendChild(st);
+          box.appendChild(row);
+        });
+        showStats();
+      }
+      function stepStat(d, by) {
+        var n = (look.stats[d.k] || 0) + by;
+        if (n < 0 || (by > 0 && statSpent() + d.cost > G.statPoints(statMonths()))) return;
+        look.stats[d.k] = n;
+        showStats(); placeMe(); saveNote("");
+      }
+      function showStats() {
+        var pts = G.statPoints(statMonths()), left = pts - statSpent();
+        G.STATS.forEach(function (d) {
+          var n = look.stats[d.k] || 0;
+          $("st-val-" + d.k).textContent = STAT_SHOW[d.k](n);
+          $("st-minus-" + d.k).disabled = n <= 0;
+          $("st-plus-" + d.k).disabled = left < d.cost;
+        });
+        var t = $("stat-left");
+        t.textContent = "";
+        if (!pts) {
+          t.textContent = me.f ? "Followers play with the starting stats." : "Every month you stay subbed gives you 2 points to spend here.";
+        } else {
+          var b = document.createElement("b"); b.textContent = String(left);
+          t.appendChild(b);
+          t.appendChild(document.createTextNode(" of " + pts + " point" + (pts === 1 ? "" : "s") + " left"));
+        }
+        $("stat-reset").hidden = !statSpent();
+      }
+      $("stat-reset").addEventListener("click", function () {
+        G.STATS.forEach(function (d) { look.stats[d.k] = 0; });
+        showStats(); placeMe(); saveNote("");
+      });
 
       $("shuffle").addEventListener("click", function () {
         randomFace();
@@ -746,6 +842,8 @@
           var back = G.sanitize(j.look); back.auto = false;
           saved = JSON.stringify(back);
           look = back;
+          look.stats = G.statsFor(look, statMonths()).bought;
+          showStats();
           saveNote("Saved. It shows on stream within a minute.");
         }, function () { btn.disabled = false; saveNote("Can't reach the server right now.", true); });
       });

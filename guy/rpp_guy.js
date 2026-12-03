@@ -113,7 +113,7 @@
       pants: PANTS[l.pants] ? l.pants : 'none', pantsColor: col(l.pantsColor, 'blue'),
       shoes: SHOES[l.shoes] ? l.shoes : 'none', shoesColor: col(l.shoesColor, 'black'),
       move: MOVES[l.move] ? l.move : l.move === 'doublejump' ? 'pound' : 'none',
-      style: STYLES[l.style] ? l.style : '' };
+      style: STYLES[l.style] ? l.style : '', stats: cleanStats(l.stats) };
   }
   function shade(hex, f) {
     const n = parseInt(hex.slice(1), 16);
@@ -173,20 +173,57 @@
     punch:      { ms: 1700, hit: [0.46, 0.68], reach: [0.1, 1.35], power: 1.5, go: 1.8 },
     slide:      { ms: 1500, hit: [0.05, 0.85], reach: [0, 1.05],   power: 1.1, go: 2.2 },
     // Fetal position (2026-12-02, by request): sits hugging its knees and
-    // rocks for 2 s (5 s until 2026-12-02 late, his ask), then explodes (BLAST
-    // head diameters, no damage to itself). calm: goes off wherever it is.
+    // rocks for 2 s (5 s until 2026-12-02 late, his ask), then explodes (FETAL_R
+    // guy heights, no damage to itself). calm: goes off wherever it is.
     fetal:      { ms: 2000, hit: [2, 2],       reach: [0, 0],      power: 0,   go: 0, calm: true },
     // Wall cannonball (2026-12-02, by request; the key stays "climb", saved
     // looks use it): runs to the nearer side wall, climbs it about halfway,
     // kicks off it, tucks into a spinning ball and lands with a splash that
-    // knocks everyone within SPLASH head diameters flying (it cost the
+    // knocks everyone within BALL_R guy heights flying (it cost the
     // cannonballer 1 health until 2026-12-02 late; no longer, his ask). Stage runs it (wallGo, climb, ball), not movePose.
     climb:      { ms: 0,    hit: [2, 2],       reach: [0, 0],      power: 0,   go: 0, calm: true, wall: true },
     // The splash's knock (never played as a move).
     splash:     { ms: 0,    hit: [2, 2],       reach: [0, 0],      power: 0.95, go: 0, calm: true, both: true, up: 1.2 },
   };
-  // SPLASH was 9 until 2026-12-02 late (his ask: 50% bigger).
-  const SPLASH = 13.5, BLAST = 7;
+  // Blasts (2026-12-02 night, his ask): the same size for everyone, a half
+  // circle over where it goes off, measured in a first-month guy's height
+  // (BLAST_UNIT, overlay px): the fetal blast 3 of them, the cannonball half
+  // as big again. Each blast point adds 25% of that, no cap. Until then they
+  // were a flat band, SPLASH 13.5 and BLAST 7 of the blaster's own head
+  // sizes, which grew with his months.
+  const BLAST_UNIT = 44, FETAL_R = 3, BALL_R = 4.5, BLAST_PT = 0.25;
+
+  // Stat points (2026-12-02 night, his ask). Everyone starts the same: 3
+  // health and 1 in everything else; each month subbed past the first gives
+  // 2 points to spend at /guy (Stats tab, + and -). look.stats holds how
+  // many of each were bought. Health +1 for 1 point; attack +1 for 2; defense
+  // +1 for 2 (each one past the first takes 1 off every hit, which never
+  // goes under 1); blast +25% for 1; speed +20% run and +10% jump for 1
+  // (SPD_RUN / SPD_JUMP). Size no longer adds damage, only knockback.
+  const STATS = [
+    { k: 'hp', name: 'Health', cost: 1 },
+    { k: 'atk', name: 'Attack', cost: 2 },
+    { k: 'def', name: 'Defense', cost: 2 },
+    { k: 'blast', name: 'Blast radius', cost: 1 },
+    { k: 'spd', name: 'Speed', cost: 1 },
+  ];
+  const statPoints = months => 2 * (Math.max(1, Math.floor(+months || 1)) - 1);
+  function cleanStats(v) {
+    const o = {};
+    STATS.forEach(d => { const n = Math.floor(+(v && v[d.k]) || 0); o[d.k] = Math.max(0, Math.min(500, n)); });
+    return o;
+  }
+  // What a guy fights with: bought points beyond what his months give (his
+  // months went down, or a follower) come off from the bottom of the list up.
+  function statsFor(look, months) {
+    const b = cleanStats(look && look.stats), pts = statPoints(months);
+    let spent = STATS.reduce((a, d) => a + b[d.k] * d.cost, 0);
+    for (let i = STATS.length - 1; i >= 0 && spent > pts; i--) {
+      const d = STATS[i];
+      while (b[d.k] > 0 && spent > pts) { b[d.k]--; spent -= d.cost; }
+    }
+    return { maxHp: 3 + b.hp, atk: 1 + b.atk, def: 1 + b.def, blast: b.blast, spd: b.spd, bought: b, spent, points: pts };
+  }
   // In the fetal position nothing can hit you until it goes off (2026-12-02,
   // by request): no knock, no damage, not picked as a target. guard: the
   // same for a figure another screen runs (its snapshot says so, 'G').
@@ -362,10 +399,11 @@
   .rpp-fx.pop { animation: rpp-fx-pop .42s ease-out forwards; }
   @keyframes rpp-fx-pop { from { transform:translate(-50%,-50%) scale(.3); opacity:1; }
     to { transform:translate(-50%,-50%) scale(1.3); opacity:0; } }
-  .rpp-fx.ring { border-radius:50%; border:6px solid rgba(255,255,255,.85); box-shadow:0 0 24px rgba(122,179,232,.8);
+  .rpp-fx.ring { border-radius:9999px 9999px 0 0; border:6px solid rgba(255,255,255,.85); border-bottom:none;
+    background:rgba(122,179,232,.16); box-shadow:0 0 24px rgba(122,179,232,.8); transform-origin:50% 100%;
     animation: rpp-fx-ring .6s ease-out forwards; }
-  @keyframes rpp-fx-ring { from { transform:translate(-50%,-50%) scale(.15); opacity:1; }
-    to { transform:translate(-50%,-50%) scale(1); opacity:0; } }
+  @keyframes rpp-fx-ring { from { transform:translate(-50%,-100%) scale(.15); opacity:1; }
+    to { transform:translate(-50%,-100%) scale(1); opacity:0; } }
   .rpp-fx.dust { border-radius:50%; background:rgba(214,204,186,.75); animation: rpp-fx-dust .6s ease-out forwards; }
   @keyframes rpp-fx-dust { from { transform:translate(-50%,-50%) scale(.6); opacity:.85; }
     to { transform:translate(calc(-50% + var(--dx)), calc(-50% - var(--dy))) scale(1.5); opacity:0; } }
@@ -976,8 +1014,9 @@
     e.className = 'rpp-fx ' + (kind === 'dust' ? 'dust' : kind === 'ring' ? 'ring' : 'pop');
     e.style.left = x.toFixed(1) + 'px'; e.style.top = y.toFixed(1) + 'px';
     if (kind === 'ring') {
-      // A flat shockwave along the ground, size px across.
-      e.style.width = size.toFixed(1) + 'px'; e.style.height = (size * 0.22).toFixed(1) + 'px';
+      // A half-circle shockwave standing on the ground, size px across
+      // (a flat band until 2026-12-02 night, his ask).
+      e.style.width = size.toFixed(1) + 'px'; e.style.height = (size / 2).toFixed(1) + 'px';
     } else if (kind === 'dust') {
       const r = size * (0.12 + rand() * 0.1);
       e.style.width = e.style.height = r.toFixed(1) + 'px';
@@ -1023,8 +1062,9 @@
     s.move = null; s.down = null; s.jumpT = -1; s.air += 1; s.vy = 0;
     const g = s.fig;
     if (s.maxHp && !s.dying) {
-      // Hitter's size over theirs, rounded, at least 1: same size 1, double 2, triple 3.
-      const dmg = Math.max(1, Math.round((by.size || by.big) / (s.size || s.big)));
+      // Attack less defense past its first point, at least 1 (2026-12-02
+      // night, his ask; it was the hitter's size over theirs).
+      const dmg = Math.max(1, (by.atk || 1) - ((s.def || 1) - 1));
       s.hp = Math.max(0, s.hp - dmg);
       g.setHealth(s.hp, s.maxHp);
       // killer: who gets the kill (none for a hit they gave themselves).
@@ -1033,13 +1073,18 @@
     }
     this.burst('pop', s.x + s.bw / 2, this._top(s) + g.big * 0.9, by.big * 1.2, dir);
   };
-  // A cannonball's landing (or the fetal position going off): a ring and dust
-  // on the ground, everyone standing within `reach` (SPLASH by default) of
-  // their head size knocked flying (and hurt), and `self` health (1 by
-  // default) off the one doing it. boom: a fire blast instead of a pop.
+  // How far s's blast reaches, px: fetal (FETAL_R) or the cannonball (BALL_R).
+  Stage.prototype._blastR = function (s, fetal) {
+    return BLAST_UNIT * (fetal ? FETAL_R : BALL_R) * (1 + BLAST_PT * (s.blast || 0)) * this.scale;
+  };
+  // A cannonball's landing (or the fetal position going off): a half-circle
+  // shockwave and dust, everyone whose feet are inside the half circle over
+  // the spot (_blastR; opt.fetal for the fetal one) knocked flying (and
+  // hurt), and `self` health (1 by default) off the one doing it. boom: a
+  // fire blast instead of a pop.
   Stage.prototype.splash = function (s, list, t, opt) {
     opt = opt || {};
-    const A = this.area, D = s.big, cx = s.x + s.bw / 2, R = D * (opt.reach || SPLASH);
+    const A = this.area, D = s.big, cx = s.x + s.bw / 2, R = this._blastR(s, opt.fetal);
     const self = opt.self == null ? 1 : opt.self;
     // On a platform it goes off up there, and only reaches so far up or down.
     const gy = A.ground - (s.air || 0);
@@ -1054,8 +1099,11 @@
     s.move = { name: 'splash', hit: new Set() };
     for (const b of list) {
       if (b === s || b.fly || b.drop || b.ball || b.bench || b.dying || shielded(b)) continue;
-      if (Math.abs(hOf(b) - (s.air || 0)) > R * 0.35) continue;
-      if (Math.abs((b.x + b.bw / 2) - cx) < R + b.bw / 2) this.knock(b, s, MOVE.splash.power);
+      // Up to a little under the spot (a step), and the nearest edge of
+      // them to it within R.
+      const dy = hOf(b) - (s.air || 0), dx = Math.max(0, Math.abs((b.x + b.bw / 2) - cx) - b.bw / 2);
+      if (dy < -12 * this.scale || Math.hypot(dx, Math.max(0, dy)) > R) continue;
+      this.knock(b, s, MOVE.splash.power);
     }
     s.move = was;
     if (s.maxHp && !s.dying && self > 0) {
@@ -1383,7 +1431,7 @@
       // of reach during the wind-up).
       if (loaded) {
         if (M.wall) { if (s.mode !== 'wander') { this.play(s.key, mv); return null; } }
-        else if (M.calm) { if (this._nearest(s, BLAST * D * 0.5, BLAST * D * 0.3)) { this.play(s.key, mv); return null; } }
+        else if (M.calm) { if (this._nearest(s, this._blastR(s, true) * 0.8, this._blastR(s, true) * 0.6)) { this.play(s.key, mv); return null; } }
         else {
           const tg = this._nearest(s, M.go * D + (s.bw / 2) * 0.2, D * 1.5);
           if (tg && (s.mode !== 'wander' || tg === s.prey)) {
@@ -1517,14 +1565,15 @@
     const num = (v, d) => (isFinite(+v) ? +v : d);
     const proxy = { key: String(by.k || ''), big: clamp(num(by.big, s.big), 8, 600), size: clamp(num(by.size, s.size), 8, 600),
       dir: num(by.dir, 1) < 0 ? -1 : 1, x: num(by.x, s.x), bw: num(by.bw, s.bw),
-      move: MOVE[by.mv] ? { name: by.mv } : null, who: by.who && by.who.login ? by.who : null, remote: true };
+      move: MOVE[by.mv] ? { name: by.mv } : null, who: by.who && by.who.login ? by.who : null, remote: true,
+      atk: clamp(Math.floor(num(by.atk, 1)), 1, 251) };
     this.knock(s, proxy, clamp(num(power, 1), 0, 2));
     return true;
   };
   // What onRemoteHit sends for the hitter.
   Stage.wireBy = function (by) {
     return { k: by.key, big: Math.round(by.big), size: Math.round(by.size || by.big), dir: by.dir, x: Math.round(by.x),
-      bw: Math.round(by.bw), mv: by.move ? by.move.name : '', who: by.who || null };
+      bw: Math.round(by.bw), mv: by.move ? by.move.name : '', who: by.who || null, atk: by.atk || 1 };
   };
   // Draws a remote figure NET_LAG ms behind its newest snapshot, between the
   // two either side of then. Its state flags (flying, down...) are copied so
@@ -1795,7 +1844,7 @@
           if (s.move.done) {
             // The fetal position goes off: a blast a bit smaller than the
             // cannonball's, then back on their feet out of a crouch.
-            if (s.move.name === 'fetal') { this.splash(s, list, t, { reach: BLAST, self: 0, boom: true }); s.landT = t; s.pauseUntil = t + 700; }
+            if (s.move.name === 'fetal') { this.splash(s, list, t, { fetal: true, self: 0, boom: true }); s.landT = t; s.pauseUntil = t + 700; }
             s.move = null; s.fxKind = null;
             if (!s.ctrl) s.moveAt = t + this.moveEvery * (0.8 + rand() * 0.4);
           }
@@ -1846,7 +1895,7 @@
         } else if (loaded && !airNow && !s.wallGo) {
           const M = MOVE[mv];
           prey = this.fight ? this._nearest(s, A.right - A.left) : null;
-          if (M.wall || (M.calm && (!prey || this._nearest(s, BLAST * D * 0.5, BLAST * D * 0.3)))) this.play(s.key, mv);
+          if (M.wall || (M.calm && (!prey || this._nearest(s, this._blastR(s, true) * 0.8, this._blastR(s, true) * 0.6)))) this.play(s.key, mv);
           else if (M.calm) s.chase = true;
           else {
             const tg = this._nearest(s, M.go * D + (s.bw / 2) * 0.2, D * 1.5);
@@ -2030,5 +2079,8 @@
 
   root.RPPGuy = { BODY, LEGS, COLORS, SKINS, HEADS, HAIR, EYES, BROWS, MOUTHS, GLASSES, BEARDS, SCARS, HATS, TOPS, PANTS,
     SHOES, MOVES, STYLES, MOVE, HEAD, ARENA, sanitize, create, Stage, faceSvg, nameFace, nameMove, nameStyle, randomLook, drawPlatforms,
+    STATS, statPoints, statsFor, cleanStats,
+    // What a figure fights with, for Stage.add's extra: {maxHp, atk, def, blast, spd}.
+    fightExtra: (look, months) => { const f = statsFor(look, months); return { maxHp: f.maxHp, atk: f.atk, def: f.def, blast: f.blast, spd: f.spd }; },
     poses: { runPose, idlePose, flyPose, mix, JUMP }, movePose };
 })(window);
