@@ -16,7 +16,7 @@
   <style>
     /* Bombs (2026-12-02 night, his ask): anyone here who isn't running a guy
        (signed out, signed in but not spawned, a follower whose life is gone)
-       drops one a minute: click in the view to pick the spot (a red line
+       drops one every 2 minutes: click in the view to pick the spot (a red line
        shows where), or the button for a random one. */
     .bomb { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: 6; display: flex; align-items: center;
       gap: 10px; background: #0b0b0b; border: 1px solid var(--hairline-strong); border-radius: 2px; padding: 5px 10px 5px 5px; }
@@ -42,7 +42,8 @@
        site where the two would meet. */
     @media (min-width: 901px) {
       .site-header { position: relative; margin-bottom: 12px; }
-      .site-header .brand-name { position: absolute; left: 0; top: 50%; transform: translateY(-50%); }
+      /* z-index: the social row lies over it, and swallowed the click home. */
+      .site-header .brand-name { position: absolute; left: 0; top: 50%; transform: translateY(-50%); z-index: 2; }
       .site-header .brand-rule { display: none; }
       .site-header .social-row { margin-top: 0; min-height: 46px; align-items: center; }
     }
@@ -595,7 +596,7 @@
       } else if (m.t === "bomb") {
         // Anyone's bomb: it falls here too, and hurts the guys this page runs.
         stage.bomb(+m.x, m.by && typeof m.by === "object" ? m.by : null);
-        if (m.mine) bombNext = Date.now() + (+m.wait || 60000);
+        if (m.mine) bombNext = Date.now() + (+m.wait || 120000);
       } else if (m.t === "nobomb") {
         if (m.wait > 0) bombNext = Date.now() + +m.wait;
       }
@@ -1091,7 +1092,7 @@
     if (auth) { $("login").value = auth.login; $("plat").value = auth.p; }
 
     // ── bombs (2026-12-02 night, his ask) ───────────────────────────────────
-    // Anyone not running a guy drops one a minute (the room keeps the minute,
+    // Anyone not running a guy drops one every 2 minutes (the room keeps the wait,
     // per IP and per signed-in name, and says when it's up). Signed in, the
     // token goes with the watcher's auth, so the bomb is theirs and its kills
     // go on the bomb board. Click in the view: there; the button: anywhere.
