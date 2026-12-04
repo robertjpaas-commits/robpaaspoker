@@ -18862,6 +18862,18 @@
   },
   {
     "date": "2026-12-04",
+    "name": "$100 Hundred Stack",
+    "type": "Standard",
+    "site": "GGPoker",
+    "buyin": 100.0,
+    "rebuys": 0,
+    "totalInvested": 100.0,
+    "winnings": 0.0,
+    "profit": -100.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-04",
     "name": "$11 Mini Weekender [1F]",
     "type": "Standard",
     "site": "CoinPoker",
@@ -18990,6 +19002,18 @@
     "totalInvested": 110.0,
     "winnings": 0.0,
     "profit": -110.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-04",
+    "name": "$55 The Super PKO",
+    "type": "PKO",
+    "site": "PartyPoker",
+    "buyin": 55.0,
+    "rebuys": 0,
+    "totalInvested": 55.0,
+    "winnings": 0.0,
+    "profit": -55.0,
     "onlyBounty": false
   },
   {
