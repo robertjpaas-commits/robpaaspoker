@@ -19006,6 +19006,18 @@
   },
   {
     "date": "2026-12-04",
+    "name": "$44 Friday Deal",
+    "type": "Standard",
+    "site": "CoinPoker",
+    "buyin": 44.0,
+    "rebuys": 0,
+    "totalInvested": 44.0,
+    "winnings": 0.0,
+    "profit": -44.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-04",
     "name": "$50 Ontario Millions - Day 1",
     "type": "Standard",
     "site": "GGPoker",
