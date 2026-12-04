@@ -18958,6 +18958,18 @@
   },
   {
     "date": "2026-12-04",
+    "name": "$22 Chip Silver Classic Day 1",
+    "type": "Standard",
+    "site": "WPT Gold",
+    "buyin": 22.0,
+    "rebuys": 0,
+    "totalInvested": 22.0,
+    "winnings": 0.0,
+    "profit": -22.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-04",
     "name": "$30 Afternoon Mystery",
     "type": "Mystery",
     "site": "PokerStars",
