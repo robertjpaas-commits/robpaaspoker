@@ -18934,6 +18934,18 @@
   },
   {
     "date": "2026-12-04",
+    "name": "$110 Chip Freezeout",
+    "type": "Standard",
+    "site": "WPT Gold",
+    "buyin": 110.0,
+    "rebuys": 0,
+    "totalInvested": 110.0,
+    "winnings": 0.0,
+    "profit": -110.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-04",
     "name": "$15 Bounty Hunters Special",
     "type": "Bounty",
     "site": "GGPoker",
@@ -19010,10 +19022,10 @@
     "type": "Standard",
     "site": "CoinPoker",
     "buyin": 44.0,
-    "rebuys": 0,
-    "totalInvested": 44.0,
+    "rebuys": 1,
+    "totalInvested": 88.0,
     "winnings": 0.0,
-    "profit": -44.0,
+    "profit": -88.0,
     "onlyBounty": false
   },
   {
