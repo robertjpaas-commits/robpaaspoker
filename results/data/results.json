@@ -19058,10 +19058,10 @@
     "type": "Standard",
     "site": "WPT Gold",
     "buyin": 110.0,
-    "rebuys": 0,
-    "totalInvested": 110.0,
+    "rebuys": 1,
+    "totalInvested": 220.0,
     "winnings": 0.0,
-    "profit": -110.0,
+    "profit": -220.0,
     "onlyBounty": false
   },
   {
@@ -19420,8 +19420,8 @@
     "buyin": 55.0,
     "rebuys": 3,
     "totalInvested": 220.0,
-    "winnings": 0.0,
-    "profit": -220.0,
+    "winnings": 59.5,
+    "profit": -160.5,
     "onlyBounty": false
   },
   {
