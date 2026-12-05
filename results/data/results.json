@@ -19078,6 +19078,18 @@
   },
   {
     "date": "2026-12-04",
+    "name": "$15 Turbo",
+    "type": "Standard",
+    "site": "CoinPoker",
+    "buyin": 15.0,
+    "rebuys": 0,
+    "totalInvested": 15.0,
+    "winnings": 0.0,
+    "profit": -15.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-04",
     "name": "$16.50 Sat to $109 The Super PKO",
     "type": "Satellite",
     "site": "PartyPoker",
@@ -19168,8 +19180,8 @@
     "buyin": 22.0,
     "rebuys": 0,
     "totalInvested": 22.0,
-    "winnings": 0.0,
-    "profit": -22.0,
+    "winnings": 29.71,
+    "profit": 7.71,
     "onlyBounty": false
   },
   {
@@ -19434,6 +19446,18 @@
     "totalInvested": 55.0,
     "winnings": 0.0,
     "profit": -55.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-04",
+    "name": "$77 LUCKY SEVENS Superstack Turbo [7-Max]",
+    "type": "Standard",
+    "site": "GGPoker",
+    "buyin": 77.0,
+    "rebuys": 0,
+    "totalInvested": 77.0,
+    "winnings": 0.0,
+    "profit": -77.0,
     "onlyBounty": false
   },
   {
