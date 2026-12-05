@@ -18934,6 +18934,18 @@
   },
   {
     "date": "2026-12-04",
+    "name": "$105 Friday Heater [Bounty Turbo]",
+    "type": "PKO",
+    "site": "GGPoker",
+    "buyin": 105.0,
+    "rebuys": 0,
+    "totalInvested": 105.0,
+    "winnings": 0.0,
+    "profit": -105.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-04",
     "name": "$109 PKO Rumble",
     "type": "PKO",
     "site": "888poker",
@@ -19166,10 +19178,10 @@
     "type": "PKO",
     "site": "PartyPoker",
     "buyin": 22.0,
-    "rebuys": 0,
-    "totalInvested": 22.0,
+    "rebuys": 1,
+    "totalInvested": 44.0,
     "winnings": 0.0,
-    "profit": -22.0,
+    "profit": -44.0,
     "onlyBounty": false
   },
   {
@@ -19394,10 +19406,10 @@
     "type": "Mystery",
     "site": "888poker",
     "buyin": 55.0,
-    "rebuys": 2,
-    "totalInvested": 165.0,
+    "rebuys": 3,
+    "totalInvested": 220.0,
     "winnings": 0.0,
-    "profit": -165.0,
+    "profit": -220.0,
     "onlyBounty": false
   },
   {
