@@ -18902,10 +18902,10 @@
     "type": "PKO",
     "site": "GGPoker",
     "buyin": 105.0,
-    "rebuys": 0,
-    "totalInvested": 105.0,
+    "rebuys": 1,
+    "totalInvested": 210.0,
     "winnings": 0.0,
-    "profit": -105.0,
+    "profit": -210.0,
     "onlyBounty": false
   },
   {
@@ -18918,6 +18918,18 @@
     "totalInvested": 109.0,
     "winnings": 0.0,
     "profit": -109.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-04",
+    "name": "$109 Super PKO",
+    "type": "PKO",
+    "site": "PartyPoker",
+    "buyin": 109.0,
+    "rebuys": 1,
+    "totalInvested": 218.0,
+    "winnings": 0.0,
+    "profit": -218.0,
     "onlyBounty": false
   },
   {
@@ -18938,10 +18950,10 @@
     "type": "Standard",
     "site": "WPT Gold",
     "buyin": 110.0,
-    "rebuys": 0,
-    "totalInvested": 110.0,
+    "rebuys": 3,
+    "totalInvested": 440.0,
     "winnings": 0.0,
-    "profit": -110.0,
+    "profit": -440.0,
     "onlyBounty": false
   },
   {
@@ -18959,6 +18971,18 @@
   {
     "date": "2026-12-04",
     "name": "$110 Chip Freezeout",
+    "type": "Standard",
+    "site": "WPT Gold",
+    "buyin": 110.0,
+    "rebuys": 0,
+    "totalInvested": 110.0,
+    "winnings": 0.0,
+    "profit": -110.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-04",
+    "name": "$110 Chip Golden Championship Day 1",
     "type": "Standard",
     "site": "WPT Gold",
     "buyin": 110.0,
@@ -19010,10 +19034,10 @@
     "type": "Bounty",
     "site": "WPT Gold",
     "buyin": 22.0,
-    "rebuys": 0,
-    "totalInvested": 22.0,
+    "rebuys": 1,
+    "totalInvested": 44.0,
     "winnings": 0.0,
-    "profit": -22.0,
+    "profit": -44.0,
     "onlyBounty": false
   },
   {
@@ -19046,10 +19070,22 @@
     "type": "PKO",
     "site": "GGPoker",
     "buyin": 31.5,
-    "rebuys": 0,
-    "totalInvested": 31.5,
+    "rebuys": 1,
+    "totalInvested": 63.0,
     "winnings": 0.0,
-    "profit": -31.5,
+    "profit": -63.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-04",
+    "name": "$33 Hyper",
+    "type": "Standard",
+    "site": "CoinPoker",
+    "buyin": 33.0,
+    "rebuys": 0,
+    "totalInvested": 33.0,
+    "winnings": 0.0,
+    "profit": -33.0,
     "onlyBounty": false
   },
   {
