@@ -19084,8 +19084,8 @@
     "buyin": 15.0,
     "rebuys": 0,
     "totalInvested": 15.0,
-    "winnings": 0.0,
-    "profit": -15.0,
+    "winnings": 28.89,
+    "profit": 13.89,
     "onlyBounty": false
   },
   {
@@ -19094,10 +19094,10 @@
     "type": "Mystery",
     "site": "888poker",
     "buyin": 16.5,
-    "rebuys": 1,
-    "totalInvested": 33.0,
+    "rebuys": 2,
+    "totalInvested": 49.5,
     "winnings": 0.0,
-    "profit": -33.0,
+    "profit": -49.5,
     "onlyBounty": false
   },
   {
