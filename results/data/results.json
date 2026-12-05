@@ -19144,8 +19144,8 @@
     "buyin": 44.0,
     "rebuys": 1,
     "totalInvested": 88.0,
-    "winnings": 0.0,
-    "profit": -88.0,
+    "winnings": 84.36,
+    "profit": -3.64,
     "onlyBounty": false
   },
   {
@@ -19230,6 +19230,18 @@
     "totalInvested": 0.0,
     "winnings": 0.0,
     "profit": 0.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-04",
+    "name": "Daily Deepstack $200",
+    "type": "Standard",
+    "site": "GGPoker",
+    "buyin": 200.0,
+    "rebuys": 0,
+    "totalInvested": 200.0,
+    "winnings": 0.0,
+    "profit": -200.0,
     "onlyBounty": false
   }
 ]
