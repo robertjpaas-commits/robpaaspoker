@@ -19066,6 +19066,18 @@
   },
   {
     "date": "2026-12-04",
+    "name": "$21 Speed Racer Bounty [10 BB]",
+    "type": "PKO",
+    "site": "GGPoker",
+    "buyin": 21.0,
+    "rebuys": 2,
+    "totalInvested": 63.0,
+    "winnings": 0.0,
+    "profit": -63.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-04",
     "name": "$218 Chip Daily Brawl PKO",
     "type": "PKO",
     "site": "WPT Gold",
@@ -19180,8 +19192,8 @@
     "buyin": 31.5,
     "rebuys": 1,
     "totalInvested": 63.0,
-    "winnings": 0.0,
-    "profit": -63.0,
+    "winnings": 42.07,
+    "profit": -20.93,
     "onlyBounty": false
   },
   {
