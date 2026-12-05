@@ -18950,10 +18950,10 @@
     "type": "Mystery",
     "site": "888poker",
     "buyin": 11.0,
-    "rebuys": 0,
-    "totalInvested": 11.0,
+    "rebuys": 3,
+    "totalInvested": 44.0,
     "winnings": 0.0,
-    "profit": -11.0,
+    "profit": -44.0,
     "onlyBounty": false
   },
   {
@@ -19010,10 +19010,10 @@
     "type": "Standard",
     "site": "WPT Gold",
     "buyin": 110.0,
-    "rebuys": 1,
-    "totalInvested": 220.0,
+    "rebuys": 2,
+    "totalInvested": 330.0,
     "winnings": 0.0,
-    "profit": -220.0,
+    "profit": -330.0,
     "onlyBounty": false
   },
   {
