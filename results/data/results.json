@@ -19090,6 +19090,18 @@
   },
   {
     "date": "2026-12-04",
+    "name": "$16.50 Mystery Bounty",
+    "type": "Mystery",
+    "site": "888poker",
+    "buyin": 16.5,
+    "rebuys": 1,
+    "totalInvested": 33.0,
+    "winnings": 0.0,
+    "profit": -33.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-04",
     "name": "$16.50 Sat to $109 The Super PKO",
     "type": "Satellite",
     "site": "PartyPoker",
@@ -19104,6 +19116,18 @@
     "date": "2026-12-04",
     "name": "$20 Bounty Builder",
     "type": "PKO",
+    "site": "PokerStars",
+    "buyin": 20.0,
+    "rebuys": 0,
+    "totalInvested": 20.0,
+    "winnings": 0.0,
+    "profit": -20.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-04",
+    "name": "$20 Mystery Express",
+    "type": "Mystery",
     "site": "PokerStars",
     "buyin": 20.0,
     "rebuys": 0,
