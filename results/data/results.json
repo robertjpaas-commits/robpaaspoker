@@ -19150,6 +19150,18 @@
   },
   {
     "date": "2026-12-04",
+    "name": "$22 The Turbo PKO",
+    "type": "PKO",
+    "site": "PartyPoker",
+    "buyin": 22.0,
+    "rebuys": 0,
+    "totalInvested": 22.0,
+    "winnings": 0.0,
+    "profit": -22.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-04",
     "name": "$25 Big Starter",
     "type": "Standard",
     "site": "PokerStars",
@@ -19164,6 +19176,18 @@
     "date": "2026-12-04",
     "name": "$25 Daily Deepstack",
     "type": "Standard",
+    "site": "GGPoker",
+    "buyin": 25.0,
+    "rebuys": 0,
+    "totalInvested": 25.0,
+    "winnings": 0.0,
+    "profit": -25.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-04",
+    "name": "$25 Friday Heater [Bounty Turbo]",
+    "type": "PKO",
     "site": "GGPoker",
     "buyin": 25.0,
     "rebuys": 0,
@@ -19202,10 +19226,10 @@
     "type": "Mystery",
     "site": "PokerStars",
     "buyin": 30.0,
-    "rebuys": 2,
-    "totalInvested": 90.0,
+    "rebuys": 3,
+    "totalInvested": 120.0,
     "winnings": 0.0,
-    "profit": -90.0,
+    "profit": -120.0,
     "onlyBounty": false
   },
   {
@@ -19226,10 +19250,10 @@
     "type": "Bounty",
     "site": "WPT Gold",
     "buyin": 33.0,
-    "rebuys": 0,
-    "totalInvested": 33.0,
+    "rebuys": 2,
+    "totalInvested": 99.0,
     "winnings": 0.0,
-    "profit": -33.0,
+    "profit": -99.0,
     "onlyBounty": false
   },
   {
@@ -19336,8 +19360,8 @@
     "buyin": 55.0,
     "rebuys": 0,
     "totalInvested": 55.0,
-    "winnings": 0.0,
-    "profit": -55.0,
+    "winnings": 109.99,
+    "profit": 54.99,
     "onlyBounty": false
   },
   {
@@ -19346,10 +19370,10 @@
     "type": "Mystery",
     "site": "888poker",
     "buyin": 55.0,
-    "rebuys": 0,
-    "totalInvested": 55.0,
+    "rebuys": 1,
+    "totalInvested": 110.0,
     "winnings": 0.0,
-    "profit": -55.0,
+    "profit": -110.0,
     "onlyBounty": false
   },
   {
