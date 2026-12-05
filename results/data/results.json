@@ -18928,9 +18928,9 @@
     "buyin": 109.0,
     "rebuys": 0,
     "totalInvested": 109.0,
-    "winnings": 0.0,
-    "profit": -109.0,
-    "onlyBounty": false
+    "winnings": 75.0,
+    "profit": -34.0,
+    "onlyBounty": true
   },
   {
     "date": "2026-12-04",
@@ -19104,6 +19104,18 @@
     "date": "2026-12-04",
     "name": "$25 Daily Deepstack",
     "type": "Standard",
+    "site": "GGPoker",
+    "buyin": 25.0,
+    "rebuys": 0,
+    "totalInvested": 25.0,
+    "winnings": 0.0,
+    "profit": -25.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-04",
+    "name": "$25 Mini Friday Night Fight",
+    "type": "Bounty",
     "site": "GGPoker",
     "buyin": 25.0,
     "rebuys": 0,
