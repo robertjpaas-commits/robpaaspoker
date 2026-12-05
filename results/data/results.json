@@ -19138,6 +19138,18 @@
   },
   {
     "date": "2026-12-04",
+    "name": "$22 Mystery Bounty",
+    "type": "Mystery",
+    "site": "888poker",
+    "buyin": 22.0,
+    "rebuys": 0,
+    "totalInvested": 22.0,
+    "winnings": 0.0,
+    "profit": -22.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-04",
     "name": "$25 Big Starter",
     "type": "Standard",
     "site": "PokerStars",
@@ -19190,10 +19202,10 @@
     "type": "Mystery",
     "site": "PokerStars",
     "buyin": 30.0,
-    "rebuys": 1,
-    "totalInvested": 60.0,
+    "rebuys": 2,
+    "totalInvested": 90.0,
     "winnings": 0.0,
-    "profit": -60.0,
+    "profit": -90.0,
     "onlyBounty": false
   },
   {
@@ -19321,6 +19333,18 @@
     "name": "$55 Fifty Stack",
     "type": "Standard",
     "site": "GGPoker",
+    "buyin": 55.0,
+    "rebuys": 0,
+    "totalInvested": 55.0,
+    "winnings": 0.0,
+    "profit": -55.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-04",
+    "name": "$55 Mystery Bounty",
+    "type": "Mystery",
+    "site": "888poker",
     "buyin": 55.0,
     "rebuys": 0,
     "totalInvested": 55.0,
