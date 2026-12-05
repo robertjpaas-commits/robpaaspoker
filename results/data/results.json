@@ -18914,10 +18914,10 @@
     "type": "PKO",
     "site": "GGPoker",
     "buyin": 105.0,
-    "rebuys": 1,
-    "totalInvested": 210.0,
+    "rebuys": 2,
+    "totalInvested": 315.0,
     "winnings": 0.0,
-    "profit": -210.0,
+    "profit": -315.0,
     "onlyBounty": false
   },
   {
