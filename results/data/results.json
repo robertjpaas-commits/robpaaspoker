@@ -19054,6 +19054,18 @@
   },
   {
     "date": "2026-12-04",
+    "name": "$218 Chip Daily Brawl PKO",
+    "type": "PKO",
+    "site": "WPT Gold",
+    "buyin": 218.0,
+    "rebuys": 0,
+    "totalInvested": 218.0,
+    "winnings": 0.0,
+    "profit": -218.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-04",
     "name": "$22 6-Max",
     "type": "Standard",
     "site": "PartyPoker",
@@ -19146,6 +19158,18 @@
     "totalInvested": 63.0,
     "winnings": 0.0,
     "profit": -63.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-04",
+    "name": "$33 Chip Bounty",
+    "type": "Bounty",
+    "site": "WPT Gold",
+    "buyin": 33.0,
+    "rebuys": 0,
+    "totalInvested": 33.0,
+    "winnings": 0.0,
+    "profit": -33.0,
     "onlyBounty": false
   },
   {
