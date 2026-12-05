@@ -18850,6 +18850,18 @@
   },
   {
     "date": "2026-12-04",
+    "name": "$10 Big",
+    "type": "Standard",
+    "site": "PokerStars",
+    "buyin": 10.0,
+    "rebuys": 0,
+    "totalInvested": 10.0,
+    "winnings": 0.0,
+    "profit": -10.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-04",
     "name": "$10 Mini Hundred Stack",
     "type": "Standard",
     "site": "GGPoker",
@@ -18882,6 +18894,18 @@
     "totalInvested": 200.0,
     "winnings": 0.0,
     "profit": -200.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-04",
+    "name": "$105 Bounty King",
+    "type": "PKO",
+    "site": "GGPoker",
+    "buyin": 105.0,
+    "rebuys": 0,
+    "totalInvested": 105.0,
+    "winnings": 0.0,
+    "profit": -105.0,
     "onlyBounty": false
   },
   {
@@ -19012,8 +19036,20 @@
     "buyin": 30.0,
     "rebuys": 0,
     "totalInvested": 30.0,
+    "winnings": 37.41,
+    "profit": 7.41,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-04",
+    "name": "$31.50 Bounty Hunters Deepstack",
+    "type": "PKO",
+    "site": "GGPoker",
+    "buyin": 31.5,
+    "rebuys": 0,
+    "totalInvested": 31.5,
     "winnings": 0.0,
-    "profit": -30.0,
+    "profit": -31.5,
     "onlyBounty": false
   },
   {
@@ -19062,6 +19098,18 @@
     "totalInvested": 110.0,
     "winnings": 0.0,
     "profit": -110.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-04",
+    "name": "$55 Chip Mystery Bounty",
+    "type": "Mystery",
+    "site": "WPT Gold",
+    "buyin": 55.0,
+    "rebuys": 0,
+    "totalInvested": 55.0,
+    "winnings": 0.0,
+    "profit": -55.0,
     "onlyBounty": false
   },
   {
