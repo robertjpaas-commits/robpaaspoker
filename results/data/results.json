@@ -18946,6 +18946,18 @@
   },
   {
     "date": "2026-12-04",
+    "name": "$11 Mystery Bounty",
+    "type": "Mystery",
+    "site": "888poker",
+    "buyin": 11.0,
+    "rebuys": 0,
+    "totalInvested": 11.0,
+    "winnings": 0.0,
+    "profit": -11.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-04",
     "name": "$110 Chip Afternoon Classic",
     "type": "Standard",
     "site": "WPT Gold",
@@ -19110,6 +19122,18 @@
     "totalInvested": 33.0,
     "winnings": 64.71,
     "profit": 31.71,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-04",
+    "name": "$33 The Super PKO",
+    "type": "PKO",
+    "site": "PartyPoker",
+    "buyin": 33.0,
+    "rebuys": 0,
+    "totalInvested": 33.0,
+    "winnings": 0.0,
+    "profit": -33.0,
     "onlyBounty": false
   },
   {
