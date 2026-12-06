@@ -19582,6 +19582,18 @@
   },
   {
     "date": "2026-12-06",
+    "name": "$110 Chip Freezeout",
+    "type": "Standard",
+    "site": "WPT Gold",
+    "buyin": 110.0,
+    "rebuys": 0,
+    "totalInvested": 110.0,
+    "winnings": 0.0,
+    "profit": -110.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
     "name": "$15 Sat to $150 GGMasters",
     "type": "Satellite",
     "site": "GGPoker",
@@ -19610,10 +19622,10 @@
     "type": "Standard",
     "site": "GGPoker",
     "buyin": 15.0,
-    "rebuys": 0,
-    "totalInvested": 15.0,
+    "rebuys": 1,
+    "totalInvested": 30.0,
     "winnings": 0.0,
-    "profit": -15.0,
+    "profit": -30.0,
     "onlyBounty": false
   },
   {
@@ -19722,6 +19734,18 @@
     "totalInvested": 22.0,
     "winnings": 0.0,
     "profit": -22.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
+    "name": "$30 Afternoon Mystery",
+    "type": "Mystery",
+    "site": "PokerStars",
+    "buyin": 30.0,
+    "rebuys": 0,
+    "totalInvested": 30.0,
+    "winnings": 0.0,
+    "profit": -30.0,
     "onlyBounty": false
   },
   {
@@ -19902,6 +19926,18 @@
     "totalInvested": 55.0,
     "winnings": 0.0,
     "profit": -55.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
+    "name": "200k Free Entry Tournament Day 1",
+    "type": "Standard",
+    "site": "WPT Gold",
+    "buyin": 0.0,
+    "rebuys": 0,
+    "totalInvested": 0.0,
+    "winnings": 0.0,
+    "profit": 0.0,
     "onlyBounty": false
   },
   {
