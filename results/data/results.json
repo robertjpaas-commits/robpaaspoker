@@ -19570,6 +19570,18 @@
   },
   {
     "date": "2026-12-06",
+    "name": "$16.50 Sat to $109 The Sunday Monsterstack",
+    "type": "Satellite",
+    "site": "PartyPoker",
+    "buyin": 16.5,
+    "rebuys": 0,
+    "totalInvested": 16.5,
+    "winnings": 0.0,
+    "profit": -16.5,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
     "name": "$20 Sat to $150 GGMasters",
     "type": "Satellite",
     "site": "GGPoker",
