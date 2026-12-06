@@ -19546,6 +19546,18 @@
   },
   {
     "date": "2026-12-06",
+    "name": "$10 Sat to $100 Sunday Dynasty",
+    "type": "Satellite",
+    "site": "PokerStars",
+    "buyin": 10.0,
+    "rebuys": 0,
+    "totalInvested": 10.0,
+    "winnings": 0.0,
+    "profit": -10.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
     "name": "$10 Sunday Hyper",
     "type": "Standard",
     "site": "GGPoker",
@@ -19554,6 +19566,18 @@
     "totalInvested": 10.0,
     "winnings": 0.0,
     "profit": -10.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
+    "name": "$100 Hundred Stack",
+    "type": "Standard",
+    "site": "GGPoker",
+    "buyin": 100.0,
+    "rebuys": 0,
+    "totalInvested": 100.0,
+    "winnings": 0.0,
+    "profit": -100.0,
     "onlyBounty": false
   },
   {
@@ -19583,6 +19607,18 @@
   {
     "date": "2026-12-06",
     "name": "$110 Chip Freezeout",
+    "type": "Standard",
+    "site": "WPT Gold",
+    "buyin": 110.0,
+    "rebuys": 0,
+    "totalInvested": 110.0,
+    "winnings": 0.0,
+    "profit": -110.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
+    "name": "$110 Chip Sunday Deepstack",
     "type": "Standard",
     "site": "WPT Gold",
     "buyin": 110.0,
