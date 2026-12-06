@@ -19550,10 +19550,22 @@
     "type": "Satellite",
     "site": "GGPoker",
     "buyin": 15.0,
-    "rebuys": 0,
-    "totalInvested": 15.0,
+    "rebuys": 1,
+    "totalInvested": 30.0,
     "winnings": 0.0,
-    "profit": -15.0,
+    "profit": -30.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
+    "name": "$20 Sat to $150 GGMasters",
+    "type": "Satellite",
+    "site": "GGPoker",
+    "buyin": 20.0,
+    "rebuys": 0,
+    "totalInvested": 20.0,
+    "winnings": 0.0,
+    "profit": -20.0,
     "onlyBounty": false
   },
   {
@@ -19582,6 +19594,18 @@
   },
   {
     "date": "2026-12-06",
+    "name": "$22 Sat to $218 Chip Sunday Warmup PKO",
+    "type": "Satellite",
+    "site": "WPT Gold",
+    "buyin": 22.0,
+    "rebuys": 0,
+    "totalInvested": 22.0,
+    "winnings": 0.0,
+    "profit": -22.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
     "name": "$30 Bounty Builder",
     "type": "PKO",
     "site": "PokerStars",
@@ -19594,6 +19618,18 @@
   },
   {
     "date": "2026-12-06",
+    "name": "$31.50 Bounty Hunter Special",
+    "type": "PKO",
+    "site": "GGPoker",
+    "buyin": 31.5,
+    "rebuys": 0,
+    "totalInvested": 31.5,
+    "winnings": 0.0,
+    "profit": -31.5,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
     "name": "$33 Chip Sunday Bounty",
     "type": "Bounty",
     "site": "WPT Gold",
@@ -19602,6 +19638,18 @@
     "totalInvested": 33.0,
     "winnings": 0.0,
     "profit": -33.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
+    "name": "$33 Sat to $265 The Sunday Party",
+    "type": "Satellite",
+    "site": "PartyPoker",
+    "buyin": 33.0,
+    "rebuys": 1,
+    "totalInvested": 66.0,
+    "winnings": 0.0,
+    "profit": -66.0,
     "onlyBounty": false
   },
   {
