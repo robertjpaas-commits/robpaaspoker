@@ -19642,6 +19642,18 @@
   },
   {
     "date": "2026-12-06",
+    "name": "$16.5 Sat to $109 Sunday Mystery Bounty Main Event",
+    "type": "Satellite",
+    "site": "888poker",
+    "buyin": 16.5,
+    "rebuys": 1,
+    "totalInvested": 33.0,
+    "winnings": 0.0,
+    "profit": -33.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
     "name": "$16.50 Sat to $109 Sunday Mystery Bounty Main Event",
     "type": "Satellite",
     "site": "888poker",
@@ -19674,6 +19686,18 @@
     "totalInvested": 40.0,
     "winnings": 0.0,
     "profit": -40.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
+    "name": "$21 Bounty Hunters Sunday Big Game",
+    "type": "PKO",
+    "site": "GGPoker",
+    "buyin": 21.0,
+    "rebuys": 0,
+    "totalInvested": 21.0,
+    "winnings": 0.0,
+    "profit": -21.0,
     "onlyBounty": false
   },
   {
@@ -19878,6 +19902,18 @@
     "totalInvested": 52.5,
     "winnings": 0.0,
     "profit": -52.5,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
+    "name": "$525 Sunday High Roller",
+    "type": "Standard",
+    "site": "GGPoker",
+    "buyin": 525.0,
+    "rebuys": 0,
+    "totalInvested": 525.0,
+    "winnings": 0.0,
+    "profit": -525.0,
     "onlyBounty": false
   },
   {
