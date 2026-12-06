@@ -284,6 +284,10 @@
             <label for="pin">PIN</label>
             <input id="pin" class="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="current-password" required>
           </div>
+          <div class="field" id="pin2-field" hidden>
+            <label for="pin2">PIN again</label>
+            <input id="pin2" class="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password">
+          </div>
           <button class="primary" type="submit" id="go">Play</button>
         </form>
         <div class="ready" id="ready" hidden>
@@ -351,7 +355,7 @@
     </main>
   </div>
 
-  <script src="rpp_guy.js?v=45"></script>
+  <script src="rpp_guy.js?v=46"></script>
   <script>
   (function () {
     "use strict";
@@ -398,8 +402,10 @@
     var players = new Map(), roster = {}, looks = {}, bursts = [];
     var input = { l: false, r: false, jump: false, atk: false, wave: false };
 
-    // fight: the NPCs this page runs off stream go after each other (runner, below).
-    var stage = new G.Stage(world, AREA, { place: "bar", moveEvery: MOVE_MS, fight: true,
+    // The NPCs this page runs off stream (runner, below) only walk about
+    // until someone plays; then they fight, as on the overlay (2026-12-06,
+    // his ask: no fighting unless a person controls one). setPlayers flips it.
+    var stage = new G.Stage(world, AREA, { place: "bar", moveEvery: MOVE_MS, fight: false, calm: true,
       onBurst: function (b) { if (running) nBursts.push(b); else if (role === "play" && mine) bursts.push(b); },
       onRemoteHit: function (s, by, power) {
         send({ t: by.src === "npc" ? "nhit" : "hit", to: s.key, by: G.Stage.wireBy(by), p: power });
@@ -649,6 +655,7 @@
       var was = players;
       players = new Map();
       (Array.isArray(list) ? list : []).forEach(function (p) { if (p && p.k) players.set(p.k, p); });
+      stage.fight = players.size > 0; stage.calm = !stage.fight;
       // A player gone: their guy goes (the overlay's NPC takes over there;
       // off stream, the runner's, from where they were).
       stage.figs.forEach(function (s, k) { if (s.src === "play" && !players.has(k)) { spot(s); stage.remove(k); } });
@@ -667,8 +674,9 @@
 
     // ── off stream: this page runs the NPCs (2026-12-02 late, by request) ──
     // With the overlay not in the room, the Worker picks one open page, the
-    // runner, to run every sub as an NPC, as the overlay would (fight mode,
-    // the overlay's sizes and health), and send them to the other screens.
+    // runner, to run every sub as an NPC, as the overlay would (fight mode
+    // while anyone plays, the overlay's sizes and health), and send them to
+    // the other screens.
     // Knocked out, an NPC sits on the bench for a minute. The overlay coming
     // back takes over; this one leaving passes it to the next page.
     var running = false, webCount = 0, nBursts = [], subs = [], subsBy = {}, deadUntil = {}, spots = {};
@@ -1044,7 +1052,7 @@
       if (m.error === "bad-token") return "You were signed out. Sign in again.";
       if (m.error === "out-today") return "You've used your one life for today. Come back tomorrow.";
       if (m.error === "bad-name") return "That isn't a Twitch or Kick name.";
-      if (m.error === "no-account") { say('No PIN yet. Set one on <a href="../character/">Customize character</a> first.', true); return $("note").textContent; }
+      if (m.error === "no-account") return "No PIN yet. Type your name and pick a PIN to make one.";
       if (m.error === "wrong-pin") return m.left > 0 ? "Wrong PIN. " + m.left + (m.left === 1 ? " try" : " tries") + " left." : "Wrong PIN.";
       if (m.error === "locked") return "Too many wrong PINs. Try again in " + m.minutes + " min.";
       return "Couldn't sign in. Try again.";
@@ -1084,19 +1092,43 @@
       goFull();
       var p = $("pin").value.trim(), login = $("login").value.trim().replace(/^@/, "").toLowerCase(), pf = plat();
       if (!/^\d{4}$/.test(p)) { say("Your PIN is 4 digits."); return; }
+      var make = !!making && making.login === login && making.p === pf;
+      if (make && p !== $("pin2").value.trim()) { say("The two PINs don't match."); return; }
       $("go").disabled = true; say("");
       // The PIN gets a token that keeps this PC signed in (the PIN itself is
-      // never kept), then straight in.
-      api("/login", { login: login, pin: p, platform: pf }).then(function (j) {
+      // never kept), then straight in. No PIN yet (2026-12-06, his report:
+      // a new name only got an error here): the form asks for it a second
+      // time and makes the account, as Customize character does.
+      api(make ? "/create" : "/login", { login: login, pin: p, platform: pf }).then(function (j) {
         $("go").disabled = false;
+        setMaking(null);
         keepAuth(login, pf, j.token, j.name);
         $("pin").value = "";
         spawnIn();
       }, function (j) {
         $("go").disabled = false;
+        if (j && j.error === "no-account") {
+          setMaking({ login: login, p: pf });
+          say("No PIN yet for " + login + ". Type the same 4 digits again to make it your PIN.");
+          $("pin2").focus();
+          return;
+        }
+        if (j && j.error === "has-account") { setMaking(null); say("This name already has a PIN. Enter it to play."); return; }
         say(j && j.error ? deniedText(j) : "Couldn't reach the server. Try again.");
       });
     });
+    // Making a PIN: a second box to type it again, and the button says so.
+    // Changing the name or platform goes back to signing in.
+    var making = null;
+    function setMaking(m) {
+      making = m;
+      $("pin2-field").hidden = !m; $("pin2").required = !!m; $("pin2").value = "";
+      $("pin").autocomplete = m ? "new-password" : "current-password";
+      $("go").textContent = m ? "Make my guy" : "Play";
+      fit();
+    }
+    $("login").addEventListener("input", function () { if (making) { setMaking(null); say(""); } });
+    $("plat").addEventListener("change", function () { if (making) { setMaking(null); say(""); } });
     function spawnIn() {
       if (!auth) return;
       wantPlay = true; you = null; say("");

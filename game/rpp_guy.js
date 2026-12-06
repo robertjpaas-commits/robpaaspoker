@@ -1007,6 +1007,11 @@
     this.onDie = opts && opts.onDie;
     // fight: everyone goes after someone (see the running part of tick).
     this.fight = !!(opts && opts.fight);
+    // calm: the computer's guys use no moves at all, chase no one and just
+    // walk about (2026-12-06, his ask: NPCs fight only while a person is
+    // playing one). Players' guys are unaffected. The overlay and the
+    // off-stream runner flip fight/calm as players come and go.
+    this.calm = !!(opts && opts.calm);
     // The play game (2026-12-02): onBurst([kind, x, y, size, dir]) for each
     // effect to pass on to the other screens, and onRemoteHit(s, by, power)
     // when a figure here hits one another screen runs (extra.remote).
@@ -1899,7 +1904,8 @@
             s.air = fl; s.drop = null; s.landT = t; s.pauseUntil = t + 700; s.act = 0;
             this.burst('dust', s.x + s.bw / 2, A.ground - fl, D * 1.4, 1);
             this.burst('dust', s.x + s.bw / 2, A.ground - fl, D * 1.4, -1);
-            for (const b of list) {
+            // Calm: a drop-in lands without knocking anyone over.
+            if (!this.calm) for (const b of list) {
               if (b === s || b.fly || b.drop || b.climb || b.ball || b.bench || b.dying || shielded(b)) continue;
               if (Math.abs((b.air || 0) - fl) > D) continue;
               if (Math.abs((b.x + b.bw / 2) - (s.x + s.bw / 2)) < (D + b.big) * 0.45) {
@@ -2071,7 +2077,7 @@
         const mv = s.fig.look.move;
         s.chase = false;
         let pace = 1, flee = false;
-        const loaded = mv !== 'none' && MOVE[mv] && t > s.moveAt;
+        const loaded = !(this.calm && !s.ctrl) && mv !== 'none' && MOVE[mv] && t > s.moveAt;
         const airNow = this._airborne(s);
         let prey = null;
         // Mid-jump after someone (up a ladder, across a gap): still after
