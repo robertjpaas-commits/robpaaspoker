@@ -18950,10 +18950,10 @@
     "type": "PKO",
     "site": "888poker",
     "buyin": 109.0,
-    "rebuys": 0,
-    "totalInvested": 109.0,
-    "winnings": 75.0,
-    "profit": -34.0,
+    "rebuys": 1,
+    "totalInvested": 218.0,
+    "winnings": 100.0,
+    "profit": -118.0,
     "onlyBounty": true
   },
   {
