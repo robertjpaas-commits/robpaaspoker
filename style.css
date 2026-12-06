@@ -724,37 +724,69 @@ section + section {
 
 /* ---------- secondary links ---------- */
 
-/* A link list, not three identical cards (DESIGN.md section 4): rows between hairlines,
-   a serif title, a one-line description, the suit as a small gold mark. The anchors
-   still carry .card from the markup, so the rows undo its panel look. */
+/* Two big tiles side by side (2026-12-06, by request: "more robust", like the
+   game box; a hairline link list from 2026-11-10 until then). Black, a gold
+   edge, a large glowing suit, the serif title and a gold button; the tile
+   lifts and glows on hover. Like the game box, the glow breaks DESIGN.md on
+   purpose. One under the other on a phone. */
 .link-grid {
-  display: block;
-  border-bottom: 1px solid var(--hairline);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
 }
 
 .link-grid .cta-card {
-  display: grid;
-  grid-template-columns: 22px 240px 1fr;
-  align-items: baseline;
-  column-gap: 16px;
-  padding: 24px 4px;
-  background: none;
-  border: 0;
-  border-top: 1px solid var(--hairline);
-  border-radius: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 36px 28px 32px;
+  background: radial-gradient(120% 80% at 50% 0%, rgba(201, 168, 76, .10), rgba(201, 168, 76, 0) 60%), #000;
+  border: 1px solid #3a2f18;
+  border-radius: 6px;
+  overflow: hidden;
   text-decoration: none;
-  transition: background 0.15s ease-out;
+  transition: border-color .2s ease-out, box-shadow .2s ease-out, transform .2s ease-out;
 }
 
-.link-grid .cta-card:hover { background: var(--surface-1); }
+.link-grid .cta-card:hover {
+  border-color: #9a7c3c;
+  box-shadow: 0 0 0 1px #9a7c3c, 0 0 40px rgba(201, 168, 76, .18);
+  transform: translateY(-3px);
+}
+.link-grid .cta-card:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
 
 /* SVG paths rather than the suit characters, which phones swap for coloured emoji. */
-.cta-card::before {
-  content: "";
-  width: 18px;
-  height: 18px;
-  align-self: center;
+.cta-icon {
+  width: 64px;
+  height: 64px;
+  margin-bottom: 18px;
   background: var(--suit) no-repeat center / contain;
+  filter: drop-shadow(0 0 14px rgba(255, 210, 110, .35));
+  transition: transform .2s ease-out, filter .2s ease-out;
+}
+.cta-card:hover .cta-icon { transform: scale(1.08); filter: drop-shadow(0 0 22px rgba(255, 210, 110, .6)); }
+
+.cta-btn {
+  margin-top: 22px;
+  padding: 10px 26px 9px;
+  border-radius: 10px;
+  color: #1a1408;
+  background: linear-gradient(180deg, #ffe9a8 0%, #e8c766 38%, #c9a84c 70%, #a8873a 100%);
+  border: 1px solid #fff0c2;
+  box-shadow: 0 4px 0 #6b5220, 0 8px 18px rgba(0, 0, 0, .6);
+  font: 700 17px/1 var(--font-figure);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  transition: transform .12s ease-out, box-shadow .12s ease-out, filter .12s ease-out;
+}
+.cta-card:hover .cta-btn { transform: translateY(-2px); filter: brightness(1.08);
+  box-shadow: 0 6px 0 #6b5220, 0 12px 22px rgba(0, 0, 0, .6), 0 0 26px rgba(255, 210, 110, .45); }
+.cta-card:active .cta-btn { transform: translateY(3px); box-shadow: 0 1px 0 #6b5220, 0 4px 10px rgba(0, 0, 0, .6); }
+
+@media (prefers-reduced-motion: reduce) {
+  .link-grid .cta-card, .link-grid .cta-card:hover, .cta-card:hover .cta-icon { transform: none; }
 }
 
 .suit-heart { --suit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23c9a84c' d='M12 21.5S2.5 15.6 2.5 9.1C2.5 6 4.8 3.5 7.7 3.5c1.9 0 3.4 1 4.3 2.6.9-1.6 2.4-2.6 4.3-2.6 2.9 0 5.2 2.5 5.2 5.6 0 6.5-9.5 12.4-9.5 12.4Z'/%3E%3C/svg%3E"); }
@@ -763,7 +795,7 @@ section + section {
 
 .cta-title {
   font-family: var(--font-display);
-  font-size: 26px;
+  font-size: 30px;
   font-weight: 600;
   color: var(--ink);
   line-height: 1.15;
@@ -776,6 +808,7 @@ section + section {
   color: var(--ink-muted);
   font-size: 15px;
   line-height: 1.5;
+  margin-top: 8px;
 }
 
 /* ---------- home: schedule under the socials ---------- */
@@ -791,9 +824,10 @@ section + section {
 /* ---------- responsive ---------- */
 
 @media (max-width: 760px) {
-  /* The description drops under the title, beside the suit. */
-  .link-grid .cta-card { grid-template-columns: 22px 1fr; row-gap: 4px; padding: 20px 4px; }
-  .cta-sub { grid-column: 2; }
+  /* The two tiles stack. */
+  .link-grid { grid-template-columns: 1fr; gap: 16px; }
+  .link-grid .cta-card { padding: 28px 20px 26px; }
+  .cta-icon { width: 52px; height: 52px; margin-bottom: 14px; }
   section + section { margin-top: 32px; }
   .clips {
     grid-template-columns: 1fr;
@@ -854,7 +888,7 @@ section + section {
 
 /* ---------- home: the stream game (2026-12-02, by request) ---------- */
 
-/* Top of the home page: a black box with the stream's guys fighting on
+/* Bottom of the home page (top until 2026-12-06): a black box with the stream's guys fighting on
    platforms (guy/rpp_guy.js, fight mode) behind a big gold Play button; the
    whole box opens guy/play/. A game door, so like /guy's Play button it
    breaks DESIGN.md on purpose: gradient, glow and motion live only here. */
@@ -862,7 +896,7 @@ section + section {
   position: relative;
   display: block;
   height: 380px;
-  margin: 28px 0 48px;
+  margin: 48px 0 48px;
   background: #000;
   border: 1px solid #3a2f18;
   border-radius: 6px;
@@ -927,7 +961,7 @@ section + section {
   .arcade-btn::before, .arcade-btn-shine { display: none; }
 }
 @media (max-width: 560px) {
-  .arcade { height: 400px; margin-top: 20px; margin-bottom: 32px; }
+  .arcade { height: 400px; margin-top: 32px; margin-bottom: 32px; }
   .arcade-copy { padding: 0 12px; }
   .arcade-copy { top: 12px; }
   .arcade-btn { padding: 11px 52px 9px; }
