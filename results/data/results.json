@@ -19558,6 +19558,18 @@
   },
   {
     "date": "2026-12-06",
+    "name": "$10 Sat to $100 Sunday Dynasty",
+    "type": "Satellite",
+    "site": "PokerStars",
+    "buyin": 10.0,
+    "rebuys": 0,
+    "totalInvested": 10.0,
+    "winnings": 0.0,
+    "profit": -10.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
     "name": "$10 Sunday Hyper",
     "type": "Standard",
     "site": "GGPoker",
@@ -19590,6 +19602,18 @@
     "totalInvested": 100.0,
     "winnings": 0.0,
     "profit": -100.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
+    "name": "$109 Sunday Mystery Bounty Main Event",
+    "type": "Mystery",
+    "site": "888poker",
+    "buyin": 109.0,
+    "rebuys": 0,
+    "totalInvested": 109.0,
+    "winnings": 0.0,
+    "profit": -109.0,
     "onlyBounty": false
   },
   {
