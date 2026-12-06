@@ -682,8 +682,8 @@
     var running = false, webCount = 0, nBursts = [], subs = [], subsBy = {}, deadUntil = {}, spots = {};
     var NPC_RESPAWN_MS = 60000, NPC_MAX = 40, BENCH_MAX = 34;
     var PEN = { left: 1020, right: 2140, top: 2034, ground: 2122, scale: 0.6 };
-    // The overlay's growth: +a quarter a month (half until 2026-12-03, his ask).
-    var sizeOf = function (m) { return Math.round(88 * 0.5 * (1 + 0.25 * (Math.max(1, m) - 1))); };
+    // The overlay's growth: +a tenth a month (half until 2026-12-03, a quarter until 2026-12-06, his asks).
+    var sizeOf = function (m) { return Math.round(88 * 0.5 * (1 + 0.1 * (Math.max(1, m) - 1))); };
     // Health and the rest from the stat points spent at /guy (2026-12-02 night).
     // Points not spent go to random stats, seeded by login (2026-12-03), as on the overlay.
     var fightOf = function (look, m, login) { return G.fightExtra(look || null, m, login); };

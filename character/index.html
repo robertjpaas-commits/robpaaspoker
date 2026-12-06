@@ -576,7 +576,7 @@
         $("doors").hidden = true;
         $("edit").hidden = false;
         $("try").hidden = false;
-        var growth = 1 + 0.25 * (Math.max(1, me.months) - 1);
+        var growth = 1 + 0.1 * (Math.max(1, me.months) - 1);
         // Lives in Play (2026-12-03, his ask): said for subs too.
         $("size-note").textContent = me.f ? "Followers get one life a day in Play. Subs get unlimited lives." : (me.months > 1
           ? "Subbed " + me.months + " months, so on stream it's " + (Math.round(growth * 100) / 100) + "x the size of a new sub's."
