@@ -33,8 +33,9 @@
   const PIVOT = 1.3;
   // The head is drawn at 70% of the head diameter the body is measured in
   // (2026-12-02, by request: heads 30% smaller), its bottom where it was, so
-  // the body and every move keep their size.
-  const HEAD = 0.7;
+  // the body and every move keep their size. 2026-12-06, by request: 20%
+  // smaller again (0.7 -> 0.56).
+  const HEAD = 0.56;
 
   const COLORS = {
     gold: ['Gold', '#C9A84C'], cream: ['Cream', '#E8E2D6'], red: ['Red', '#E0483E'],
