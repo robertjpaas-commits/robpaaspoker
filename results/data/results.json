@@ -19570,6 +19570,18 @@
   },
   {
     "date": "2026-12-06",
+    "name": "$16.50 Sat to $109 Sunday Mystery Bounty Main Event",
+    "type": "Satellite",
+    "site": "888poker",
+    "buyin": 16.5,
+    "rebuys": 0,
+    "totalInvested": 16.5,
+    "winnings": 0.0,
+    "profit": -16.5,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
     "name": "$16.50 Sat to $109 The Sunday Monsterstack",
     "type": "Satellite",
     "site": "PartyPoker",
@@ -19690,6 +19702,18 @@
   },
   {
     "date": "2026-12-06",
+    "name": "$33 7-Max PKO",
+    "type": "PKO",
+    "site": "PartyPoker",
+    "buyin": 33.0,
+    "rebuys": 0,
+    "totalInvested": 33.0,
+    "winnings": 0.0,
+    "profit": -33.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
     "name": "$33 Chip Sunday Bounty",
     "type": "Bounty",
     "site": "WPT Gold",
@@ -19698,6 +19722,18 @@
     "totalInvested": 66.0,
     "winnings": 0.0,
     "profit": -66.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
+    "name": "$33 Hyper",
+    "type": "Standard",
+    "site": "CoinPoker",
+    "buyin": 33.0,
+    "rebuys": 0,
+    "totalInvested": 33.0,
+    "winnings": 0.0,
+    "profit": -33.0,
     "onlyBounty": false
   },
   {
