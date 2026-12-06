@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T12:27:34",
+  "generated_at": "2026-12-06T12:30:16",
   "year": 2026,
   "goal": 100000,
   "goal_rate": 1.35,
@@ -5221,7 +5221,7 @@
       },
       "hours": 8.0,
       "page": true,
-      "photos": 1,
+      "photos": 3,
       "clips": 0
     }
   ]
