@@ -19534,6 +19534,18 @@
   },
   {
     "date": "2026-12-06",
+    "name": "$10 Sunday Hyper",
+    "type": "Standard",
+    "site": "GGPoker",
+    "buyin": 10.0,
+    "rebuys": 0,
+    "totalInvested": 10.0,
+    "winnings": 0.0,
+    "profit": -10.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
     "name": "$11 Chip Mystery Bounty",
     "type": "Mystery",
     "site": "WPT Gold",
@@ -19766,10 +19778,10 @@
     "type": "Standard",
     "site": "GGPoker",
     "buyin": 50.0,
-    "rebuys": 0,
-    "totalInvested": 50.0,
+    "rebuys": 1,
+    "totalInvested": 100.0,
     "winnings": 0.0,
-    "profit": -50.0,
+    "profit": -100.0,
     "onlyBounty": false
   },
   {
