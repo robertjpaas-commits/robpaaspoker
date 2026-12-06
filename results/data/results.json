@@ -19618,6 +19618,18 @@
   },
   {
     "date": "2026-12-06",
+    "name": "$30 Bounty Builder",
+    "type": "PKO",
+    "site": "PokerStars",
+    "buyin": 30.0,
+    "rebuys": 0,
+    "totalInvested": 30.0,
+    "winnings": 0.0,
+    "profit": -30.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
     "name": "$31.50 Bounty Hunter Special",
     "type": "PKO",
     "site": "GGPoker",
@@ -19646,10 +19658,22 @@
     "type": "Satellite",
     "site": "PartyPoker",
     "buyin": 33.0,
-    "rebuys": 1,
-    "totalInvested": 66.0,
+    "rebuys": 2,
+    "totalInvested": 99.0,
     "winnings": 0.0,
-    "profit": -66.0,
+    "profit": -99.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
+    "name": "$52.50 Bounty Hunters Warm-Up",
+    "type": "PKO",
+    "site": "GGPoker",
+    "buyin": 52.5,
+    "rebuys": 0,
+    "totalInvested": 52.5,
+    "winnings": 0.0,
+    "profit": -52.5,
     "onlyBounty": false
   },
   {
@@ -19681,11 +19705,11 @@
     "name": "The Sunday Party Phased Satellite: 10 x $265 Gtd [Phase 2]",
     "type": "Satellite",
     "site": "PartyPoker",
-    "buyin": 0.0,
-    "rebuys": 0,
-    "totalInvested": 0.0,
+    "buyin": 16.5,
+    "rebuys": 1,
+    "totalInvested": 33.0,
     "winnings": 0.0,
-    "profit": 0.0,
+    "profit": -33.0,
     "onlyBounty": false
   }
 ]
