@@ -19534,6 +19534,18 @@
   },
   {
     "date": "2026-12-06",
+    "name": "$1,000 Sat to $9,500 WSOP SC Punta Cana",
+    "type": "Satellite",
+    "site": "GGPoker",
+    "buyin": 1000.0,
+    "rebuys": 0,
+    "totalInvested": 1000.0,
+    "winnings": 0.0,
+    "profit": -1000.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
     "name": "$10 Sat to $100 Sunday Dynasty",
     "type": "Satellite",
     "site": "PokerStars",
@@ -19694,10 +19706,10 @@
     "type": "Mystery",
     "site": "WPT Gold",
     "buyin": 110.0,
-    "rebuys": 1,
-    "totalInvested": 220.0,
+    "rebuys": 2,
+    "totalInvested": 330.0,
     "winnings": 0.0,
-    "profit": -220.0,
+    "profit": -330.0,
     "onlyBounty": false
   },
   {
