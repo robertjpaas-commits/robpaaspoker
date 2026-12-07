@@ -13294,6 +13294,18 @@
   },
   {
     "date": "2026-11-15",
+    "name": "$1,500 Sat to $42,000 WSOP Paradise Super Main",
+    "type": "Satellite",
+    "site": "GGPoker",
+    "buyin": 1500.0,
+    "rebuys": 0,
+    "totalInvested": 1500.0,
+    "winnings": 0.0,
+    "profit": -1500.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-11-15",
     "name": "$10 Sat to $100 Sunday Dynasty",
     "type": "Satellite",
     "site": "PokerStars",
@@ -13434,18 +13446,6 @@
     "totalInvested": 150.0,
     "winnings": 0.0,
     "profit": -150.0,
-    "onlyBounty": false
-  },
-  {
-    "date": "2026-11-15",
-    "name": "$1500 Sat to $42,000 WSOP Paradise Super Main",
-    "type": "Satellite",
-    "site": "GGPoker",
-    "buyin": 1500.0,
-    "rebuys": 0,
-    "totalInvested": 1500.0,
-    "winnings": 0.0,
-    "profit": -1500.0,
     "onlyBounty": false
   },
   {
