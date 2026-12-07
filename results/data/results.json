@@ -19576,8 +19576,8 @@
     "buyin": 10.0,
     "rebuys": 0,
     "totalInvested": 10.0,
-    "winnings": 0.0,
-    "profit": -10.0,
+    "winnings": 95.88,
+    "profit": 85.88,
     "onlyBounty": false
   },
   {
@@ -19658,10 +19658,10 @@
     "type": "PKO",
     "site": "888poker",
     "buyin": 109.0,
-    "rebuys": 0,
-    "totalInvested": 109.0,
+    "rebuys": 1,
+    "totalInvested": 218.0,
     "winnings": 0.0,
-    "profit": -109.0,
+    "profit": -218.0,
     "onlyBounty": false
   },
   {
@@ -19686,6 +19686,18 @@
     "totalInvested": 110.0,
     "winnings": 0.0,
     "profit": -110.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
+    "name": "$110 Chip Sunday Blame Canada Mystery Bounty",
+    "type": "Mystery",
+    "site": "WPT Gold",
+    "buyin": 110.0,
+    "rebuys": 1,
+    "totalInvested": 220.0,
+    "winnings": 0.0,
+    "profit": -220.0,
     "onlyBounty": false
   },
   {
@@ -19922,10 +19934,10 @@
     "type": "Standard",
     "site": "PokerStars",
     "buyin": 30.0,
-    "rebuys": 0,
-    "totalInvested": 30.0,
+    "rebuys": 1,
+    "totalInvested": 60.0,
     "winnings": 0.0,
-    "profit": -30.0,
+    "profit": -60.0,
     "onlyBounty": false
   },
   {
@@ -20010,6 +20022,18 @@
     "totalInvested": 33.0,
     "winnings": 0.0,
     "profit": -33.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
+    "name": "$50 Ontario Millions - Day 2",
+    "type": "Standard",
+    "site": "GGPoker",
+    "buyin": 0.0,
+    "rebuys": 0,
+    "totalInvested": 0.0,
+    "winnings": 0.0,
+    "profit": 0.0,
     "onlyBounty": false
   },
   {
