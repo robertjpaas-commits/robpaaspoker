@@ -19918,6 +19918,18 @@
   },
   {
     "date": "2026-12-06",
+    "name": "$30 Sunday Shield",
+    "type": "Standard",
+    "site": "PokerStars",
+    "buyin": 30.0,
+    "rebuys": 0,
+    "totalInvested": 30.0,
+    "winnings": 0.0,
+    "profit": -30.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
     "name": "$31.50 Bounty Hunter Special",
     "type": "PKO",
     "site": "GGPoker",
