@@ -19570,6 +19570,18 @@
   },
   {
     "date": "2026-12-06",
+    "name": "$10 Sunday Big",
+    "type": "Standard",
+    "site": "GGPoker",
+    "buyin": 10.0,
+    "rebuys": 0,
+    "totalInvested": 10.0,
+    "winnings": 0.0,
+    "profit": -10.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
     "name": "$10 Sunday Hyper",
     "type": "Standard",
     "site": "GGPoker",
@@ -19602,6 +19614,18 @@
     "totalInvested": 100.0,
     "winnings": 0.0,
     "profit": -100.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
+    "name": "$105 Sunday Bounty King",
+    "type": "PKO",
+    "site": "GGPoker",
+    "buyin": 105.0,
+    "rebuys": 0,
+    "totalInvested": 105.0,
+    "winnings": 0.0,
+    "profit": -105.0,
     "onlyBounty": false
   },
   {
@@ -20002,6 +20026,18 @@
   },
   {
     "date": "2026-12-06",
+    "name": "$55 Chip Sunday Mystery Bounty",
+    "type": "Bounty",
+    "site": "WPT Gold",
+    "buyin": 55.0,
+    "rebuys": 0,
+    "totalInvested": 55.0,
+    "winnings": 0.0,
+    "profit": -55.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
     "name": "$55 Chip Sunday Vanilla",
     "type": "Standard",
     "site": "WPT Gold",
@@ -20053,6 +20089,18 @@
     "name": "$55 Sat to $530 Chip The Rampage",
     "type": "Satellite",
     "site": "WPT Gold",
+    "buyin": 55.0,
+    "rebuys": 0,
+    "totalInvested": 55.0,
+    "winnings": 0.0,
+    "profit": -55.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
+    "name": "$55 Sunday Deepstack",
+    "type": "Standard",
+    "site": "888poker",
     "buyin": 55.0,
     "rebuys": 0,
     "totalInvested": 55.0,
