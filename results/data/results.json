@@ -20114,10 +20114,10 @@
     "type": "PKO",
     "site": "GGPoker",
     "buyin": 52.5,
-    "rebuys": 0,
-    "totalInvested": 52.5,
+    "rebuys": 1,
+    "totalInvested": 105.0,
     "winnings": 0.0,
-    "profit": -52.5,
+    "profit": -105.0,
     "onlyBounty": false
   },
   {
@@ -20146,6 +20146,18 @@
   },
   {
     "date": "2026-12-06",
+    "name": "$55 Chip 6-Max Bounty",
+    "type": "Bounty",
+    "site": "WPT Gold",
+    "buyin": 55.0,
+    "rebuys": 0,
+    "totalInvested": 55.0,
+    "winnings": 0.0,
+    "profit": -55.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
     "name": "$55 Chip Sunday Mystery Bounty",
     "type": "Bounty",
     "site": "WPT Gold",
@@ -20161,6 +20173,18 @@
     "name": "$55 Chip Sunday Vanilla",
     "type": "Standard",
     "site": "WPT Gold",
+    "buyin": 55.0,
+    "rebuys": 0,
+    "totalInvested": 55.0,
+    "winnings": 0.0,
+    "profit": -55.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
+    "name": "$55 Mystery Bounty",
+    "type": "Mystery",
+    "site": "888poker",
     "buyin": 55.0,
     "rebuys": 0,
     "totalInvested": 55.0,
