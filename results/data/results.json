@@ -19574,10 +19574,10 @@
     "type": "Satellite",
     "site": "PokerStars",
     "buyin": 10.0,
-    "rebuys": 0,
-    "totalInvested": 10.0,
+    "rebuys": 1,
+    "totalInvested": 20.0,
     "winnings": 0.0,
-    "profit": -10.0,
+    "profit": -20.0,
     "onlyBounty": false
   },
   {
@@ -19734,6 +19734,18 @@
     "totalInvested": 125.0,
     "winnings": 0.0,
     "profit": -125.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
+    "name": "$15 Sat to $150",
+    "type": "Satellite",
+    "site": "GGPoker",
+    "buyin": 15.0,
+    "rebuys": 0,
+    "totalInvested": 15.0,
+    "winnings": 0.0,
+    "profit": -15.0,
     "onlyBounty": false
   },
   {
@@ -19984,8 +19996,8 @@
     "buyin": 30.0,
     "rebuys": 1,
     "totalInvested": 60.0,
-    "winnings": 691.56,
-    "profit": 631.56,
+    "winnings": 290.76,
+    "profit": 230.76,
     "onlyBounty": false
   },
   {
@@ -20005,11 +20017,11 @@
     "name": "$30 Bounty Builder",
     "type": "PKO",
     "site": "PokerStars",
-    "buyin": 30.0,
+    "buyin": 10.0,
     "rebuys": 0,
-    "totalInvested": 30.0,
+    "totalInvested": 10.0,
     "winnings": 0.0,
-    "profit": -30.0,
+    "profit": -10.0,
     "onlyBounty": false
   },
   {
