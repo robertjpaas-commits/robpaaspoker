@@ -16402,6 +16402,18 @@
   },
   {
     "date": "2026-11-22",
+    "name": "$25 Sunday Hold'em Classic",
+    "type": "Standard",
+    "site": "GGPoker",
+    "buyin": 25.0,
+    "rebuys": 1,
+    "totalInvested": 50.0,
+    "winnings": 0.0,
+    "profit": -50.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-11-22",
     "name": "$265 The Sunday Party",
     "type": "Standard",
     "site": "PartyPoker",
@@ -16626,18 +16638,6 @@
     "totalInvested": 154.0,
     "winnings": 0.0,
     "profit": -154.0,
-    "onlyBounty": false
-  },
-  {
-    "date": "2026-11-22",
-    "name": "49-NLH: $25 Sunday Hold'em Classic",
-    "type": "Standard",
-    "site": "GGPoker",
-    "buyin": 25.0,
-    "rebuys": 1,
-    "totalInvested": 50.0,
-    "winnings": 0.0,
-    "profit": -50.0,
     "onlyBounty": false
   },
   {
