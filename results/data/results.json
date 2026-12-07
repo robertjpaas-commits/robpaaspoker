@@ -15803,7 +15803,7 @@
   {
     "date": "2026-11-20",
     "name": "$24 Sat to ₮215 CoinMillion",
-    "type": "Standard",
+    "type": "Satellite",
     "site": "CoinPoker",
     "buyin": 24.0,
     "rebuys": 0,
@@ -17735,7 +17735,7 @@
   {
     "date": "2026-11-25",
     "name": "$24 Sat to ₮215 CoinMillion",
-    "type": "Standard",
+    "type": "Satellite",
     "site": "CoinPoker",
     "buyin": 24.0,
     "rebuys": 0,
