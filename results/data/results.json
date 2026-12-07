@@ -19840,8 +19840,8 @@
     "buyin": 20.0,
     "rebuys": 0,
     "totalInvested": 20.0,
-    "winnings": 0.0,
-    "profit": -20.0,
+    "winnings": 6.83,
+    "profit": -13.17,
     "onlyBounty": false
   },
   {
@@ -19996,8 +19996,8 @@
     "buyin": 30.0,
     "rebuys": 1,
     "totalInvested": 60.0,
-    "winnings": 290.76,
-    "profit": 230.76,
+    "winnings": 691.51,
+    "profit": 631.51,
     "onlyBounty": false
   },
   {
@@ -20008,8 +20008,8 @@
     "buyin": 30.0,
     "rebuys": 0,
     "totalInvested": 30.0,
-    "winnings": 0.0,
-    "profit": -30.0,
+    "winnings": 13.66,
+    "profit": -16.34,
     "onlyBounty": false
   },
   {
