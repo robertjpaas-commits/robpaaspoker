@@ -14578,6 +14578,18 @@
   },
   {
     "date": "2026-11-16",
+    "name": "$55 Chip Nightly Turbo PKO",
+    "type": "PKO",
+    "site": "WPT Gold",
+    "buyin": 55.0,
+    "rebuys": 0,
+    "totalInvested": 55.0,
+    "winnings": 56.25,
+    "profit": 1.25,
+    "onlyBounty": true
+  },
+  {
+    "date": "2026-11-16",
     "name": "$55 Mystery Bounty",
     "type": "Mystery",
     "site": "888poker",
@@ -14587,18 +14599,6 @@
     "winnings": 800.0,
     "profit": 745.0,
     "onlyBounty": false
-  },
-  {
-    "date": "2026-11-16",
-    "name": "$55 Nightly Turbo Chip PKO",
-    "type": "PKO",
-    "site": "WPT Gold",
-    "buyin": 55.0,
-    "rebuys": 0,
-    "totalInvested": 55.0,
-    "winnings": 56.25,
-    "profit": 1.25,
-    "onlyBounty": true
   },
   {
     "date": "2026-11-16",
@@ -17314,6 +17314,18 @@
   },
   {
     "date": "2026-11-23",
+    "name": "$55 Chip Nightly Turbo PKO",
+    "type": "PKO",
+    "site": "WPT Gold",
+    "buyin": 55.0,
+    "rebuys": 0,
+    "totalInvested": 55.0,
+    "winnings": 0.0,
+    "profit": -55.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-11-23",
     "name": "$55 Fifty Stack",
     "type": "Standard",
     "site": "GGPoker",
@@ -17334,18 +17346,6 @@
     "totalInvested": 165.0,
     "winnings": 0.0,
     "profit": -165.0,
-    "onlyBounty": false
-  },
-  {
-    "date": "2026-11-23",
-    "name": "$55 Nightly Turbo Chip PKO",
-    "type": "PKO",
-    "site": "WPT Gold",
-    "buyin": 55.0,
-    "rebuys": 0,
-    "totalInvested": 55.0,
-    "winnings": 0.0,
-    "profit": -55.0,
     "onlyBounty": false
   },
   {
@@ -17926,6 +17926,18 @@
   },
   {
     "date": "2026-11-25",
+    "name": "$55 Chip Nightly Turbo PKO",
+    "type": "PKO",
+    "site": "WPT Gold",
+    "buyin": 55.0,
+    "rebuys": 0,
+    "totalInvested": 55.0,
+    "winnings": 40.0,
+    "profit": -15.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-11-25",
     "name": "$55 Fifty Stack",
     "type": "Standard",
     "site": "GGPoker",
@@ -17946,18 +17958,6 @@
     "totalInvested": 330.0,
     "winnings": 0.0,
     "profit": -330.0,
-    "onlyBounty": false
-  },
-  {
-    "date": "2026-11-25",
-    "name": "$55 Nightly Turbo Chip PKO",
-    "type": "PKO",
-    "site": "WPT Gold",
-    "buyin": 55.0,
-    "rebuys": 0,
-    "totalInvested": 55.0,
-    "winnings": 40.0,
-    "profit": -15.0,
     "onlyBounty": false
   },
   {
