@@ -19726,6 +19726,18 @@
   },
   {
     "date": "2026-12-06",
+    "name": "$125 Sunday Special",
+    "type": "Standard",
+    "site": "GGPoker",
+    "buyin": 125.0,
+    "rebuys": 0,
+    "totalInvested": 125.0,
+    "winnings": 0.0,
+    "profit": -125.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
     "name": "$15 Sat to $150 GGMasters",
     "type": "Satellite",
     "site": "GGPoker",
@@ -19930,6 +19942,18 @@
   },
   {
     "date": "2026-12-06",
+    "name": "$25 Sunday  Heater",
+    "type": "PKO",
+    "site": "GGPoker",
+    "buyin": 25.0,
+    "rebuys": 0,
+    "totalInvested": 25.0,
+    "winnings": 0.0,
+    "profit": -25.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
     "name": "$25 Sunday Deepstack",
     "type": "Standard",
     "site": "GGPoker",
@@ -19938,6 +19962,18 @@
     "totalInvested": 25.0,
     "winnings": 51.53,
     "profit": 26.53,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
+    "name": "$25 Sunday Special",
+    "type": "Standard",
+    "site": "GGPoker",
+    "buyin": 25.0,
+    "rebuys": 2,
+    "totalInvested": 75.0,
+    "winnings": 0.0,
+    "profit": -75.0,
     "onlyBounty": false
   },
   {
