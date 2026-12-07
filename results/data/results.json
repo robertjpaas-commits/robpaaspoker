@@ -20389,11 +20389,11 @@
     "name": "The Sunday Party Phased Satellite: 10 x $265 Gtd [Phase 2]",
     "type": "Satellite",
     "site": "PartyPoker",
-    "buyin": 16.5,
+    "buyin": 0.0,
     "rebuys": 1,
-    "totalInvested": 33.0,
+    "totalInvested": 0.0,
     "winnings": 0.0,
-    "profit": -33.0,
+    "profit": 0.0,
     "onlyBounty": false
   }
 ]
