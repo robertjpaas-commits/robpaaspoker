@@ -14026,18 +14026,6 @@
   },
   {
     "date": "2026-11-15",
-    "name": "PGT-H: ₮109 Gold Rush [Mystery Bounty]",
-    "type": "Mystery",
-    "site": "CoinPoker",
-    "buyin": 109.0,
-    "rebuys": 0,
-    "totalInvested": 109.0,
-    "winnings": 127.67,
-    "profit": 18.67,
-    "onlyBounty": false
-  },
-  {
-    "date": "2026-11-15",
     "name": "The Sunday Party Phased Satellite - Day 2",
     "site": "PartyPoker",
     "type": "Satellite",
@@ -14046,6 +14034,18 @@
     "totalInvested": 0,
     "winnings": 265.0,
     "profit": 265.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-11-15",
+    "name": "₮109 Gold Rush [Mystery Bounty]",
+    "type": "Mystery",
+    "site": "CoinPoker",
+    "buyin": 109.0,
+    "rebuys": 0,
+    "totalInvested": 109.0,
+    "winnings": 127.67,
+    "profit": 18.67,
     "onlyBounty": false
   },
   {
@@ -16654,18 +16654,6 @@
   },
   {
     "date": "2026-11-22",
-    "name": "PGT-H: ₮109 Gold Rush [Mystery Bounty]",
-    "type": "Mystery",
-    "site": "CoinPoker",
-    "buyin": 109.0,
-    "rebuys": 0,
-    "totalInvested": 109.0,
-    "winnings": 0.0,
-    "profit": -109.0,
-    "onlyBounty": false
-  },
-  {
-    "date": "2026-11-22",
     "name": "The Sunday Party Phased Satellite: 10 x $265 Gtd [Phase 2]",
     "type": "Satellite",
     "site": "PartyPoker",
@@ -16674,6 +16662,18 @@
     "totalInvested": 0.0,
     "winnings": 265.0,
     "profit": 265.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-11-22",
+    "name": "₮109 Gold Rush [Mystery Bounty]",
+    "type": "Mystery",
+    "site": "CoinPoker",
+    "buyin": 109.0,
+    "rebuys": 0,
+    "totalInvested": 109.0,
+    "winnings": 0.0,
+    "profit": -109.0,
     "onlyBounty": false
   },
   {
