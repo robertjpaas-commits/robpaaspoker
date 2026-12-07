@@ -14507,7 +14507,7 @@
   {
     "date": "2026-11-16",
     "name": "$33 Chip Daily Mystery Bounty",
-    "type": "Bounty",
+    "type": "Mystery",
     "site": "WPT Gold",
     "buyin": 33.0,
     "rebuys": 0,
@@ -15227,7 +15227,7 @@
   {
     "date": "2026-11-17",
     "name": "$33 Chip Daily Mystery Bounty",
-    "type": "Bounty",
+    "type": "Mystery",
     "site": "WPT Gold",
     "buyin": 33.0,
     "rebuys": 0,
@@ -15899,7 +15899,7 @@
   {
     "date": "2026-11-20",
     "name": "$33 Chip Daily Mystery Bounty",
-    "type": "Bounty",
+    "type": "Mystery",
     "site": "WPT Gold",
     "buyin": 33.0,
     "rebuys": 0,
@@ -17855,7 +17855,7 @@
   {
     "date": "2026-11-25",
     "name": "$33 Chip Daily Mystery Bounty",
-    "type": "Bounty",
+    "type": "Mystery",
     "site": "WPT Gold",
     "buyin": 33.0,
     "rebuys": 2,
@@ -18647,7 +18647,7 @@
   {
     "date": "2026-11-30",
     "name": "$33 Chip Daily Mystery Bounty",
-    "type": "Bounty",
+    "type": "Mystery",
     "site": "WPT Gold",
     "buyin": 33.0,
     "rebuys": 0,
