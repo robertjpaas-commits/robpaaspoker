@@ -20260,8 +20260,8 @@
     "buyin": 55.0,
     "rebuys": 0,
     "totalInvested": 55.0,
-    "winnings": 0.0,
-    "profit": -55.0,
+    "winnings": 984.82,
+    "profit": 929.82,
     "onlyBounty": false
   },
   {
@@ -20332,6 +20332,18 @@
     "buyin": 55.0,
     "rebuys": 0,
     "totalInvested": 55.0,
+    "winnings": 0.0,
+    "profit": -55.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
+    "name": "$55 Sunday Deepstack",
+    "site": "888poker",
+    "type": "Standard",
+    "buyin": 55,
+    "rebuys": 0,
+    "totalInvested": 55,
     "winnings": 0.0,
     "profit": -55.0,
     "onlyBounty": false
