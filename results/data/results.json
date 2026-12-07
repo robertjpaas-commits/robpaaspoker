@@ -19894,6 +19894,18 @@
   },
   {
     "date": "2026-12-06",
+    "name": "$22 Mystery Bounty",
+    "type": "Mystery",
+    "site": "888poker",
+    "buyin": 22.0,
+    "rebuys": 0,
+    "totalInvested": 22.0,
+    "winnings": 0.0,
+    "profit": -22.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
     "name": "$22 Sat to $218 Chip Sunday Warmup PKO",
     "type": "Satellite",
     "site": "WPT Gold",
@@ -20068,8 +20080,8 @@
     "buyin": 0.0,
     "rebuys": 0,
     "totalInvested": 0.0,
-    "winnings": 0.0,
-    "profit": 0.0,
+    "winnings": 145.6,
+    "profit": 145.6,
     "onlyBounty": false
   },
   {
