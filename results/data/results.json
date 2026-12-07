@@ -14002,18 +14002,6 @@
   },
   {
     "date": "2026-11-15",
-    "name": "PGT #25-L: ₮55 PGT Mini Main [DAY 1]",
-    "type": "Standard",
-    "site": "CoinPoker",
-    "buyin": 55.0,
-    "rebuys": 0,
-    "totalInvested": 55.0,
-    "winnings": 0.0,
-    "profit": -55.0,
-    "onlyBounty": false
-  },
-  {
-    "date": "2026-11-15",
     "name": "The Sunday Party Phased Satellite - Day 2",
     "site": "PartyPoker",
     "type": "Satellite",
@@ -14052,6 +14040,18 @@
     "date": "2026-11-15",
     "name": "₮55 Mystery Kickoff [Mystery Bounty]",
     "type": "Mystery",
+    "site": "CoinPoker",
+    "buyin": 55.0,
+    "rebuys": 0,
+    "totalInvested": 55.0,
+    "winnings": 0.0,
+    "profit": -55.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-11-15",
+    "name": "₮55 PGT Mini Main [DAY 1]",
+    "type": "Standard",
     "site": "CoinPoker",
     "buyin": 55.0,
     "rebuys": 0,
