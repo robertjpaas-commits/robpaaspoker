@@ -19780,9 +19780,9 @@
     "buyin": 21.0,
     "rebuys": 0,
     "totalInvested": 21.0,
-    "winnings": 0.0,
-    "profit": -21.0,
-    "onlyBounty": false
+    "winnings": 21.25,
+    "profit": 0.25,
+    "onlyBounty": true
   },
   {
     "date": "2026-12-06",
