@@ -13919,7 +13919,7 @@
   {
     "date": "2026-11-15",
     "name": "$55 Chip Sunday Mystery Bounty",
-    "type": "Bounty",
+    "type": "Mystery",
     "site": "WPT Gold",
     "buyin": 55.0,
     "rebuys": 1,
@@ -16571,7 +16571,7 @@
   {
     "date": "2026-11-22",
     "name": "$55 Chip Sunday Mystery Bounty",
-    "type": "Bounty",
+    "type": "Mystery",
     "site": "WPT Gold",
     "buyin": 55.0,
     "rebuys": 4,
@@ -20207,7 +20207,7 @@
   {
     "date": "2026-12-06",
     "name": "$55 Chip Sunday Mystery Bounty",
-    "type": "Bounty",
+    "type": "Mystery",
     "site": "WPT Gold",
     "buyin": 55.0,
     "rebuys": 0,
