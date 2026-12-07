@@ -19618,6 +19618,18 @@
   },
   {
     "date": "2026-12-06",
+    "name": "$100 Sunday Dynasty",
+    "type": "Standard",
+    "site": "PokerStars",
+    "buyin": 100.0,
+    "rebuys": 0,
+    "totalInvested": 100.0,
+    "winnings": 0.0,
+    "profit": -100.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
     "name": "$105 Sunday Bounty King",
     "type": "PKO",
     "site": "GGPoker",
@@ -19632,6 +19644,18 @@
     "date": "2026-12-06",
     "name": "$109 Sunday Mystery Bounty Main Event",
     "type": "Mystery",
+    "site": "888poker",
+    "buyin": 109.0,
+    "rebuys": 0,
+    "totalInvested": 109.0,
+    "winnings": 0.0,
+    "profit": -109.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
+    "name": "$109 Sunday PKO Rumble",
+    "type": "PKO",
     "site": "888poker",
     "buyin": 109.0,
     "rebuys": 0,
@@ -19778,10 +19802,10 @@
     "type": "PKO",
     "site": "GGPoker",
     "buyin": 21.0,
-    "rebuys": 0,
-    "totalInvested": 21.0,
+    "rebuys": 1,
+    "totalInvested": 42.0,
     "winnings": 21.25,
-    "profit": 0.25,
+    "profit": -20.75,
     "onlyBounty": true
   },
   {
@@ -19864,8 +19888,8 @@
     "buyin": 30.0,
     "rebuys": 1,
     "totalInvested": 60.0,
-    "winnings": 0.0,
-    "profit": -60.0,
+    "winnings": 691.56,
+    "profit": 631.56,
     "onlyBounty": false
   },
   {
