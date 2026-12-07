@@ -19753,11 +19753,11 @@
     "name": "$15 Sat to $150 GGMasters",
     "type": "Satellite",
     "site": "GGPoker",
-    "buyin": 15.0,
+    "buyin": 20.0,
     "rebuys": 1,
-    "totalInvested": 30.0,
+    "totalInvested": 40.0,
     "winnings": 0.0,
-    "profit": -30.0,
+    "profit": -40.0,
     "onlyBounty": false
   },
   {
@@ -20258,10 +20258,10 @@
     "type": "Satellite",
     "site": "GGPoker",
     "buyin": 55.0,
-    "rebuys": 0,
-    "totalInvested": 55.0,
+    "rebuys": 1,
+    "totalInvested": 110.0,
     "winnings": 0.0,
-    "profit": -55.0,
+    "profit": -110.0,
     "onlyBounty": false
   },
   {
@@ -20270,10 +20270,10 @@
     "type": "Satellite",
     "site": "GGPoker",
     "buyin": 55.0,
-    "rebuys": 0,
-    "totalInvested": 55.0,
+    "rebuys": 1,
+    "totalInvested": 110.0,
     "winnings": 525.0,
-    "profit": 470.0,
+    "profit": 415.0,
     "onlyBounty": false
   },
   {
