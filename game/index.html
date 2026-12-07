@@ -233,8 +233,9 @@
     html.phone.in-play .meter { min-width: 0; width: 190px; }
     html.phone.in-play .move-row select { min-height: 34px; padding: 4px 8px; font-size: 13px; }
     html.phone.in-play .top-right { flex-basis: auto; gap: 8px; flex-wrap: nowrap; }
-    html.phone.in-play .keys, html.phone.in-play #board, html.phone.in-play #customize { display: none !important; }
-    html.phone.in-play .leave, html.phone.in-play #auto { min-height: 34px; padding: 6px 16px; font-size: 14px; }
+    /* Customize stays while playing on a phone (2026-12-07, his ask: there was no way to it). */
+    html.phone.in-play .keys, html.phone.in-play #board { display: none !important; }
+    html.phone.in-play .leave, html.phone.in-play #auto, html.phone.in-play #customize { min-height: 34px; padding: 6px 16px; font-size: 14px; }
     html.phone.in-play .note { position: fixed; z-index: 3; top: 52px; left: 50%; transform: translateX(-50%);
       max-width: 70vw; padding: 6px 12px; text-align: center; background: rgba(13, 13, 13, .8); border-radius: 2px; }
     /* The pad over the bottom corners, see-through so the bar shows under it. */
