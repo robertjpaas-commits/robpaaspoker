@@ -19924,8 +19924,8 @@
     "buyin": 22.0,
     "rebuys": 0,
     "totalInvested": 22.0,
-    "winnings": 0.0,
-    "profit": -22.0,
+    "winnings": 39.37,
+    "profit": 17.37,
     "onlyBounty": false
   },
   {
@@ -20142,6 +20142,18 @@
     "totalInvested": 150.0,
     "winnings": 0.0,
     "profit": -150.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-06",
+    "name": "$50 Sunday Mini Cooldown",
+    "type": "Standard",
+    "site": "PokerStars",
+    "buyin": 50.0,
+    "rebuys": 0,
+    "totalInvested": 50.0,
+    "winnings": 0.0,
+    "profit": -50.0,
     "onlyBounty": false
   },
   {
