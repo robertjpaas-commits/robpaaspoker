@@ -19886,10 +19886,10 @@
     "type": "Standard",
     "site": "PartyPoker",
     "buyin": 22.0,
-    "rebuys": 0,
-    "totalInvested": 22.0,
+    "rebuys": 1,
+    "totalInvested": 44.0,
     "winnings": 0.0,
-    "profit": -22.0,
+    "profit": -44.0,
     "onlyBounty": false
   },
   {
@@ -20044,8 +20044,8 @@
     "buyin": 33.0,
     "rebuys": 0,
     "totalInvested": 33.0,
-    "winnings": 0.0,
-    "profit": -33.0,
+    "winnings": 7.5,
+    "profit": -25.5,
     "onlyBounty": false
   },
   {
@@ -20090,10 +20090,10 @@
     "type": "Satellite",
     "site": "PartyPoker",
     "buyin": 33.0,
-    "rebuys": 2,
-    "totalInvested": 99.0,
+    "rebuys": 4,
+    "totalInvested": 165.0,
     "winnings": 0.0,
-    "profit": -99.0,
+    "profit": -165.0,
     "onlyBounty": false
   },
   {
