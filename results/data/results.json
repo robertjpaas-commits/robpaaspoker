@@ -20398,6 +20398,18 @@
   },
   {
     "date": "2026-12-12",
+    "name": "$10 Sat to $9,500 WSOP SC Punta Cana PKG",
+    "type": "Satellite",
+    "site": "GGPoker",
+    "buyin": 10.0,
+    "rebuys": 0,
+    "totalInvested": 10.0,
+    "winnings": 0.0,
+    "profit": -10.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-12",
     "name": "$110 Chip Bounty",
     "type": "Bounty",
     "site": "WPT Gold",
@@ -20410,14 +20422,26 @@
   },
   {
     "date": "2026-12-12",
+    "name": "$15 Bounty Hunters Special",
+    "type": "PKO",
+    "site": "GGPoker",
+    "buyin": 15.0,
+    "rebuys": 0,
+    "totalInvested": 15.0,
+    "winnings": 0.0,
+    "profit": -15.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-12",
     "name": "$22 6-Max",
     "type": "Standard",
     "site": "PartyPoker",
     "buyin": 22.0,
-    "rebuys": 0,
-    "totalInvested": 22.0,
+    "rebuys": 1,
+    "totalInvested": 44.0,
     "winnings": 0.0,
-    "profit": -22.0,
+    "profit": -44.0,
     "onlyBounty": false
   },
   {
@@ -20428,8 +20452,8 @@
     "buyin": 22.0,
     "rebuys": 0,
     "totalInvested": 22.0,
-    "winnings": 0.0,
-    "profit": -22.0,
+    "winnings": 22.0,
+    "profit": 0.0,
     "onlyBounty": false
   },
   {
