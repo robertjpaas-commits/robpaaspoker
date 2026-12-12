@@ -20482,14 +20482,38 @@
   },
   {
     "date": "2026-12-12",
+    "name": "$55 Chip Vanilla",
+    "type": "Standard",
+    "site": "WPT Gold",
+    "buyin": 55.0,
+    "rebuys": 0,
+    "totalInvested": 55.0,
+    "winnings": 0.0,
+    "profit": -55.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-12",
+    "name": "200k Free Entry Tournament Day 1",
+    "type": "Standard",
+    "site": "WPT Gold",
+    "buyin": 0.0,
+    "rebuys": 0,
+    "totalInvested": 0.0,
+    "winnings": 0.0,
+    "profit": 0.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-12",
     "name": "7-Max Prog Early Mystery",
     "type": "Mystery",
     "site": "PartyPoker",
     "buyin": 30.0,
-    "rebuys": 0,
-    "totalInvested": 30.0,
+    "rebuys": 2,
+    "totalInvested": 90.0,
     "winnings": 0.0,
-    "profit": -30.0,
+    "profit": -90.0,
     "onlyBounty": false
   },
   {
