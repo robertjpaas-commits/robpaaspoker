@@ -20398,6 +20398,18 @@
   },
   {
     "date": "2026-12-12",
+    "name": "$10 Mini Hundred Stack",
+    "type": "Standard",
+    "site": "GGPoker",
+    "buyin": 10.0,
+    "rebuys": 0,
+    "totalInvested": 10.0,
+    "winnings": 0.0,
+    "profit": -10.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-12",
     "name": "$10 Sat to $9,500 WSOP SC Punta Cana PKG",
     "type": "Satellite",
     "site": "GGPoker",
@@ -20524,8 +20536,8 @@
     "buyin": 16.5,
     "rebuys": 0,
     "totalInvested": 16.5,
-    "winnings": 0.0,
-    "profit": -16.5,
+    "winnings": 109.0,
+    "profit": 92.5,
     "onlyBounty": false
   }
 ]
