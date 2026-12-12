@@ -20410,6 +20410,18 @@
   },
   {
     "date": "2026-12-12",
+    "name": "$10 Sat to $100 Sunday Dynasty",
+    "type": "Satellite",
+    "site": "PokerStars",
+    "buyin": 10.0,
+    "rebuys": 0,
+    "totalInvested": 10.0,
+    "winnings": 0.0,
+    "profit": -10.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-12",
     "name": "$10 Sat to $9,500 WSOP SC Punta Cana PKG",
     "type": "Satellite",
     "site": "GGPoker",
@@ -20436,6 +20448,18 @@
     "date": "2026-12-12",
     "name": "$15 Bounty Hunters Special",
     "type": "PKO",
+    "site": "GGPoker",
+    "buyin": 15.0,
+    "rebuys": 0,
+    "totalInvested": 15.0,
+    "winnings": 0.0,
+    "profit": -15.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-12",
+    "name": "$15 Sat to $150 GGMasters",
+    "type": "Satellite",
     "site": "GGPoker",
     "buyin": 15.0,
     "rebuys": 0,
