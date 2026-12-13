@@ -20462,10 +20462,10 @@
     "type": "Standard",
     "site": "PokerStars",
     "buyin": 100.0,
-    "rebuys": 1,
-    "totalInvested": 200.0,
+    "rebuys": 2,
+    "totalInvested": 300.0,
     "winnings": 0.0,
-    "profit": -200.0,
+    "profit": -300.0,
     "onlyBounty": false
   },
   {
@@ -20686,6 +20686,18 @@
   },
   {
     "date": "2026-12-12",
+    "name": "$22 The Super Turbo Prog Myst",
+    "type": "Standard",
+    "site": "PartyPoker",
+    "buyin": 22.0,
+    "rebuys": 0,
+    "totalInvested": 22.0,
+    "winnings": 0.0,
+    "profit": -22.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-12",
     "name": "$25 Big Starter",
     "type": "Standard",
     "site": "PokerStars",
@@ -20711,6 +20723,18 @@
   {
     "date": "2026-12-12",
     "name": "$25 Mini Saturday Knockout [Bounty]",
+    "type": "PKO",
+    "site": "GGPoker",
+    "buyin": 25.0,
+    "rebuys": 0,
+    "totalInvested": 25.0,
+    "winnings": 0.0,
+    "profit": -25.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-12",
+    "name": "$25 Saturday Heater",
     "type": "PKO",
     "site": "GGPoker",
     "buyin": 25.0,
@@ -20938,6 +20962,18 @@
   },
   {
     "date": "2026-12-12",
+    "name": "$77 LUCKY SEVENS Superstack Turbo [7-Max]",
+    "type": "Standard",
+    "site": "GGPoker",
+    "buyin": 77.0,
+    "rebuys": 0,
+    "totalInvested": 77.0,
+    "winnings": 0.0,
+    "profit": -77.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-12",
     "name": "200k Free Entry Tournament Day 1",
     "type": "Standard",
     "site": "WPT Gold",
@@ -20982,6 +21018,18 @@
     "totalInvested": 16.5,
     "winnings": 109.0,
     "profit": 92.5,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-12",
+    "name": "Sat to Sunday Party",
+    "type": "Satellite",
+    "site": "PartyPoker",
+    "buyin": 0.0,
+    "rebuys": 0,
+    "totalInvested": 0.0,
+    "winnings": 0.0,
+    "profit": 0.0,
     "onlyBounty": false
   }
 ]
