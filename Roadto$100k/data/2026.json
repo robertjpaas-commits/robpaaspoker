@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-13T01:09:12",
+  "generated_at": "2026-12-13T01:16:17",
   "year": 2026,
   "goal": 100000,
   "goal_rate": 1.35,
@@ -5241,6 +5241,27 @@
         "LiveUSD": 0.0
       },
       "hours": 10.25,
+      "page": true,
+      "photos": 1,
+      "clips": 0
+    },
+    {
+      "date": "2026-12-12",
+      "cad": 296.59,
+      "usd": -1139.09,
+      "total": -1241.18,
+      "sites": {
+        "GG": -890.36,
+        "PS": 253.81,
+        "PP": 1176.82,
+        "888": -243.68,
+        "Coin": 0.0,
+        "WPT": -1139.09,
+        "ACR": 0.0,
+        "Live": 0.0,
+        "LiveUSD": 0.0
+      },
+      "hours": 0.0,
       "page": true,
       "photos": 1,
       "clips": 0
