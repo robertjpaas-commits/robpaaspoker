@@ -20578,6 +20578,18 @@
   },
   {
     "date": "2026-12-12",
+    "name": "$20 Bounty Builder",
+    "type": "PKO",
+    "site": "PokerStars",
+    "buyin": 20.0,
+    "rebuys": 0,
+    "totalInvested": 20.0,
+    "winnings": 0.0,
+    "profit": -20.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-12",
     "name": "$21 Speed Racer Bounty [10 BB]",
     "type": "PKO",
     "site": "GGPoker",
@@ -20750,10 +20762,10 @@
     "type": "Mystery",
     "site": "PartyPoker",
     "buyin": 33.0,
-    "rebuys": 1,
-    "totalInvested": 66.0,
+    "rebuys": 2,
+    "totalInvested": 99.0,
     "winnings": 0.0,
-    "profit": -66.0,
+    "profit": -99.0,
     "onlyBounty": false
   },
   {
