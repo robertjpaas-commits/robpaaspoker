@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-13T01:16:17",
+  "generated_at": "2026-12-13T01:16:20",
   "year": 2026,
   "goal": 100000,
   "goal_rate": 1.35,
@@ -5261,7 +5261,7 @@
         "Live": 0.0,
         "LiveUSD": 0.0
       },
-      "hours": 0.0,
+      "hours": 7.25,
       "page": true,
       "photos": 1,
       "clips": 0
