@@ -20482,6 +20482,18 @@
   },
   {
     "date": "2026-12-12",
+    "name": "$11 Mystery Bounty",
+    "type": "Mystery",
+    "site": "888poker",
+    "buyin": 11.0,
+    "rebuys": 0,
+    "totalInvested": 11.0,
+    "winnings": 0.0,
+    "profit": -11.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-12",
     "name": "$110 Chip Afternoon Classic",
     "type": "Standard",
     "site": "WPT Gold",
@@ -20614,6 +20626,18 @@
   },
   {
     "date": "2026-12-12",
+    "name": "$25 Big Starter",
+    "type": "Standard",
+    "site": "PokerStars",
+    "buyin": 25.0,
+    "rebuys": 0,
+    "totalInvested": 25.0,
+    "winnings": 0.0,
+    "profit": -25.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-12",
     "name": "$25 Daily Deepstack",
     "type": "Standard",
     "site": "GGPoker",
@@ -20628,6 +20652,18 @@
     "date": "2026-12-12",
     "name": "$30 Afternoon Mystery",
     "type": "Mystery",
+    "site": "PokerStars",
+    "buyin": 30.0,
+    "rebuys": 0,
+    "totalInvested": 30.0,
+    "winnings": 0.0,
+    "profit": -30.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-12",
+    "name": "$30 Mini Saturday Night Fight",
+    "type": "PKO",
     "site": "PokerStars",
     "buyin": 30.0,
     "rebuys": 0,
@@ -20704,8 +20740,8 @@
     "buyin": 55.0,
     "rebuys": 1,
     "totalInvested": 110.0,
-    "winnings": 0.0,
-    "profit": -110.0,
+    "winnings": 164.41,
+    "profit": 54.41,
     "onlyBounty": false
   },
   {
