@@ -20594,10 +20594,10 @@
     "type": "Mystery",
     "site": "888poker",
     "buyin": 16.5,
-    "rebuys": 3,
-    "totalInvested": 66.0,
+    "rebuys": 5,
+    "totalInvested": 99.0,
     "winnings": 0.0,
-    "profit": -66.0,
+    "profit": -99.0,
     "onlyBounty": false
   },
   {
@@ -21006,6 +21006,18 @@
     "totalInvested": 154.0,
     "winnings": 0.0,
     "profit": -154.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-12",
+    "name": "200k Free Entry Tournament Day 1",
+    "type": "Standard",
+    "site": "WPT Gold",
+    "buyin": 0.0,
+    "rebuys": 0,
+    "totalInvested": 0.0,
+    "winnings": 0.0,
+    "profit": 0.0,
     "onlyBounty": false
   },
   {
