@@ -20788,8 +20788,20 @@
     "buyin": 109.0,
     "rebuys": 0,
     "totalInvested": 109.0,
+    "winnings": 1333.35,
+    "profit": 1224.35,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-12",
+    "name": "$50 #9: Winter Voyage - Ocean KO [Stage 1]",
+    "type": "PKO",
+    "site": "GGPoker",
+    "buyin": 50.0,
+    "rebuys": 0,
+    "totalInvested": 50.0,
     "winnings": 0.0,
-    "profit": -109.0,
+    "profit": -50.0,
     "onlyBounty": false
   },
   {
@@ -20870,10 +20882,10 @@
     "type": "Mystery",
     "site": "888poker",
     "buyin": 55.0,
-    "rebuys": 0,
-    "totalInvested": 55.0,
+    "rebuys": 1,
+    "totalInvested": 110.0,
     "winnings": 0.0,
-    "profit": -55.0,
+    "profit": -110.0,
     "onlyBounty": false
   },
   {
