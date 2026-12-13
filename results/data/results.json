@@ -20566,6 +20566,18 @@
   },
   {
     "date": "2026-12-12",
+    "name": "$21 Speed Racer Bounty [10 BB]",
+    "type": "PKO",
+    "site": "GGPoker",
+    "buyin": 21.0,
+    "rebuys": 0,
+    "totalInvested": 21.0,
+    "winnings": 0.0,
+    "profit": -21.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-12",
     "name": "$22 6-Max",
     "type": "Standard",
     "site": "PartyPoker",
