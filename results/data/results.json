@@ -20578,6 +20578,18 @@
   },
   {
     "date": "2026-12-12",
+    "name": "$22 Sat to $218 Chip Daily Brawl PKO",
+    "type": "Satellite",
+    "site": "WPT Gold",
+    "buyin": 22.0,
+    "rebuys": 0,
+    "totalInvested": 22.0,
+    "winnings": 0.0,
+    "profit": -22.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-12",
     "name": "$22 Sat to $218 Chip WPT Vegas Vacation",
     "type": "Satellite",
     "site": "WPT Gold",
@@ -20632,8 +20644,8 @@
     "buyin": 31.5,
     "rebuys": 0,
     "totalInvested": 31.5,
-    "winnings": 0.0,
-    "profit": -31.5,
+    "winnings": 7.5,
+    "profit": -24.0,
     "onlyBounty": false
   },
   {
