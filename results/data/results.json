@@ -20650,6 +20650,18 @@
   },
   {
     "date": "2026-12-12",
+    "name": "$218 Chip Turbo",
+    "type": "Standard",
+    "site": "WPT Gold",
+    "buyin": 218.0,
+    "rebuys": 0,
+    "totalInvested": 218.0,
+    "winnings": 0.0,
+    "profit": -218.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-12",
     "name": "$22 6-Max",
     "type": "Standard",
     "site": "PartyPoker",
