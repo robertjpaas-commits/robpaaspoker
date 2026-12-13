@@ -20398,6 +20398,18 @@
   },
   {
     "date": "2026-12-12",
+    "name": "$1,100 Sat to $10,400 Chip WPT Vegas Vacation LAST CHANCE World Championship Milestone",
+    "type": "Satellite",
+    "site": "WPT Gold",
+    "buyin": 1100.0,
+    "rebuys": 0,
+    "totalInvested": 1100.0,
+    "winnings": 0.0,
+    "profit": -1100.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-12",
     "name": "$10 Mini Hundred Stack",
     "type": "Standard",
     "site": "GGPoker",
