@@ -20566,6 +20566,18 @@
   },
   {
     "date": "2026-12-12",
+    "name": "$110 Chip Nightly Saver",
+    "type": "Standard",
+    "site": "WPT Gold",
+    "buyin": 110.0,
+    "rebuys": 0,
+    "totalInvested": 110.0,
+    "winnings": 0.0,
+    "profit": -110.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-12",
     "name": "$15 Bounty Hunters Special",
     "type": "PKO",
     "site": "GGPoker",
@@ -20658,6 +20670,18 @@
     "totalInvested": 22.0,
     "winnings": 32.37,
     "profit": 10.37,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-12",
+    "name": "$22 6-Max Hyper",
+    "type": "Standard",
+    "site": "PartyPoker",
+    "buyin": 22.0,
+    "rebuys": 0,
+    "totalInvested": 22.0,
+    "winnings": 0.0,
+    "profit": -22.0,
     "onlyBounty": false
   },
   {
@@ -20882,10 +20906,10 @@
     "type": "Standard",
     "site": "GGPoker",
     "buyin": 50.0,
-    "rebuys": 0,
-    "totalInvested": 50.0,
+    "rebuys": 1,
+    "totalInvested": 100.0,
     "winnings": 0.0,
-    "profit": -50.0,
+    "profit": -100.0,
     "onlyBounty": false
   },
   {
