@@ -20458,6 +20458,18 @@
   },
   {
     "date": "2026-12-12",
+    "name": "$100 Nightly Stars",
+    "type": "Standard",
+    "site": "PokerStars",
+    "buyin": 100.0,
+    "rebuys": 0,
+    "totalInvested": 100.0,
+    "winnings": 0.0,
+    "profit": -100.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-12",
     "name": "$105 Bounty King",
     "type": "PKO",
     "site": "GGPoker",
@@ -20596,6 +20608,18 @@
     "buyin": 22.0,
     "rebuys": 0,
     "totalInvested": 22.0,
+    "winnings": 32.37,
+    "profit": 10.37,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-12",
+    "name": "$22 Mystery Bounty",
+    "type": "Mystery",
+    "site": "888poker",
+    "buyin": 22.0,
+    "rebuys": 0,
+    "totalInvested": 22.0,
     "winnings": 0.0,
     "profit": -22.0,
     "onlyBounty": false
@@ -20726,10 +20750,10 @@
     "type": "Mystery",
     "site": "PartyPoker",
     "buyin": 33.0,
-    "rebuys": 0,
-    "totalInvested": 33.0,
+    "rebuys": 1,
+    "totalInvested": 66.0,
     "winnings": 0.0,
-    "profit": -33.0,
+    "profit": -66.0,
     "onlyBounty": false
   },
   {
