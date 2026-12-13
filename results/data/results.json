@@ -20404,8 +20404,8 @@
     "buyin": 10.0,
     "rebuys": 0,
     "totalInvested": 10.0,
-    "winnings": 0.0,
-    "profit": -10.0,
+    "winnings": 20.9,
+    "profit": 10.9,
     "onlyBounty": false
   },
   {
@@ -20470,6 +20470,18 @@
   },
   {
     "date": "2026-12-12",
+    "name": "$110 Chip Afternoon Classic",
+    "type": "Standard",
+    "site": "WPT Gold",
+    "buyin": 110.0,
+    "rebuys": 0,
+    "totalInvested": 110.0,
+    "winnings": 0.0,
+    "profit": -110.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-12",
     "name": "$110 Chip Bounty",
     "type": "Bounty",
     "site": "WPT Gold",
@@ -20478,6 +20490,18 @@
     "totalInvested": 220.0,
     "winnings": 0.0,
     "profit": -220.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-12",
+    "name": "$110 Chip Freezeout",
+    "type": "Standard",
+    "site": "WPT Gold",
+    "buyin": 110.0,
+    "rebuys": 0,
+    "totalInvested": 110.0,
+    "winnings": 0.0,
+    "profit": -110.0,
     "onlyBounty": false
   },
   {
@@ -20562,6 +20586,18 @@
     "totalInvested": 105.0,
     "winnings": 37.5,
     "profit": -67.5,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-12",
+    "name": "$55 Chip Mystery Bounty",
+    "type": "Mystery",
+    "site": "WPT Gold",
+    "buyin": 55.0,
+    "rebuys": 0,
+    "totalInvested": 55.0,
+    "winnings": 0.0,
+    "profit": -55.0,
     "onlyBounty": false
   },
   {
