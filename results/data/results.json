@@ -20594,16 +20594,28 @@
     "type": "Mystery",
     "site": "888poker",
     "buyin": 16.5,
-    "rebuys": 2,
-    "totalInvested": 49.5,
+    "rebuys": 3,
+    "totalInvested": 66.0,
     "winnings": 0.0,
-    "profit": -49.5,
+    "profit": -66.0,
     "onlyBounty": false
   },
   {
     "date": "2026-12-12",
     "name": "$20 Bounty Builder",
     "type": "PKO",
+    "site": "PokerStars",
+    "buyin": 20.0,
+    "rebuys": 0,
+    "totalInvested": 20.0,
+    "winnings": 0.0,
+    "profit": -20.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-12",
+    "name": "$20 Mystery Express",
+    "type": "Mystery",
     "site": "PokerStars",
     "buyin": 20.0,
     "rebuys": 0,
@@ -20862,6 +20874,18 @@
     "totalInvested": 200.0,
     "winnings": 0.0,
     "profit": -200.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-12",
+    "name": "$50 Day Saver [Hyper]",
+    "type": "Standard",
+    "site": "GGPoker",
+    "buyin": 50.0,
+    "rebuys": 0,
+    "totalInvested": 50.0,
+    "winnings": 0.0,
+    "profit": -50.0,
     "onlyBounty": false
   },
   {
