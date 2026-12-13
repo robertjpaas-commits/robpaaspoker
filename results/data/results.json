@@ -20488,8 +20488,8 @@
     "buyin": 11.0,
     "rebuys": 0,
     "totalInvested": 11.0,
-    "winnings": 0.0,
-    "profit": -11.0,
+    "winnings": 37.12,
+    "profit": 26.12,
     "onlyBounty": false
   },
   {
@@ -20726,10 +20726,10 @@
     "type": "PKO",
     "site": "GGPoker",
     "buyin": 52.5,
-    "rebuys": 0,
-    "totalInvested": 52.5,
+    "rebuys": 1,
+    "totalInvested": 105.0,
     "winnings": 0.0,
-    "profit": -52.5,
+    "profit": -105.0,
     "onlyBounty": false
   },
   {
@@ -20773,6 +20773,18 @@
     "name": "$55 Fifty Stack",
     "type": "Standard",
     "site": "GGPoker",
+    "buyin": 55.0,
+    "rebuys": 1,
+    "totalInvested": 110.0,
+    "winnings": 0.0,
+    "profit": -110.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-12",
+    "name": "$55 The Fast PKO",
+    "type": "PKO",
+    "site": "PartyPoker",
     "buyin": 55.0,
     "rebuys": 0,
     "totalInvested": 55.0,
