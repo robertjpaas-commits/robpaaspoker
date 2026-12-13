@@ -1,17 +1,17 @@
 {
-  "generated_at": "2026-12-13T01:16:20",
+  "generated_at": "2026-12-13T01:18:29",
   "session": {
     "date": "2026-12-12",
     "pretty": "Saturday, December 12",
     "url": "daily/2026-12-12.html",
-    "total": -1241.18,
-    "cad": 296.59,
+    "total": -1132.18,
+    "cad": 405.59,
     "usd": -1139.09,
     "hours": 7.25,
     "sites": [
       {
         "name": "PartyPoker",
-        "value": 1176.82,
+        "value": 1285.82,
         "cur": "CAD"
       },
       {

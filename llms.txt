@@ -4,7 +4,7 @@
 
 Figures as of December 13, 2026, updated automatically after each session:
 
-- 2026 profit: +$113,619 toward a $100,000 goal (Canadian dollars, US-dollar rooms counted at 1.35), $19K ahead of pace
+- 2026 profit: +$113,728 toward a $100,000 goal (Canadian dollars, US-dollar rooms counted at 1.35), $19K ahead of pace
 - 159 days and 1,402.1 hours played, +$81 per hour
 - Tournaments logged in Canadian-dollar rooms: 1240, net +$27,285, ROI +21.3%, in the money 18.4% of buy-ins
 - Tournaments logged in US-dollar rooms: 509, net +US$30,435, ROI +61.9%, in the money 16.8% of buy-ins
@@ -18,7 +18,7 @@ Figures as of December 13, 2026, updated automatically after each session:
 
 ## Recent sessions
 
-- [December 12, 2026](https://robpaaspoker.com/daily/2026-12-12.html): -$1,241 in 7.3 hours
+- [December 12, 2026](https://robpaaspoker.com/daily/2026-12-12.html): -$1,132 in 7.3 hours
 - [December 6, 2026](https://robpaaspoker.com/daily/2026-12-06.html): -$2,028 in 10.3 hours
 - [December 4, 2026](https://robpaaspoker.com/daily/2026-12-04.html): -$3,297 in 8 hours
 - [November 30, 2026](https://robpaaspoker.com/daily/2026-11-30.html): +$2,554 in 7 hours
