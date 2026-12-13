@@ -20554,6 +20554,18 @@
   },
   {
     "date": "2026-12-12",
+    "name": "$22 6-Max",
+    "type": "Standard",
+    "site": "PartyPoker",
+    "buyin": 22.0,
+    "rebuys": 0,
+    "totalInvested": 22.0,
+    "winnings": 0.0,
+    "profit": -22.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-12",
     "name": "$22 Sat to $218 Chip WPT Vegas Vacation",
     "type": "Satellite",
     "site": "WPT Gold",
@@ -20618,10 +20630,10 @@
     "type": "Mystery",
     "site": "WPT Gold",
     "buyin": 55.0,
-    "rebuys": 0,
-    "totalInvested": 55.0,
+    "rebuys": 1,
+    "totalInvested": 110.0,
     "winnings": 0.0,
-    "profit": -55.0,
+    "profit": -110.0,
     "onlyBounty": false
   },
   {
@@ -20680,8 +20692,8 @@
     "buyin": 11.0,
     "rebuys": 0,
     "totalInvested": 11.0,
-    "winnings": 0.0,
-    "profit": -11.0,
+    "winnings": 26.1,
+    "profit": 15.1,
     "onlyBounty": false
   },
   {
