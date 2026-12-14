@@ -1,17 +1,17 @@
 {
-  "generated_at": "2026-12-14T02:58:03",
+  "generated_at": "2026-12-14T02:58:12",
   "session": {
     "date": "2026-12-13",
     "pretty": "Sunday, December 13",
     "url": "daily/2026-12-13.html",
-    "total": 39223.95,
+    "total": 32473.95,
     "cad": 188.08,
-    "usd": 28915.46,
+    "usd": 23915.46,
     "hours": 6.17,
     "sites": [
       {
         "name": "WPT Gold",
-        "value": 28915.46,
+        "value": 23915.46,
         "cur": "USD"
       },
       {
