@@ -20710,18 +20710,6 @@
   },
   {
     "date": "2026-12-12",
-    "name": "$22 6-Max",
-    "type": "Standard",
-    "site": "PartyPoker",
-    "buyin": 22.0,
-    "rebuys": 3,
-    "totalInvested": 88.0,
-    "winnings": 210.0,
-    "profit": 122.0,
-    "onlyBounty": false
-  },
-  {
-    "date": "2026-12-12",
     "name": "$22 6-Max Hyper",
     "type": "Standard",
     "site": "PartyPoker",
@@ -20898,6 +20886,18 @@
     "totalInvested": 31.5,
     "winnings": 7.5,
     "profit": -24.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-12",
+    "name": "$33 7-Max",
+    "type": "Standard",
+    "site": "PartyPoker",
+    "buyin": 33.0,
+    "rebuys": 3,
+    "totalInvested": 132.0,
+    "winnings": 210.0,
+    "profit": 78.0,
     "onlyBounty": false
   },
   {
