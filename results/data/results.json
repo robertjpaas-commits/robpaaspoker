@@ -21110,10 +21110,10 @@
     "type": "Satellite",
     "site": "PartyPoker",
     "buyin": 16.5,
-    "rebuys": 0,
-    "totalInvested": 16.5,
+    "rebuys": 1,
+    "totalInvested": 33.0,
     "winnings": 109.0,
-    "profit": 92.5,
+    "profit": 76.0,
     "onlyBounty": false
   },
   {
