@@ -21472,8 +21472,8 @@
     "buyin": 33.0,
     "rebuys": 0,
     "totalInvested": 33.0,
-    "winnings": 0.0,
-    "profit": -33.0,
+    "winnings": 5.0,
+    "profit": -28.0,
     "onlyBounty": false
   }
 ]
