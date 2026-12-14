@@ -21334,6 +21334,18 @@
   },
   {
     "date": "2026-12-13",
+    "name": "$22 Super Sunday Turbo Prog MB",
+    "type": "Standard",
+    "site": "PartyPoker",
+    "buyin": 22.0,
+    "rebuys": 0,
+    "totalInvested": 22.0,
+    "winnings": 0.0,
+    "profit": -22.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-13",
     "name": "$250 Sunday Deepstack",
     "type": "Standard",
     "site": "GGPoker",
@@ -21354,6 +21366,18 @@
     "totalInvested": 0.0,
     "winnings": 115.63,
     "profit": 115.63,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-13",
+    "name": "$50 Sunday Mini Cooldown",
+    "type": "Standard",
+    "site": "PokerStars",
+    "buyin": 50.0,
+    "rebuys": 0,
+    "totalInvested": 50.0,
+    "winnings": 0.0,
+    "profit": -50.0,
     "onlyBounty": false
   },
   {
@@ -21426,6 +21450,18 @@
     "totalInvested": 77.0,
     "winnings": 0.0,
     "profit": -77.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-13",
+    "name": "Free 1M Day 1",
+    "type": "Standard",
+    "site": "WPT Gold",
+    "buyin": 0.0,
+    "rebuys": 0,
+    "totalInvested": 0.0,
+    "winnings": 0.0,
+    "profit": 0.0,
     "onlyBounty": false
   },
   {
