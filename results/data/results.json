@@ -20530,6 +20530,18 @@
   },
   {
     "date": "2026-12-12",
+    "name": "$11 8-Max Deepstack",
+    "type": "Standard",
+    "site": "PartyPoker",
+    "buyin": 11.0,
+    "rebuys": 0,
+    "totalInvested": 11.0,
+    "winnings": 21.1,
+    "profit": 10.1,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-12",
     "name": "$11 Mystery Bounty",
     "type": "Mystery",
     "site": "888poker",
@@ -21090,18 +21102,6 @@
     "totalInvested": 120.0,
     "winnings": 0.0,
     "profit": -120.0,
-    "onlyBounty": false
-  },
-  {
-    "date": "2026-12-12",
-    "name": "8-Max Deepstack",
-    "type": "Standard",
-    "site": "PartyPoker",
-    "buyin": 11.0,
-    "rebuys": 0,
-    "totalInvested": 11.0,
-    "winnings": 21.1,
-    "profit": 10.1,
     "onlyBounty": false
   },
   {
