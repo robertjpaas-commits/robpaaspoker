@@ -20518,6 +20518,18 @@
   },
   {
     "date": "2026-12-12",
+    "name": "$109 The Super PKO",
+    "type": "PKO",
+    "site": "PartyPoker",
+    "buyin": 109.0,
+    "rebuys": 0,
+    "totalInvested": 109.0,
+    "winnings": 1333.35,
+    "profit": 1224.35,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-12",
     "name": "$11 8-Max Deepstack",
     "type": "Standard",
     "site": "PartyPoker",
@@ -20910,18 +20922,6 @@
     "totalInvested": 99.0,
     "winnings": 0.0,
     "profit": -99.0,
-    "onlyBounty": false
-  },
-  {
-    "date": "2026-12-12",
-    "name": "$33 The Super PKO",
-    "type": "PKO",
-    "site": "PartyPoker",
-    "buyin": 109.0,
-    "rebuys": 0,
-    "totalInvested": 109.0,
-    "winnings": 1333.35,
-    "profit": 1224.35,
     "onlyBounty": false
   },
   {
