@@ -20774,10 +20774,10 @@
     "type": "Standard",
     "site": "PokerStars",
     "buyin": 25.0,
-    "rebuys": 0,
-    "totalInvested": 25.0,
+    "rebuys": 1,
+    "totalInvested": 50.0,
     "winnings": 0.0,
-    "profit": -25.0,
+    "profit": -50.0,
     "onlyBounty": false
   },
   {
@@ -21146,10 +21146,10 @@
     "type": "Standard",
     "site": "PokerStars",
     "buyin": 100.0,
-    "rebuys": 2,
-    "totalInvested": 300.0,
+    "rebuys": 3,
+    "totalInvested": 400.0,
     "winnings": 0.0,
-    "profit": -300.0,
+    "profit": -400.0,
     "onlyBounty": false
   },
   {
@@ -21242,10 +21242,10 @@
     "type": "Mystery",
     "site": "WPT Gold",
     "buyin": 110.0,
-    "rebuys": 1,
-    "totalInvested": 220.0,
+    "rebuys": 2,
+    "totalInvested": 330.0,
     "winnings": 0.0,
-    "profit": -220.0,
+    "profit": -330.0,
     "onlyBounty": false
   },
   {
@@ -21358,6 +21358,18 @@
   },
   {
     "date": "2026-12-13",
+    "name": "$52.50 Bounty Hunters Special",
+    "type": "PKO",
+    "site": "GGPoker",
+    "buyin": 52.5,
+    "rebuys": 0,
+    "totalInvested": 52.5,
+    "winnings": 0.0,
+    "profit": -52.5,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-13",
     "name": "$55 Chip Sunday Mystery Bounty",
     "type": "Mystery",
     "site": "WPT Gold",
@@ -21400,8 +21412,20 @@
     "buyin": 55.0,
     "rebuys": 0,
     "totalInvested": 55.0,
+    "winnings": 206.91,
+    "profit": 151.91,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-13",
+    "name": "$77 Sunday Snowy SEVENS Turbo",
+    "type": "Standard",
+    "site": "GGPoker",
+    "buyin": 77.0,
+    "rebuys": 0,
+    "totalInvested": 77.0,
     "winnings": 0.0,
-    "profit": -55.0,
+    "profit": -77.0,
     "onlyBounty": false
   },
   {
