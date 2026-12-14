@@ -21127,5 +21127,41 @@
     "winnings": 0.0,
     "profit": 0.0,
     "onlyBounty": false
+  },
+  {
+    "date": "2026-12-13",
+    "name": "$110 Chip Freezeout",
+    "type": "Standard",
+    "site": "WPT Gold",
+    "buyin": 110.0,
+    "rebuys": 0,
+    "totalInvested": 110.0,
+    "winnings": 0.0,
+    "profit": -110.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-13",
+    "name": "$110 Chip Golden Championship Day 2",
+    "type": "Standard",
+    "site": "WPT Gold",
+    "buyin": 0.0,
+    "rebuys": 0,
+    "totalInvested": 0.0,
+    "winnings": 0.0,
+    "profit": 0.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-13",
+    "name": "$218 Chip Opening Day Kickoff",
+    "type": "Standard",
+    "site": "WPT Gold",
+    "buyin": 218.0,
+    "rebuys": 0,
+    "totalInvested": 218.0,
+    "winnings": 0.0,
+    "profit": -218.0,
+    "onlyBounty": false
   }
 ]
