@@ -21334,6 +21334,18 @@
   },
   {
     "date": "2026-12-13",
+    "name": "$50 Ontario Millions - Day 2",
+    "type": "Standard",
+    "site": "GGPoker",
+    "buyin": 0.0,
+    "rebuys": 0,
+    "totalInvested": 0.0,
+    "winnings": 0.0,
+    "profit": 0.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-13",
     "name": "$55 Chip Sunday Mystery Bounty",
     "type": "Mystery",
     "site": "WPT Gold",
