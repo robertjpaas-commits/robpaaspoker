@@ -331,7 +331,8 @@ function renderSummary(rows) {
 // tournament under the pointer.
 //
 // Three views (2026-12-14, by request), switched top right of the card:
-// Total (the default: each tournament's whole profit, x = tournaments),
+// Total (the default: each tournament's whole profit, x = every buy-in,
+// originals plus rebuys, the Summary's Total Buy-ins),
 // Original buy-ins (x = original buy-ins, one per tournament) and Rebuys
 // (x = rebuys, only tournaments that had any). The money is split the way the
 // "Original Buy-in $ vs Rebuy $" table splits it, so Original + Rebuys = Total:
@@ -340,7 +341,7 @@ function renderSummary(rows) {
 var chartRows = [];
 var chartMode = 'total';
 var PC_MODES = {
-  total:    { title: 'Profit by Tournament',      unit: 'tournaments played', empty: 'No tournaments match these filters' },
+  total:    { title: 'Profit by Buy-in',          unit: 'buy-ins',            empty: 'No tournaments match these filters' },
   original: { title: 'Profit by Original Buy-in', unit: 'original buy-ins',   empty: 'No tournaments match these filters' },
   rebuy:    { title: 'Profit by Rebuy',           unit: 'rebuys',             empty: 'No rebuys in these tournaments' }
 };
@@ -348,10 +349,15 @@ function chartSteps(rows, mode) {
   var out = [];
   rows.forEach(function(r) {
     var buyin = r.buyin || 0, rebuyInv = Math.max(0, getInvested(r) - buyin), win = r.winnings || 0;
-    var p, w = 1;
+    var p, w = 1, rb = r.rebuys || 0;
     if (mode === 'original')   p = (rebuyInv > 0 ? 0 : win) - buyin;
-    else if (mode === 'rebuy') { if (!(rebuyInv > 0)) return; p = win - rebuyInv; w = Math.max(1, r.rebuys || 0); }
-    else                       p = r.profit || 0;
+    else if (mode === 'rebuy') {
+      // A rebuy logged with no rebuy money (4 of them on 12-14) still counts on
+      // the axis, at $0, so Original + Rebuys = the Summary's Total Buy-ins.
+      if (!(rebuyInv > 0) && !(rb > 0)) return;
+      p = rebuyInv > 0 ? win - rebuyInv : 0; w = Math.max(1, rb);
+    }
+    else                       { p = r.profit || 0; w = getBullets(r); }
     out.push({ r: r, w: w, p: Math.round(p * 100) / 100, cashElsewhere: mode === 'original' && rebuyInv > 0 && win > 0 });
   });
   return out;
@@ -452,11 +458,12 @@ function drawProfitChart() {
     cross.setAttribute('x1', cx); cross.setAttribute('x2', cx); cross.style.display = '';
     dot.setAttribute('cx', cx); dot.setAttribute('cy', cy); dot.style.display = '';
     var p = s.p, first = cum[k] - s.w + 1;
-    var head = chartMode === 'rebuy'
-      ? (s.w > 1 ? 'Rebuys #' + first.toLocaleString('en-US') + '&ndash;' + cum[k].toLocaleString('en-US') : 'Rebuy #' + cum[k].toLocaleString('en-US'))
-      : '#' + cum[k].toLocaleString('en-US');
+    var noun = chartMode === 'rebuy' ? 'Rebuy' : 'Buy-in';
+    var head = s.w > 1
+      ? noun + 's #' + first.toLocaleString('en-US') + '&ndash;' + cum[k].toLocaleString('en-US')
+      : noun + ' #' + cum[k].toLocaleString('en-US');
     var label = chartMode === 'rebuy' ? (s.w > 1 ? 'These rebuys' : 'This rebuy')
-              : chartMode === 'original' ? 'This buy-in' : 'This one';
+              : chartMode === 'original' ? 'This buy-in' : 'This tournament';
     tip.innerHTML = '<div class="pc-tip-head">' + head + ' &middot; ' + escH(r.date) + '</div>' +
       '<div class="pc-tip-name">' + escH(r.name) + '</div>' +
       '<div class="pc-tip-row"><span>' + label + '</span><b class="' + (p > 0 ? 'positive' : p < 0 ? 'negative' : 'neutral') + '">' + signedMoney(p) + '</b></div>' +
