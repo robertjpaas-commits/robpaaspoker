@@ -20650,6 +20650,18 @@
   },
   {
     "date": "2026-12-12",
+    "name": "$16.50 Sat to $109 Super PKO",
+    "type": "Satellite",
+    "site": "PartyPoker",
+    "buyin": 16.5,
+    "rebuys": 1,
+    "totalInvested": 33.0,
+    "winnings": 109.0,
+    "profit": 76.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-12",
     "name": "$20 Bounty Builder",
     "type": "PKO",
     "site": "PokerStars",
@@ -21102,18 +21114,6 @@
     "totalInvested": 0.0,
     "winnings": 0.0,
     "profit": 0.0,
-    "onlyBounty": false
-  },
-  {
-    "date": "2026-12-12",
-    "name": "Sat to $109 Super PKO",
-    "type": "Satellite",
-    "site": "PartyPoker",
-    "buyin": 16.5,
-    "rebuys": 1,
-    "totalInvested": 33.0,
-    "winnings": 109.0,
-    "profit": 76.0,
     "onlyBounty": false
   },
   {
