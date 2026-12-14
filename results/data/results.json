@@ -20690,10 +20690,10 @@
     "type": "Standard",
     "site": "PartyPoker",
     "buyin": 22.0,
-    "rebuys": 1,
-    "totalInvested": 44.0,
+    "rebuys": 3,
+    "totalInvested": 88.0,
     "winnings": 210.0,
-    "profit": 166.0,
+    "profit": 122.0,
     "onlyBounty": false
   },
   {
