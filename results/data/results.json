@@ -21358,6 +21358,18 @@
   },
   {
     "date": "2026-12-13",
+    "name": "$33 Sat to $265 Sunday Party",
+    "type": "Satellite",
+    "site": "PartyPoker",
+    "buyin": 33.0,
+    "rebuys": 1,
+    "totalInvested": 66.0,
+    "winnings": 0.0,
+    "profit": -66.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-13",
     "name": "$50 Ontario Millions - Day 2",
     "type": "Standard",
     "site": "GGPoker",
@@ -21462,18 +21474,6 @@
     "totalInvested": 0.0,
     "winnings": 0.0,
     "profit": 0.0,
-    "onlyBounty": false
-  },
-  {
-    "date": "2026-12-13",
-    "name": "Sat to $265 Sunday Party",
-    "type": "Satellite",
-    "site": "PartyPoker",
-    "buyin": 33.0,
-    "rebuys": 1,
-    "totalInvested": 66.0,
-    "winnings": 0.0,
-    "profit": -66.0,
     "onlyBounty": false
   }
 ]
