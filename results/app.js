@@ -329,7 +329,47 @@ function renderSummary(rows) {
 // number of tournaments played, y the running profit after each one. Drawn at
 // the box's pixel width, so it redraws on resize; hover or touch shows the
 // tournament under the pointer.
+//
+// Three views (2026-12-14, by request), switched top right of the card:
+// Total (the default: each tournament's whole profit, x = tournaments),
+// Original buy-ins (x = original buy-ins, one per tournament) and Rebuys
+// (x = rebuys, only tournaments that had any). The money is split the way the
+// "Original Buy-in $ vs Rebuy $" table splits it, so Original + Rebuys = Total:
+// a cash with rebuys behind it counts toward the rebuys, the original buy-in
+// toward the originals.
 var chartRows = [];
+var chartMode = 'total';
+var PC_MODES = {
+  total:    { title: 'Profit by Tournament',      unit: 'tournaments played', empty: 'No tournaments match these filters' },
+  original: { title: 'Profit by Original Buy-in', unit: 'original buy-ins',   empty: 'No tournaments match these filters' },
+  rebuy:    { title: 'Profit by Rebuy',           unit: 'rebuys',             empty: 'No rebuys in these tournaments' }
+};
+function chartSteps(rows, mode) {
+  var out = [];
+  rows.forEach(function(r) {
+    var buyin = r.buyin || 0, rebuyInv = Math.max(0, getInvested(r) - buyin), win = r.winnings || 0;
+    var p, w = 1;
+    if (mode === 'original')   p = (rebuyInv > 0 ? 0 : win) - buyin;
+    else if (mode === 'rebuy') { if (!(rebuyInv > 0)) return; p = win - rebuyInv; w = Math.max(1, r.rebuys || 0); }
+    else                       p = r.profit || 0;
+    out.push({ r: r, w: w, p: Math.round(p * 100) / 100, cashElsewhere: mode === 'original' && rebuyInv > 0 && win > 0 });
+  });
+  return out;
+}
+function setChartMode(mode) {
+  if (!PC_MODES[mode] || mode === chartMode) return;
+  chartMode = mode;
+  document.querySelectorAll('#pc-toggle .pc-pill').forEach(function(b) {
+    var on = b.dataset.mode === mode;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  drawProfitChart();
+}
+document.addEventListener('click', function(e) {
+  var b = e.target.closest && e.target.closest('#pc-toggle .pc-pill');
+  if (b) setChartMode(b.dataset.mode);
+});
 function shortMoney(v) {
   var a = Math.abs(v), s = v < 0 ? '-' : '';
   if (a >= 1000) return s + SYM + (Math.round(a / 100) / 10).toString().replace(/\.0$/, '') + 'K';
@@ -353,20 +393,27 @@ function renderProfitChart(rows) {
 }
 function drawProfitChart() {
   var box = document.getElementById('profit-chart');
-  var rows = chartRows, n = rows.length;
+  var mode = PC_MODES[chartMode];
+  document.getElementById('pc-title').textContent = mode.title;
+  box.setAttribute('aria-label', 'Running profit by number of ' + mode.unit);
+  var steps = chartSteps(chartRows, chartMode), m = steps.length;
   box.innerHTML = '';
-  if (!n) { box.innerHTML = '<div class="empty-msg">No tournaments match these filters</div>'; return; }
+  box.dataset.w = '';
+  if (!m) { box.innerHTML = '<div class="empty-msg">' + (chartRows.length ? mode.empty : PC_MODES.total.empty) + '</div>'; return; }
 
   var W = box.clientWidth, H = W < 560 ? 240 : 300;
   var L = 52, R = 12, T = 12, B = 28, pw = W - L - R, ph = H - T - B;
-  var run = [0], tot = 0;
-  rows.forEach(function(r) { tot = Math.round((tot + (r.profit || 0)) * 100) / 100; run.push(tot); });
+  // run[j] is the running profit after step j, cum[j] its place on the x axis
+  // (buy-ins so far: a tournament with three rebuys is three wide in Rebuys).
+  var run = [0], cum = [0], tot = 0, c = 0;
+  steps.forEach(function(s) { tot = Math.round((tot + s.p) * 100) / 100; c += s.w; run.push(tot); cum.push(c); });
+  var n = c;
   var lo = Math.min(0, Math.min.apply(null, run)), hi = Math.max(0, Math.max.apply(null, run));
   if (hi === lo) hi = lo + 100;
   var ys = niceStep(hi - lo, 5);
   lo = Math.floor(lo / ys) * ys; hi = Math.ceil(hi / ys) * ys;
   var xs = Math.max(1, Math.round(niceStep(n, W < 560 ? 4 : 7)));
-  function X(i) { return L + pw * i / n; }
+  function X(u) { return L + pw * u / n; }
   function Y(v) { return T + ph * (hi - v) / (hi - lo); }
 
   var NS = 'http://www.w3.org/2000/svg', out = [];
@@ -383,11 +430,11 @@ function drawProfitChart() {
   out.push('<text class="pc-axis" x="' + (W - R) + '" y="' + (H - 8) + '" text-anchor="end">' + n.toLocaleString('en-US') + '</text>');
 
   var d = '', i;
-  for (i = 0; i <= n; i++) d += (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(run[i]).toFixed(1);
+  for (i = 0; i <= m; i++) d += (i ? 'L' : 'M') + X(cum[i]).toFixed(1) + ' ' + Y(run[i]).toFixed(1);
   var y0 = Y(0).toFixed(1);
   out.push('<path class="pc-fill" d="' + d + 'L' + X(n).toFixed(1) + ' ' + y0 + 'L' + X(0).toFixed(1) + ' ' + y0 + 'Z"/>');
   out.push('<path class="pc-line" d="' + d + '"/>');
-  out.push('<circle class="pc-end" cx="' + X(n).toFixed(1) + '" cy="' + Y(run[n]).toFixed(1) + '" r="3.5"/>');
+  out.push('<circle class="pc-end" cx="' + X(n).toFixed(1) + '" cy="' + Y(run[m]).toFixed(1) + '" r="3.5"/>');
   out.push('<line class="pc-cross" id="pc-cross" y1="' + T + '" y2="' + (T + ph) + '" style="display:none"/>');
   out.push('<circle class="pc-dot" id="pc-dot" r="4" style="display:none"/>');
   out.push('</svg><div class="pc-tip" id="pc-tip" hidden></div>');
@@ -397,15 +444,24 @@ function drawProfitChart() {
   var cross = document.getElementById('pc-cross'), dot = document.getElementById('pc-dot'), tip = document.getElementById('pc-tip');
   function show(e) {
     var rect = box.getBoundingClientRect(), px = e.clientX - rect.left;
-    var k = Math.max(1, Math.min(n, Math.round((px - L) / pw * n)));
-    var r = rows[k - 1], cx = X(k), cy = Y(run[k]);
+    // The step whose end on the x axis is nearest the pointer.
+    var u = (px - L) / pw * n, a = 1, b = m;
+    while (a < b) { var mid = (a + b) >> 1; if (cum[mid] < u) a = mid + 1; else b = mid; }
+    var k = a > 1 && u - cum[a - 1] < cum[a] - u ? a - 1 : a;
+    var s = steps[k - 1], r = s.r, cx = X(cum[k]), cy = Y(run[k]);
     cross.setAttribute('x1', cx); cross.setAttribute('x2', cx); cross.style.display = '';
     dot.setAttribute('cx', cx); dot.setAttribute('cy', cy); dot.style.display = '';
-    var p = r.profit || 0;
-    tip.innerHTML = '<div class="pc-tip-head">#' + k.toLocaleString('en-US') + ' &middot; ' + escH(r.date) + '</div>' +
+    var p = s.p, first = cum[k] - s.w + 1;
+    var head = chartMode === 'rebuy'
+      ? (s.w > 1 ? 'Rebuys #' + first.toLocaleString('en-US') + '&ndash;' + cum[k].toLocaleString('en-US') : 'Rebuy #' + cum[k].toLocaleString('en-US'))
+      : '#' + cum[k].toLocaleString('en-US');
+    var label = chartMode === 'rebuy' ? (s.w > 1 ? 'These rebuys' : 'This rebuy')
+              : chartMode === 'original' ? 'This buy-in' : 'This one';
+    tip.innerHTML = '<div class="pc-tip-head">' + head + ' &middot; ' + escH(r.date) + '</div>' +
       '<div class="pc-tip-name">' + escH(r.name) + '</div>' +
-      '<div class="pc-tip-row"><span>This one</span><b class="' + (p > 0 ? 'positive' : p < 0 ? 'negative' : 'neutral') + '">' + signedMoney(p) + '</b></div>' +
-      '<div class="pc-tip-row"><span>Running</span><b class="' + (run[k] > 0 ? 'positive' : run[k] < 0 ? 'negative' : 'neutral') + '">' + signedMoney(run[k]) + '</b></div>';
+      '<div class="pc-tip-row"><span>' + label + '</span><b class="' + (p > 0 ? 'positive' : p < 0 ? 'negative' : 'neutral') + '">' + signedMoney(p) + '</b></div>' +
+      '<div class="pc-tip-row"><span>Running</span><b class="' + (run[k] > 0 ? 'positive' : run[k] < 0 ? 'negative' : 'neutral') + '">' + signedMoney(run[k]) + '</b></div>' +
+      (s.cashElsewhere ? '<div class="pc-tip-note">Cashed after rebuying: counted in Rebuys</div>' : '');
     tip.hidden = false;
     var tw = tip.offsetWidth, th = tip.offsetHeight;
     var tx = cx + 14 + tw > W ? cx - 14 - tw : cx + 14;

@@ -493,6 +493,22 @@ th.sorted-desc::after { content: ' \25BC'; color: var(--gold); }
 
 /* Hand-drawn SVG in app.js: the running profit in gold over hairline gridlines,
    the $0 line a step stronger; hover shows a level-3 tooltip (DESIGN.md 6). */
+/* Total / Original buy-ins / Rebuys: the joined segmented pills from the Road to
+   $100K chart toggle, top right of the card (wraps under the title on a phone). */
+.pc-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.pc-toggle { display: flex; }
+.pc-pill {
+  position: relative; margin-left: -1px; padding: 6px 12px;
+  background: transparent; border: 1px solid var(--gold-dim); border-radius: 0;
+  color: var(--gold); font: 600 13px var(--font-body); cursor: pointer; white-space: nowrap;
+  transition: border-color .15s ease-out, background .15s ease-out, color .15s ease-out;
+}
+.pc-pill:first-child { margin-left: 0; border-radius: 999px 0 0 999px; }
+.pc-pill:last-child { border-radius: 0 999px 999px 0; }
+.pc-pill:hover { color: var(--gold-light); }
+.pc-pill.active { z-index: 1; background: var(--gold-wash); border-color: var(--gold); color: var(--gold-light); }
+.pc-pill:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; z-index: 2; }
+@media (max-width: 420px) { .pc-pill { padding: 6px 9px; font-size: 12px; } }
 .pchart { position: relative; min-height: 240px; touch-action: pan-y; }
 .pchart svg { display: block; overflow: visible; }
 .pc-grid { stroke: var(--hairline); stroke-width: 1; }
@@ -514,3 +530,4 @@ th.sorted-desc::after { content: ' \25BC'; color: var(--gold); }
 .pc-tip-name { color: var(--ink); margin: 2px 0 6px; }
 .pc-tip-row { display: flex; justify-content: space-between; gap: 16px; color: var(--ink-muted); }
 .pc-tip-row b { font: 600 15px var(--font-figure); font-variant-numeric: tabular-nums; }
+.pc-tip-note { color: var(--ink-subtle); font-size: 12px; margin-top: 6px; }

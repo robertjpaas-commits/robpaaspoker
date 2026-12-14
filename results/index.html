@@ -38,7 +38,7 @@
   <!-- /prerender:head -->
   <link rel="icon" type="image/png" href="../favicon.png">
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
   <div class="page">
@@ -162,7 +162,14 @@
     <!-- ── Profit by tournament (2026-12-14, by request): the running total,
          one step per tournament in date order, following the filters. ── -->
     <section class="card">
-      <div class="card-title">Profit by Tournament</div>
+      <div class="card-title pc-head">
+        <span id="pc-title">Profit by Tournament</span>
+        <div class="pc-toggle" id="pc-toggle" role="group" aria-label="Which money">
+          <button class="pc-pill active" data-mode="total" aria-pressed="true">Total</button>
+          <button class="pc-pill" data-mode="original" aria-pressed="false">Original buy-ins</button>
+          <button class="pc-pill" data-mode="rebuy" aria-pressed="false">Rebuys</button>
+        </div>
+      </div>
       <div class="pchart" id="profit-chart" role="img" aria-label="Running profit by number of tournaments played"></div>
     </section>
 
@@ -303,6 +310,6 @@
 
   </div>
 
-  <script src="app.js?v=10"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>
