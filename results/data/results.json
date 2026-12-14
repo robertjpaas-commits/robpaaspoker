@@ -20518,18 +20518,6 @@
   },
   {
     "date": "2026-12-12",
-    "name": "$109 The Monsterstack",
-    "type": "Standard",
-    "site": "PartyPoker",
-    "buyin": 22.0,
-    "rebuys": 0,
-    "totalInvested": 22.0,
-    "winnings": 0.0,
-    "profit": -22.0,
-    "onlyBounty": false
-  },
-  {
-    "date": "2026-12-12",
     "name": "$11 8-Max Deepstack",
     "type": "Standard",
     "site": "PartyPoker",
@@ -20766,6 +20754,18 @@
     "totalInvested": 88.0,
     "winnings": 22.0,
     "profit": -66.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-12",
+    "name": "$22 The Monsterstack",
+    "type": "Standard",
+    "site": "PartyPoker",
+    "buyin": 22.0,
+    "rebuys": 0,
+    "totalInvested": 22.0,
+    "winnings": 0.0,
+    "profit": -22.0,
     "onlyBounty": false
   },
   {
