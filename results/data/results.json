@@ -21134,10 +21134,10 @@
     "type": "Standard",
     "site": "PokerStars",
     "buyin": 100.0,
-    "rebuys": 0,
-    "totalInvested": 100.0,
+    "rebuys": 2,
+    "totalInvested": 300.0,
     "winnings": 0.0,
-    "profit": -100.0,
+    "profit": -300.0,
     "onlyBounty": false
   },
   {
@@ -21230,10 +21230,10 @@
     "type": "Mystery",
     "site": "WPT Gold",
     "buyin": 110.0,
-    "rebuys": 0,
-    "totalInvested": 110.0,
+    "rebuys": 1,
+    "totalInvested": 220.0,
     "winnings": 0.0,
-    "profit": -110.0,
+    "profit": -220.0,
     "onlyBounty": false
   },
   {
@@ -21358,9 +21358,33 @@
   },
   {
     "date": "2026-12-13",
+    "name": "$55 Sunday Carnival",
+    "type": "PKO",
+    "site": "PartyPoker",
+    "buyin": 55.0,
+    "rebuys": 0,
+    "totalInvested": 55.0,
+    "winnings": 0.0,
+    "profit": -55.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-13",
     "name": "$55 Sunday Deepstack",
     "type": "Standard",
     "site": "888poker",
+    "buyin": 55.0,
+    "rebuys": 0,
+    "totalInvested": 55.0,
+    "winnings": 0.0,
+    "profit": -55.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-13",
+    "name": "$55 Sunday Fifty Stack",
+    "type": "Standard",
+    "site": "GGPoker",
     "buyin": 55.0,
     "rebuys": 0,
     "totalInvested": 55.0,
