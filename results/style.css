@@ -488,3 +488,29 @@ th.sorted-desc::after { content: ' \25BC'; color: var(--gold); }
   white-space: nowrap;
   border: 0;
 }
+
+/* ---------- profit by tournament (2026-12-14, by request) ---------- */
+
+/* Hand-drawn SVG in app.js: the running profit in gold over hairline gridlines,
+   the $0 line a step stronger; hover shows a level-3 tooltip (DESIGN.md 6). */
+.pchart { position: relative; min-height: 240px; touch-action: pan-y; }
+.pchart svg { display: block; overflow: visible; }
+.pc-grid { stroke: var(--hairline); stroke-width: 1; }
+.pc-zero { stroke: var(--hairline-strong); }
+.pc-axis { fill: var(--ink-subtle); font: 500 11px var(--font-body); font-variant-numeric: tabular-nums; }
+.pc-line { fill: none; stroke: var(--gold); stroke-width: 2; stroke-linejoin: round; }
+.pc-fill { fill: var(--gold); opacity: .07; }
+.pc-end, .pc-dot { fill: var(--gold); }
+.pc-dot { stroke: var(--canvas); stroke-width: 2; }
+.pc-cross { stroke: var(--hairline-strong); stroke-width: 1; }
+.pc-tip {
+  position: absolute; z-index: 2; pointer-events: none;
+  min-width: 180px; max-width: 260px; padding: 10px 12px;
+  background: var(--surface-3); border: 1px solid var(--hairline-strong); border-radius: 4px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .5);
+  font-size: 13px; line-height: 1.4;
+}
+.pc-tip-head { color: var(--ink-subtle); font-size: 12px; font-variant-numeric: tabular-nums; }
+.pc-tip-name { color: var(--ink); margin: 2px 0 6px; }
+.pc-tip-row { display: flex; justify-content: space-between; gap: 16px; color: var(--ink-muted); }
+.pc-tip-row b { font: 600 15px var(--font-figure); font-variant-numeric: tabular-nums; }

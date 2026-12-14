@@ -724,70 +724,49 @@ section + section {
 
 /* ---------- secondary links ---------- */
 
-/* Two big tiles side by side (2026-12-06, by request: "more robust", like the
-   game box; a hairline link list from 2026-11-10 until then). Black, a gold
-   edge, a large glowing suit, the serif title and a gold button; the tile
-   lifts and glows on hover. Like the game box, the glow breaks DESIGN.md on
-   purpose. One under the other on a phone. */
+/* Two big tiles side by side (2026-12-06, by request: "more robust"; a
+   hairline link list from 2026-11-10 until then). Since 2026-12-14, by request
+   ("clunky and out of place"), they are the hero's panel: flat surface, a
+   hairline, a flat gold suit, the serif title, one line, then a gold link under
+   a hairline like the hero's "Full calendar" link. Hover turns the edge and the
+   title gold; nothing moves. One under the other on a phone. */
 .link-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 20px;
+  gap: 16px;
 }
 
 .link-grid .cta-card {
-  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: 36px 28px 32px;
-  background: radial-gradient(120% 80% at 50% 0%, rgba(201, 168, 76, .10), rgba(201, 168, 76, 0) 60%), #000;
-  border: 1px solid #3a2f18;
-  border-radius: 6px;
-  overflow: hidden;
+  align-items: flex-start;
   text-decoration: none;
-  transition: border-color .2s ease-out, box-shadow .2s ease-out, transform .2s ease-out;
+  transition: border-color .15s ease-out;
 }
-
-.link-grid .cta-card:hover {
-  border-color: #9a7c3c;
-  box-shadow: 0 0 0 1px #9a7c3c, 0 0 40px rgba(201, 168, 76, .18);
-  transform: translateY(-3px);
-}
+.link-grid .cta-card:hover { border-color: var(--gold-dim); }
 .link-grid .cta-card:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
 
 /* SVG paths rather than the suit characters, which phones swap for coloured emoji. */
 .cta-icon {
-  width: 64px;
-  height: 64px;
-  margin-bottom: 18px;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 24px;
   background: var(--suit) no-repeat center / contain;
-  filter: drop-shadow(0 0 14px rgba(255, 210, 110, .35));
-  transition: transform .2s ease-out, filter .2s ease-out;
 }
-.cta-card:hover .cta-icon { transform: scale(1.08); filter: drop-shadow(0 0 22px rgba(255, 210, 110, .6)); }
 
-.cta-btn {
-  margin-top: 22px;
-  padding: 10px 26px 9px;
-  border-radius: 10px;
-  color: #1a1408;
-  background: linear-gradient(180deg, #ffe9a8 0%, #e8c766 38%, #c9a84c 70%, #a8873a 100%);
-  border: 1px solid #fff0c2;
-  box-shadow: 0 4px 0 #6b5220, 0 8px 18px rgba(0, 0, 0, .6);
-  font: 700 17px/1 var(--font-figure);
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  transition: transform .12s ease-out, box-shadow .12s ease-out, filter .12s ease-out;
+/* Pinned to the bottom, so the two links line up when one line wraps. */
+.cta-go {
+  align-self: stretch;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--hairline);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gold);
+  transition: color .15s ease-out;
 }
-.cta-card:hover .cta-btn { transform: translateY(-2px); filter: brightness(1.08);
-  box-shadow: 0 6px 0 #6b5220, 0 12px 22px rgba(0, 0, 0, .6), 0 0 26px rgba(255, 210, 110, .45); }
-.cta-card:active .cta-btn { transform: translateY(3px); box-shadow: 0 1px 0 #6b5220, 0 4px 10px rgba(0, 0, 0, .6); }
-
-@media (prefers-reduced-motion: reduce) {
-  .link-grid .cta-card, .link-grid .cta-card:hover, .cta-card:hover .cta-icon { transform: none; }
-}
+.cta-sub { margin-bottom: 24px; }
+.cta-card:hover .cta-go { color: var(--gold-hover); text-decoration: underline; }
 
 .suit-heart { --suit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23c9a84c' d='M12 21.5S2.5 15.6 2.5 9.1C2.5 6 4.8 3.5 7.7 3.5c1.9 0 3.4 1 4.3 2.6.9-1.6 2.4-2.6 4.3-2.6 2.9 0 5.2 2.5 5.2 5.6 0 6.5-9.5 12.4-9.5 12.4Z'/%3E%3C/svg%3E"); }
 .suit-club { --suit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23c9a84c'%3E%3Ccircle cx='12' cy='6.6' r='4.4'/%3E%3Ccircle cx='6.6' cy='13.4' r='4.4'/%3E%3Ccircle cx='17.4' cy='13.4' r='4.4'/%3E%3Cpath d='M11 11h2c0 5 1 8.5 3 10.5H8c2-2 3-5.5 3-10.5Z'/%3E%3C/g%3E%3C/svg%3E"); }
@@ -826,8 +805,6 @@ section + section {
 @media (max-width: 760px) {
   /* The two tiles stack. */
   .link-grid { grid-template-columns: 1fr; gap: 16px; }
-  .link-grid .cta-card { padding: 28px 20px 26px; }
-  .cta-icon { width: 52px; height: 52px; margin-bottom: 14px; }
   section + section { margin-top: 32px; }
   .clips {
     grid-template-columns: 1fr;
@@ -888,82 +865,60 @@ section + section {
 
 /* ---------- home: the stream game (2026-12-02, by request) ---------- */
 
-/* Bottom of the home page (top until 2026-12-06): a black box with the stream's guys fighting on
-   platforms (guy/rpp_guy.js, fight mode) behind a big gold Play button; the
-   whole box opens guy/play/. A game door, so like /guy's Play button it
-   breaks DESIGN.md on purpose: gradient, glow and motion live only here. */
+/* Bottom of the home page (top until 2026-12-06): the stream's guys fighting on
+   platforms (guy/rpp_guy.js, fight mode) under a gold Play button; the whole
+   box opens game/. Until 2026-12-14 a black box with a glowing, floating 3D
+   button; now, by request ("clunky and out of place"), the same panel as the
+   rest of the page with a flat primary button. The guys are the motion. */
 .arcade {
   position: relative;
   display: block;
   height: 380px;
-  margin: 48px 0 48px;
-  background: #000;
-  border: 1px solid #3a2f18;
-  border-radius: 6px;
+  margin: 48px 0;
+  background: var(--surface-1);
+  border: 1px solid var(--hairline);
+  border-radius: 4px;
   overflow: hidden;
   isolation: isolate;
   color: var(--ink);
   text-decoration: none;
   cursor: pointer;
-  transition: border-color .2s ease-out, box-shadow .2s ease-out;
+  transition: border-color .15s ease-out;
 }
-.arcade:hover { border-color: #9a7c3c; box-shadow: 0 0 0 1px #9a7c3c, 0 0 40px rgba(201, 168, 76, .18); }
+.arcade:hover { border-color: var(--gold-dim); }
 .arcade:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
 .arcade-stage { position: absolute; inset: 0; z-index: 1; font-family: var(--font-body); }
-/* The floor: the stream's bar, a gold edge with the black band under it. */
+/* The floor: the canvas under a hairline, the page's own step down. */
 .arcade::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 26px; z-index: 0;
-  background: #070605; border-top: 1px solid #6b5220;
+  background: var(--canvas); border-top: 1px solid var(--hairline-strong);
 }
-.arcade .rpp-plat { height: 3px; background: #c9a84c; box-shadow: 0 0 8px rgba(201, 168, 76, .45); }
+.arcade .rpp-plat { height: 2px; background: var(--gold-dim); }
 
 .arcade-copy {
-  position: absolute; left: 0; right: 0; top: 16px; z-index: 5;
+  position: absolute; left: 0; right: 0; top: 32px; z-index: 5;
   display: flex; flex-direction: column; align-items: center; text-align: center;
   pointer-events: none;
 }
 .arcade-eyebrow {
-  margin-bottom: 14px;
-  font: 600 12px var(--font-body); letter-spacing: .2em; text-transform: uppercase; color: var(--gold);
+  margin-bottom: 16px;
+  font: 600 11px var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-subtle);
 }
 .arcade-btn {
-  position: relative; overflow: hidden; display: inline-flex;
-  padding: 14px 76px 12px; border-radius: 14px; color: #1a1408;
-  background: linear-gradient(180deg, #ffe9a8 0%, #e8c766 38%, #c9a84c 70%, #a8873a 100%);
-  border: 2px solid #fff0c2;
-  box-shadow: 0 7px 0 #6b5220, 0 14px 30px rgba(0, 0, 0, .7), 0 0 34px rgba(255, 210, 110, .45);
-  animation: arcade-float 2.6s ease-in-out infinite;
-  transition: transform .12s ease-out, box-shadow .12s ease-out, filter .12s ease-out;
+  display: inline-block;
+  padding: 12px 64px 11px;
+  border-radius: 2px;
+  background: var(--gold);
+  color: var(--on-gold);
+  font: 600 30px/1 var(--font-figure);
+  letter-spacing: .16em;
+  padding-left: calc(64px + .16em);
+  text-transform: uppercase;
+  transition: background-color .15s ease-out;
 }
-/* A ring pulses out of the button. */
-.arcade-btn::before {
-  content: ""; position: absolute; inset: -2px; border-radius: 14px; border: 3px solid #ffd77a;
-  animation: arcade-ring 2.2s ease-out infinite;
-}
-.arcade:hover .arcade-btn { animation-play-state: paused; transform: translateY(-4px) scale(1.06); filter: brightness(1.08);
-  box-shadow: 0 11px 0 #6b5220, 0 20px 36px rgba(0, 0, 0, .7), 0 0 56px rgba(255, 210, 110, .75); }
-.arcade:active .arcade-btn { transform: translateY(6px) scale(.98); filter: brightness(.97);
-  box-shadow: 0 1px 0 #6b5220, 0 6px 14px rgba(0, 0, 0, .7), 0 0 24px rgba(255, 210, 110, .4); }
-.arcade-btn-word {
-  position: relative; z-index: 1; font: 700 54px/1 var(--font-figure); letter-spacing: .18em; padding-left: .18em;
-  text-transform: uppercase; text-shadow: 0 1px 0 rgba(255, 245, 210, .7);
-}
-.arcade-btn-shine {
-  position: absolute; top: -20%; bottom: -20%; left: -40%; width: 30%; z-index: 0;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .75), rgba(255, 255, 255, 0));
-  transform: skewX(-20deg); animation: arcade-shine 3.2s ease-in-out infinite;
-}
-@keyframes arcade-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-@keyframes arcade-ring { 0% { transform: scale(1); opacity: .85; } 70%, 100% { transform: scale(1.22, 1.5); opacity: 0; } }
-@keyframes arcade-shine { 0%, 55% { left: -40%; } 85%, 100% { left: 120%; } }
-@media (prefers-reduced-motion: reduce) {
-  .arcade-btn, .arcade-btn-shine { animation: none; }
-  .arcade-btn::before, .arcade-btn-shine { display: none; }
-}
+.arcade:hover .arcade-btn { background: var(--gold-hover); }
 @media (max-width: 560px) {
-  .arcade { height: 400px; margin-top: 32px; margin-bottom: 32px; }
-  .arcade-copy { padding: 0 12px; }
-  .arcade-copy { top: 12px; }
-  .arcade-btn { padding: 11px 52px 9px; }
-  .arcade-btn-word { font-size: 42px; }
+  .arcade { height: 400px; margin: 32px 0; }
+  .arcade-copy { top: 24px; padding: 0 12px; }
+  .arcade-btn { font-size: 26px; padding: 11px 48px 10px calc(48px + .16em); }
 }

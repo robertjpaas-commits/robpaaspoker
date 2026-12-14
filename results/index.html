@@ -38,7 +38,7 @@
   <!-- /prerender:head -->
   <link rel="icon" type="image/png" href="../favicon.png">
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
   <div class="page">
@@ -157,6 +157,13 @@
         <div class="stat-box"><div class="stat-label">Avg Buy-in</div><div class="stat-value neutral" id="s-avg-buyin">$64.88</div></div>
         <div class="stat-box"><div class="stat-label">Avg Bullets</div><div class="stat-value neutral" id="s-avg-bullets">1.63</div></div>
       </div>
+    </section>
+
+    <!-- ── Profit by tournament (2026-12-14, by request): the running total,
+         one step per tournament in date order, following the filters. ── -->
+    <section class="card">
+      <div class="card-title">Profit by Tournament <small>running total, one step per tournament</small></div>
+      <div class="pchart" id="profit-chart" role="img" aria-label="Running profit by number of tournaments played"></div>
     </section>
 
     <!-- ── Top 5 / Bottom 5 ───────────────────────────── -->
@@ -296,6 +303,6 @@
 
   </div>
 
-  <script src="app.js?v=9"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>

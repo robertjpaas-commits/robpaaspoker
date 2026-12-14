@@ -17,7 +17,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="favicon.png">
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=44">
+  <link rel="stylesheet" href="style.css?v=45">
   <!-- Who Rob is, for search engines and AI tools: the same Person as about/. -->
   <script type="application/ld+json">
   {
@@ -167,19 +167,21 @@
     </section>
 
     <!-- ── Everything else: two big tiles (2026-12-06, by request: "more
-         robust", like the game box), each a gold suit, title and button. ── -->
+         robust", like the game box). Flat panels like the hero since
+         2026-12-14, by request ("clunky and out of place"): a gold suit, the
+         serif title, one line, and a gold link under a hairline. ── -->
     <section class="link-grid reveal">
       <a class="card cta-card suit-club" href="results/">
         <span class="cta-icon" aria-hidden="true"></span>
         <div class="cta-title">Tournament Results</div>
         <div class="cta-sub">Every online tournament, logged by site, stake and type</div>
-        <span class="cta-btn">See results</span>
+        <span class="cta-go">See results <span aria-hidden="true">&rarr;</span></span>
       </a>
       <a class="card cta-card suit-diamond" href="app/">
         <span class="cta-icon" aria-hidden="true"></span>
         <div class="cta-title">Poker Software</div>
         <div class="cta-sub">My table tiler, HUD and hand tracker for Windows</div>
-        <span class="cta-btn">Get the app</span>
+        <span class="cta-go">Get the app <span aria-hidden="true">&rarr;</span></span>
       </a>
     </section>
 
@@ -189,14 +191,11 @@
          opens guy/play/. Replaces the "Stream Character Creator" row that sat
          in the link list at the bottom. A game door, so like /guy's own Play
          button it breaks DESIGN.md on purpose (glow, gradient, motion). ── -->
-    <a class="arcade" href="game/" aria-label="Play the stream game: run your guy live on stream">
+    <a class="arcade reveal" href="game/" aria-label="Play the stream game: run your guy live on stream">
       <div class="arcade-stage" id="arcade-stage" aria-hidden="true"></div>
       <div class="arcade-copy">
         <div class="arcade-eyebrow">The stream game</div>
-        <span class="arcade-btn">
-          <span class="arcade-btn-shine" aria-hidden="true"></span>
-          <span class="arcade-btn-word">Play</span>
-        </span>
+        <span class="arcade-btn">Play</span>
       </div>
     </a>
 

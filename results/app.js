@@ -191,7 +191,8 @@ function load() {
   fetch('data/results.json', { cache: 'no-store' })
     .then(function(r) { if (!r.ok) throw r.status; return r.json(); })
     .then(function(data) {
-      allResults = linkDays(data || []).map(function(r) {
+      allResults = linkDays(data || []).map(function(r, i) {
+        r._n = i;  // file order, the tie-break within a day for the profit chart
         if (r.profit == null) r.profit = Math.round(((r.winnings || 0) - getInvested(r)) * 100) / 100;
         return r;
       });
@@ -290,6 +291,7 @@ function filterByName(name) {
 // ── Render All ────────────────────────────────────
 function renderAll(rows) {
   renderSummary(rows);
+  renderProfitChart(rows);
   renderTop5Bottom5(rows);
   renderEntryTypeBreakdown(rows);
   renderStakeBreakdown(rows);
@@ -321,6 +323,110 @@ function renderSummary(rows) {
 
   document.getElementById('s-itm').textContent = s.itm + '%';
 }
+
+// ── Profit by tournament ─────────────────────────
+// A hand-drawn SVG like the home page's hero (no chart library): x is the
+// number of tournaments played, y the running profit after each one. Drawn at
+// the box's pixel width, so it redraws on resize; hover or touch shows the
+// tournament under the pointer.
+var chartRows = [];
+function shortMoney(v) {
+  var a = Math.abs(v), s = v < 0 ? '-' : '';
+  if (a >= 1000) return s + SYM + (Math.round(a / 100) / 10).toString().replace(/\.0$/, '') + 'K';
+  return s + SYM + Math.round(a);
+}
+function signedMoney(v) {
+  return (v > 0 ? '+' : v < 0 ? '-' : '') + SYM + money(Math.abs(v));
+}
+function niceStep(range, ticks) {
+  var raw = range / ticks, mag = Math.pow(10, Math.floor(Math.log10(raw))), steps = [1, 2, 2.5, 5, 10];
+  for (var i = 0; i < steps.length; i++) if (steps[i] * mag >= raw) return steps[i] * mag;
+  return 10 * mag;
+}
+function renderProfitChart(rows) {
+  var box = document.getElementById('profit-chart');
+  if (!box) return;
+  chartRows = rows.slice().sort(function(a, b) {
+    return a.date < b.date ? -1 : a.date > b.date ? 1 : (a._n || 0) - (b._n || 0);
+  });
+  drawProfitChart();
+}
+function drawProfitChart() {
+  var box = document.getElementById('profit-chart');
+  var rows = chartRows, n = rows.length;
+  box.innerHTML = '';
+  if (!n) { box.innerHTML = '<div class="empty-msg">No tournaments match these filters</div>'; return; }
+
+  var W = box.clientWidth, H = W < 560 ? 240 : 300;
+  var L = 52, R = 12, T = 12, B = 28, pw = W - L - R, ph = H - T - B;
+  var run = [0], tot = 0;
+  rows.forEach(function(r) { tot = Math.round((tot + (r.profit || 0)) * 100) / 100; run.push(tot); });
+  var lo = Math.min(0, Math.min.apply(null, run)), hi = Math.max(0, Math.max.apply(null, run));
+  if (hi === lo) hi = lo + 100;
+  var ys = niceStep(hi - lo, 5);
+  lo = Math.floor(lo / ys) * ys; hi = Math.ceil(hi / ys) * ys;
+  var xs = Math.max(1, Math.round(niceStep(n, W < 560 ? 4 : 7)));
+  function X(i) { return L + pw * i / n; }
+  function Y(v) { return T + ph * (hi - v) / (hi - lo); }
+
+  var NS = 'http://www.w3.org/2000/svg', out = [];
+  out.push('<svg xmlns="' + NS + '" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">');
+  for (var v = lo; v <= hi + ys / 2; v += ys) {
+    var y = Y(v).toFixed(1);
+    out.push('<line class="pc-grid' + (Math.abs(v) < ys / 2 ? ' pc-zero' : '') + '" x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '"/>');
+    out.push('<text class="pc-axis" x="' + (L - 8) + '" y="' + y + '" dy="0.32em" text-anchor="end">' + (Math.abs(v) < ys / 2 ? SYM + '0' : shortMoney(v)) + '</text>');
+  }
+  for (var t = 0; t <= n; t += xs) {
+    if (t > 0 && X(n) - X(t) < 56) continue;  // too close to the end label
+    out.push('<text class="pc-axis" x="' + X(t).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + t.toLocaleString('en-US') + '</text>');
+  }
+  out.push('<text class="pc-axis" x="' + (W - R) + '" y="' + (H - 8) + '" text-anchor="end">' + n.toLocaleString('en-US') + '</text>');
+
+  var d = '', i;
+  for (i = 0; i <= n; i++) d += (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(run[i]).toFixed(1);
+  var y0 = Y(0).toFixed(1);
+  out.push('<path class="pc-fill" d="' + d + 'L' + X(n).toFixed(1) + ' ' + y0 + 'L' + X(0).toFixed(1) + ' ' + y0 + 'Z"/>');
+  out.push('<path class="pc-line" d="' + d + '"/>');
+  out.push('<circle class="pc-end" cx="' + X(n).toFixed(1) + '" cy="' + Y(run[n]).toFixed(1) + '" r="3.5"/>');
+  out.push('<line class="pc-cross" id="pc-cross" y1="' + T + '" y2="' + (T + ph) + '" style="display:none"/>');
+  out.push('<circle class="pc-dot" id="pc-dot" r="4" style="display:none"/>');
+  out.push('</svg><div class="pc-tip" id="pc-tip" hidden></div>');
+  box.innerHTML = out.join('');
+  box.dataset.w = W;
+
+  var cross = document.getElementById('pc-cross'), dot = document.getElementById('pc-dot'), tip = document.getElementById('pc-tip');
+  function show(e) {
+    var rect = box.getBoundingClientRect(), px = e.clientX - rect.left;
+    var k = Math.max(1, Math.min(n, Math.round((px - L) / pw * n)));
+    var r = rows[k - 1], cx = X(k), cy = Y(run[k]);
+    cross.setAttribute('x1', cx); cross.setAttribute('x2', cx); cross.style.display = '';
+    dot.setAttribute('cx', cx); dot.setAttribute('cy', cy); dot.style.display = '';
+    var p = r.profit || 0;
+    tip.innerHTML = '<div class="pc-tip-head">#' + k.toLocaleString('en-US') + ' &middot; ' + escH(r.date) + '</div>' +
+      '<div class="pc-tip-name">' + escH(r.name) + '</div>' +
+      '<div class="pc-tip-row"><span>This one</span><b class="' + (p > 0 ? 'positive' : p < 0 ? 'negative' : 'neutral') + '">' + signedMoney(p) + '</b></div>' +
+      '<div class="pc-tip-row"><span>Running</span><b class="' + (run[k] > 0 ? 'positive' : run[k] < 0 ? 'negative' : 'neutral') + '">' + signedMoney(run[k]) + '</b></div>';
+    tip.hidden = false;
+    var tw = tip.offsetWidth, th = tip.offsetHeight;
+    var tx = cx + 14 + tw > W ? cx - 14 - tw : cx + 14;
+    var ty = Math.max(0, Math.min(H - th, cy - th / 2));
+    tip.style.left = Math.max(0, tx) + 'px'; tip.style.top = ty + 'px';
+  }
+  function hide() { cross.style.display = 'none'; dot.style.display = 'none'; tip.hidden = true; }
+  box.onpointermove = show;
+  box.onpointerdown = show;
+  box.onpointerleave = hide;
+}
+(function() {
+  var t;
+  window.addEventListener('resize', function() {
+    clearTimeout(t);
+    t = setTimeout(function() {
+      var box = document.getElementById('profit-chart');
+      if (box && chartRows.length && +box.dataset.w !== box.clientWidth) drawProfitChart();
+    }, 150);
+  });
+})();
 
 // ── Top 5 / Bottom 5 ─────────────────────────────
 function renderTop5Bottom5(rows) {
