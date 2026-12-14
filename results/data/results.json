@@ -20474,10 +20474,10 @@
     "type": "Standard",
     "site": "PokerStars",
     "buyin": 100.0,
-    "rebuys": 2,
-    "totalInvested": 300.0,
+    "rebuys": 0,
+    "totalInvested": 100.0,
     "winnings": 301.0,
-    "profit": 1.0,
+    "profit": 201.0,
     "onlyBounty": false
   },
   {
