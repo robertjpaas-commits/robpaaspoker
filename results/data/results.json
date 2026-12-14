@@ -21170,10 +21170,10 @@
     "type": "Mystery",
     "site": "888poker",
     "buyin": 109.0,
-    "rebuys": 0,
-    "totalInvested": 109.0,
+    "rebuys": 1,
+    "totalInvested": 218.0,
     "winnings": 408.8,
-    "profit": 299.8,
+    "profit": 190.8,
     "onlyBounty": false
   },
   {
