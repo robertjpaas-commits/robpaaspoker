@@ -21226,14 +21226,26 @@
   },
   {
     "date": "2026-12-13",
-    "name": "$110 Chip Sunday Deepstack",
-    "type": "Standard",
+    "name": "$110 Chip Sunday Blame Canada Mystery Bounty",
+    "type": "Mystery",
     "site": "WPT Gold",
     "buyin": 110.0,
     "rebuys": 0,
     "totalInvested": 110.0,
     "winnings": 0.0,
     "profit": -110.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-13",
+    "name": "$110 Chip Sunday Deepstack",
+    "type": "Standard",
+    "site": "WPT Gold",
+    "buyin": 110.0,
+    "rebuys": 1,
+    "totalInvested": 220.0,
+    "winnings": 0.0,
+    "profit": -220.0,
     "onlyBounty": false
   },
   {
