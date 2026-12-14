@@ -21298,18 +21298,6 @@
   },
   {
     "date": "2026-12-13",
-    "name": "$22 6-Max Fast",
-    "type": "Standard",
-    "site": "PartyPoker",
-    "buyin": 22.0,
-    "rebuys": 0,
-    "totalInvested": 22.0,
-    "winnings": 15.0,
-    "profit": -7.0,
-    "onlyBounty": false
-  },
-  {
-    "date": "2026-12-13",
     "name": "$22 6-Max Mystery Bounty",
     "type": "Mystery",
     "site": "PartyPoker",
@@ -21318,6 +21306,18 @@
     "totalInvested": 22.0,
     "winnings": 0.0,
     "profit": -22.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-13",
+    "name": "$22 6-Max PKO Fast",
+    "type": "PKO",
+    "site": "PartyPoker",
+    "buyin": 22.0,
+    "rebuys": 0,
+    "totalInvested": 22.0,
+    "winnings": 15.0,
+    "profit": -7.0,
     "onlyBounty": false
   },
   {
