@@ -21086,10 +21086,10 @@
     "type": "Mystery",
     "site": "PartyPoker",
     "buyin": 30.0,
-    "rebuys": 2,
-    "totalInvested": 90.0,
+    "rebuys": 3,
+    "totalInvested": 120.0,
     "winnings": 0.0,
-    "profit": -90.0,
+    "profit": -120.0,
     "onlyBounty": false
   },
   {
