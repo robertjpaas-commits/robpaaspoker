@@ -76,6 +76,14 @@ body {
 .brand-name span {
   color: var(--gold);
 }
+/* the logo (2026-12-16): ROB PAAS POKER with the AA as two aces, an SVG sized by the font-size above */
+.brand-name .logo {
+  display: inline-block;
+  vertical-align: middle;
+  height: 1.05em;
+  width: auto;
+}
+
 
 .brand-rule {
   max-width: 420px;
