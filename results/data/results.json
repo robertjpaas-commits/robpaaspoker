@@ -12886,8 +12886,8 @@
   },
   {
     "date": "2026-11-10",
-    "name": "$50 Ontario Millions - Day 2",
-    "type": "Satellite",
+    "name": "$50 Ontario Millions - Day 1",
+    "type": "Standard",
     "site": "GGPoker",
     "buyin": 50.0,
     "rebuys": 1,
