@@ -4042,14 +4042,14 @@
   },
   {
     "date": "2026-07-30",
-    "name": "$50 Ontario Millions - Day 2",
+    "name": "$50 Ontario Millions - Day 1",
+    "type": "Standard",
     "site": "GGPoker",
-    "type": "Satellite",
-    "buyin": 50,
+    "buyin": 50.0,
     "rebuys": 0,
-    "totalInvested": 50,
-    "winnings": 0,
-    "profit": -50,
+    "totalInvested": 50.0,
+    "winnings": 0.0,
+    "profit": -50.0,
     "onlyBounty": false
   },
   {
@@ -4918,14 +4918,14 @@
   },
   {
     "date": "2026-08-06",
-    "name": "$50 Ontario Millions - Day 2",
+    "name": "$50 Ontario Millions - Day 1",
+    "type": "Standard",
     "site": "GGPoker",
-    "type": "Satellite",
-    "buyin": 50,
+    "buyin": 50.0,
     "rebuys": 1,
-    "totalInvested": 100,
-    "winnings": 0,
-    "profit": -100,
+    "totalInvested": 100.0,
+    "winnings": 0.0,
+    "profit": -100.0,
     "onlyBounty": false
   },
   {
