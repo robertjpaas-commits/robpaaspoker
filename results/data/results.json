@@ -21826,6 +21826,18 @@
   },
   {
     "date": "2026-12-27",
+    "name": "$10 Mini Sunday Hundred Stack",
+    "type": "Standard",
+    "site": "GGPoker",
+    "buyin": 10.0,
+    "rebuys": 0,
+    "totalInvested": 10.0,
+    "winnings": 0.0,
+    "profit": -10.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-27",
     "name": "$10 Sat to $100 Sunday Dynasty",
     "type": "Satellite",
     "site": "PokerStars",
@@ -21910,6 +21922,18 @@
   },
   {
     "date": "2026-12-27",
+    "name": "$16.5 Sat to $109 Sunday Mystery Bounty Main Event",
+    "type": "Satellite",
+    "site": "888poker",
+    "buyin": 16.5,
+    "rebuys": 0,
+    "totalInvested": 16.5,
+    "winnings": 0.0,
+    "profit": -16.5,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-27",
     "name": "$21 Bounty Hunters Sunday Big Game",
     "type": "PKO",
     "site": "GGPoker",
@@ -21930,6 +21954,18 @@
     "totalInvested": 22.0,
     "winnings": 0.0,
     "profit": -22.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-27",
+    "name": "$30 7-Max Prog Early Mystery",
+    "type": "Mystery",
+    "site": "PartyPoker",
+    "buyin": 30.0,
+    "rebuys": 0,
+    "totalInvested": 30.0,
+    "winnings": 0.0,
+    "profit": -30.0,
     "onlyBounty": false
   },
   {
@@ -21997,6 +22033,18 @@
     "name": "$55 Chip Sunday Vanilla",
     "type": "Standard",
     "site": "WPT Gold",
+    "buyin": 55.0,
+    "rebuys": 0,
+    "totalInvested": 55.0,
+    "winnings": 0.0,
+    "profit": -55.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-27",
+    "name": "$55 Sat to $525 Sunday High Roller",
+    "type": "Satellite",
+    "site": "888poker",
     "buyin": 55.0,
     "rebuys": 0,
     "totalInvested": 55.0,
