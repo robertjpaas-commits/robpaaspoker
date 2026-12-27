@@ -21850,6 +21850,18 @@
   },
   {
     "date": "2026-12-27",
+    "name": "$110 Chip Freezeout",
+    "type": "Standard",
+    "site": "WPT Gold",
+    "buyin": 110.0,
+    "rebuys": 0,
+    "totalInvested": 110.0,
+    "winnings": 0.0,
+    "profit": -110.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-27",
     "name": "$15 Sunday Turbo",
     "type": "Standard",
     "site": "GGPoker",
@@ -21874,14 +21886,50 @@
   },
   {
     "date": "2026-12-27",
+    "name": "$33 7-Max",
+    "type": "Standard",
+    "site": "PartyPoker",
+    "buyin": 22.0,
+    "rebuys": 0,
+    "totalInvested": 22.0,
+    "winnings": 0.0,
+    "profit": -22.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-27",
     "name": "$50 Sat to $500 Sunday Storm",
     "type": "Satellite",
+    "site": "PokerStars",
+    "buyin": 50.0,
+    "rebuys": 1,
+    "totalInvested": 100.0,
+    "winnings": 0.0,
+    "profit": -100.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-27",
+    "name": "$50 Sunday Mystery",
+    "type": "Mystery",
     "site": "PokerStars",
     "buyin": 50.0,
     "rebuys": 0,
     "totalInvested": 50.0,
     "winnings": 0.0,
     "profit": -50.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-27",
+    "name": "$55 Chip Sunday Vanilla",
+    "type": "Standard",
+    "site": "WPT Gold",
+    "buyin": 55.0,
+    "rebuys": 0,
+    "totalInvested": 55.0,
+    "winnings": 0.0,
+    "profit": -55.0,
     "onlyBounty": false
   },
   {
@@ -21894,6 +21942,18 @@
     "totalInvested": 11.0,
     "winnings": 0.0,
     "profit": -11.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-27",
+    "name": "Free 1M Day 1",
+    "type": "Standard",
+    "site": "WPT Gold",
+    "buyin": 0.0,
+    "rebuys": 0,
+    "totalInvested": 0.0,
+    "winnings": 0.0,
+    "profit": 0.0,
     "onlyBounty": false
   }
 ]
