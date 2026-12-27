@@ -21850,6 +21850,18 @@
   },
   {
     "date": "2026-12-27",
+    "name": "$10 Sat to $100 Sunday Dynasty",
+    "type": "Satellite",
+    "site": "PokerStars",
+    "buyin": 10.0,
+    "rebuys": 0,
+    "totalInvested": 10.0,
+    "winnings": 0.0,
+    "profit": -10.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-27",
     "name": "$100 Sat to $9,500 WSOP SC Punta Cana PKG",
     "type": "Satellite",
     "site": "GGPoker",
@@ -21946,6 +21958,18 @@
   },
   {
     "date": "2026-12-27",
+    "name": "$16.50 Sat to $109 Sunday PKO Rumble",
+    "type": "Satellite",
+    "site": "888poker",
+    "buyin": 16.5,
+    "rebuys": 0,
+    "totalInvested": 16.5,
+    "winnings": 0.0,
+    "profit": -16.5,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-27",
     "name": "$21 Bounty Hunters Sunday Big Game",
     "type": "PKO",
     "site": "GGPoker",
@@ -21966,6 +21990,18 @@
     "totalInvested": 22.0,
     "winnings": 0.0,
     "profit": -22.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-27",
+    "name": "$25 Sunday Winter CLASSIC 9-Max",
+    "type": "Standard",
+    "site": "GGPoker",
+    "buyin": 25.0,
+    "rebuys": 0,
+    "totalInvested": 25.0,
+    "winnings": 0.0,
+    "profit": -25.0,
     "onlyBounty": false
   },
   {
