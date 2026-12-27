@@ -21850,6 +21850,18 @@
   },
   {
     "date": "2026-12-27",
+    "name": "$11 Chip Super Snowy Sunday Sin-cinnati",
+    "type": "Standard",
+    "site": "WPT Gold",
+    "buyin": 11.0,
+    "rebuys": 0,
+    "totalInvested": 11.0,
+    "winnings": 0.0,
+    "profit": -11.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-27",
     "name": "$110 Chip Freezeout",
     "type": "Standard",
     "site": "WPT Gold",
@@ -21874,6 +21886,30 @@
   },
   {
     "date": "2026-12-27",
+    "name": "$150 GGMasters",
+    "type": "Standard",
+    "site": "GGPoker",
+    "buyin": 150.0,
+    "rebuys": 0,
+    "totalInvested": 150.0,
+    "winnings": 0.0,
+    "profit": -150.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-27",
+    "name": "$21 Bounty Hunters Sunday Big Game",
+    "type": "PKO",
+    "site": "GGPoker",
+    "buyin": 21.0,
+    "rebuys": 0,
+    "totalInvested": 21.0,
+    "winnings": 0.0,
+    "profit": -21.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-27",
     "name": "$22 Sat to $218 Chip WPT Championship",
     "type": "Satellite",
     "site": "WPT Gold",
@@ -21882,6 +21918,18 @@
     "totalInvested": 22.0,
     "winnings": 0.0,
     "profit": -22.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-27",
+    "name": "$30 Afternoon Mystery",
+    "type": "Mystery",
+    "site": "PokerStars",
+    "buyin": 30.0,
+    "rebuys": 0,
+    "totalInvested": 30.0,
+    "winnings": 0.0,
+    "profit": -30.0,
     "onlyBounty": false
   },
   {
