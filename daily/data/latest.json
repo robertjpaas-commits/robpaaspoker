@@ -1,17 +1,17 @@
 {
-  "generated_at": "2026-12-27T17:05:23",
+  "generated_at": "2026-12-27T17:05:40",
   "session": {
     "date": "2026-12-27",
     "pretty": "Sunday, December 27",
     "url": "daily/2026-12-27.html",
-    "total": 4999.99,
-    "cad": 4999.99,
+    "total": -0.01,
+    "cad": -0.01,
     "usd": 0,
     "hours": 12.0,
     "sites": [
       {
         "name": "888poker",
-        "value": 4999.99,
+        "value": -0.01,
         "cur": "CAD"
       }
     ],
