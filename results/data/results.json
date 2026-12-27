@@ -21898,6 +21898,18 @@
   },
   {
     "date": "2026-12-27",
+    "name": "$15 Sat to $150 GGMasters",
+    "type": "Satellite",
+    "site": "GGPoker",
+    "buyin": 15.0,
+    "rebuys": 0,
+    "totalInvested": 15.0,
+    "winnings": 0.0,
+    "profit": -15.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-27",
     "name": "$15 Sunday Turbo",
     "type": "Standard",
     "site": "GGPoker",
