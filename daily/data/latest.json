@@ -1,38 +1,23 @@
 {
-  "generated_at": "2026-12-27T17:03:31",
+  "generated_at": "2026-12-27T17:05:13",
   "session": {
     "date": "2026-12-27",
     "pretty": "Sunday, December 27",
     "url": "daily/2026-12-27.html",
-    "total": -1159.78,
-    "cad": 967.43,
+    "total": 2872.78,
+    "cad": 4999.99,
     "usd": -1575.71,
     "hours": 12.0,
     "sites": [
       {
+        "name": "888poker",
+        "value": 4999.99,
+        "cur": "CAD"
+      },
+      {
         "name": "WPT Gold",
         "value": -1575.71,
         "cur": "USD"
-      },
-      {
-        "name": "PartyPoker",
-        "value": 1418.53,
-        "cur": "CAD"
-      },
-      {
-        "name": "GGPoker",
-        "value": -554.0,
-        "cur": "CAD"
-      },
-      {
-        "name": "888poker",
-        "value": 307.38,
-        "cur": "CAD"
-      },
-      {
-        "name": "PokerStars",
-        "value": -204.48,
-        "cur": "CAD"
       }
     ],
     "photos": [],
