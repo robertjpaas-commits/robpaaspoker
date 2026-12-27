@@ -21826,6 +21826,18 @@
   },
   {
     "date": "2026-12-27",
+    "name": "$10 Big",
+    "type": "Standard",
+    "site": "PokerStars",
+    "buyin": 10.0,
+    "rebuys": 0,
+    "totalInvested": 10.0,
+    "winnings": 0.0,
+    "profit": -10.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-27",
     "name": "$10 Mini Sunday Hundred Stack",
     "type": "Standard",
     "site": "GGPoker",
@@ -22036,8 +22048,8 @@
     "buyin": 22.0,
     "rebuys": 0,
     "totalInvested": 22.0,
-    "winnings": 0.0,
-    "profit": -22.0,
+    "winnings": 88.0,
+    "profit": 66.0,
     "onlyBounty": false
   },
   {
