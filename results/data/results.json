@@ -22318,6 +22318,18 @@
   },
   {
     "date": "2026-12-27",
+    "name": "$55 Chip 6-Max Bounty",
+    "type": "Bounty",
+    "site": "WPT Gold",
+    "buyin": 55.0,
+    "rebuys": 0,
+    "totalInvested": 55.0,
+    "winnings": 0.0,
+    "profit": -55.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-27",
     "name": "$55 Chip Sunday Mystery Bounty",
     "type": "Mystery",
     "site": "WPT Gold",
