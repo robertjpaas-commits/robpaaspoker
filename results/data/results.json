@@ -21950,10 +21950,10 @@
     "type": "PKO",
     "site": "888poker",
     "buyin": 109.0,
-    "rebuys": 2,
-    "totalInvested": 327.0,
+    "rebuys": 3,
+    "totalInvested": 436.0,
     "winnings": 0.0,
-    "profit": -327.0,
+    "profit": -436.0,
     "onlyBounty": false
   },
   {
@@ -22108,8 +22108,8 @@
     "buyin": 22.0,
     "rebuys": 0,
     "totalInvested": 22.0,
-    "winnings": 0.0,
-    "profit": -22.0,
+    "winnings": 51.29,
+    "profit": 29.29,
     "onlyBounty": false
   },
   {
@@ -22122,6 +22122,18 @@
     "totalInvested": 22.0,
     "winnings": 0.0,
     "profit": -22.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-27",
+    "name": "$22 Mystery Bounty",
+    "type": "Mystery",
+    "site": "888poker",
+    "buyin": 22.0,
+    "rebuys": 1,
+    "totalInvested": 44.0,
+    "winnings": 0.0,
+    "profit": -44.0,
     "onlyBounty": false
   },
   {
@@ -22274,10 +22286,10 @@
     "type": "PKO",
     "site": "GGPoker",
     "buyin": 52.5,
-    "rebuys": 0,
-    "totalInvested": 52.5,
+    "rebuys": 1,
+    "totalInvested": 105.0,
     "winnings": 0.0,
-    "profit": -52.5,
+    "profit": -105.0,
     "onlyBounty": false
   },
   {
