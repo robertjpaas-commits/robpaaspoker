@@ -22234,14 +22234,26 @@
   },
   {
     "date": "2026-12-27",
-    "name": "$33 The Super Early Mystery",
+    "name": "$33 Chip Daily Mystery Bounty",
     "type": "Mystery",
-    "site": "PartyPoker",
+    "site": "WPT Gold",
     "buyin": 33.0,
     "rebuys": 1,
     "totalInvested": 66.0,
     "winnings": 0.0,
     "profit": -66.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-27",
+    "name": "$33 The Super Early Mystery",
+    "type": "Mystery",
+    "site": "PartyPoker",
+    "buyin": 33.0,
+    "rebuys": 2,
+    "totalInvested": 99.0,
+    "winnings": 0.0,
+    "profit": -99.0,
     "onlyBounty": false
   },
   {
@@ -22330,6 +22342,18 @@
   },
   {
     "date": "2026-12-27",
+    "name": "$55 Mystery Bounty",
+    "type": "Mystery",
+    "site": "888poker",
+    "buyin": 55.0,
+    "rebuys": 1,
+    "totalInvested": 110.0,
+    "winnings": 0.0,
+    "profit": -110.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-27",
     "name": "$55 Sat to $525 Sunday High Roller",
     "type": "Satellite",
     "site": "888poker",
@@ -22368,6 +22392,18 @@
     "date": "2026-12-27",
     "name": "$55 Sunday Mystery",
     "type": "Mystery",
+    "site": "PartyPoker",
+    "buyin": 55.0,
+    "rebuys": 0,
+    "totalInvested": 55.0,
+    "winnings": 0.0,
+    "profit": -55.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-27",
+    "name": "$55 The Sunday Fast PKO",
+    "type": "PKO",
     "site": "PartyPoker",
     "buyin": 55.0,
     "rebuys": 0,
