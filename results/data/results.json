@@ -22150,6 +22150,18 @@
   },
   {
     "date": "2026-12-27",
+    "name": "$22 Super Sunday Turbo Prog MB",
+    "type": "Standard",
+    "site": "PartyPoker",
+    "buyin": 22.0,
+    "rebuys": 1,
+    "totalInvested": 44.0,
+    "winnings": 0.0,
+    "profit": -44.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-27",
     "name": "$25 Sunday Winter CLASSIC 9-Max",
     "type": "Standard",
     "site": "GGPoker",
@@ -22252,8 +22264,8 @@
     "buyin": 33.0,
     "rebuys": 1,
     "totalInvested": 66.0,
-    "winnings": 0.0,
-    "profit": -66.0,
+    "winnings": 197.12,
+    "profit": 131.12,
     "onlyBounty": false
   },
   {
