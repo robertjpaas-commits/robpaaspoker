@@ -1,19 +1,14 @@
 {
-  "generated_at": "2026-12-28T02:45:34",
+  "generated_at": "2026-12-28T02:45:57",
   "session": {
     "date": "2026-12-27",
     "pretty": "Sunday, December 27",
     "url": "daily/2026-12-27.html",
-    "total": -811.89,
-    "cad": -957.76,
+    "total": 2188.11,
+    "cad": 2042.24,
     "usd": 108.05,
     "hours": 9.75,
     "sites": [
-      {
-        "name": "PartyPoker",
-        "value": -2574.34,
-        "cur": "CAD"
-      },
       {
         "name": "PokerStars",
         "value": 2188.2,
@@ -27,6 +22,11 @@
       {
         "name": "GGPoker",
         "value": 1005.41,
+        "cur": "CAD"
+      },
+      {
+        "name": "PartyPoker",
+        "value": 425.66,
         "cur": "CAD"
       },
       {
