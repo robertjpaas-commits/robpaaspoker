@@ -22358,10 +22358,10 @@
     "type": "Mystery",
     "site": "888poker",
     "buyin": 55.0,
-    "rebuys": 1,
-    "totalInvested": 110.0,
+    "rebuys": 2,
+    "totalInvested": 165.0,
     "winnings": 0.0,
-    "profit": -110.0,
+    "profit": -165.0,
     "onlyBounty": false
   },
   {
@@ -22422,6 +22422,18 @@
     "totalInvested": 55.0,
     "winnings": 0.0,
     "profit": -55.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-27",
+    "name": "$77 Sunday Snowy SEVENS Turbo",
+    "type": "Standard",
+    "site": "GGPoker",
+    "buyin": 77.0,
+    "rebuys": 0,
+    "totalInvested": 77.0,
+    "winnings": 0.0,
+    "profit": -77.0,
     "onlyBounty": false
   },
   {
