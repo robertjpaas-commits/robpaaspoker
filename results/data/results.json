@@ -22096,8 +22096,8 @@
     "buyin": 30.0,
     "rebuys": 0,
     "totalInvested": 30.0,
-    "winnings": 0.0,
-    "profit": -30.0,
+    "winnings": 187.13,
+    "profit": 157.13,
     "onlyBounty": false
   },
   {
@@ -22158,6 +22158,18 @@
     "totalInvested": 50.0,
     "winnings": 0.0,
     "profit": -50.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-27",
+    "name": "$55 Chip Sunday Mystery Bounty",
+    "type": "Mystery",
+    "site": "WPT Gold",
+    "buyin": 55.0,
+    "rebuys": 0,
+    "totalInvested": 55.0,
+    "winnings": 0.0,
+    "profit": -55.0,
     "onlyBounty": false
   },
   {
