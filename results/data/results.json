@@ -22120,8 +22120,8 @@
     "buyin": 21.0,
     "rebuys": 1,
     "totalInvested": 42.0,
-    "winnings": 0.0,
-    "profit": -42.0,
+    "winnings": 5.0,
+    "profit": -37.0,
     "onlyBounty": false
   },
   {
@@ -22322,10 +22322,10 @@
     "type": "Standard",
     "site": "GGPoker",
     "buyin": 50.0,
-    "rebuys": 0,
-    "totalInvested": 50.0,
+    "rebuys": 1,
+    "totalInvested": 100.0,
     "winnings": 0.0,
-    "profit": -50.0,
+    "profit": -100.0,
     "onlyBounty": false
   },
   {
@@ -22382,10 +22382,10 @@
     "type": "PKO",
     "site": "GGPoker",
     "buyin": 52.5,
-    "rebuys": 1,
-    "totalInvested": 105.0,
+    "rebuys": 2,
+    "totalInvested": 157.5,
     "winnings": 50.0,
-    "profit": -55.0,
+    "profit": -107.5,
     "onlyBounty": true
   },
   {
