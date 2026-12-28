@@ -6,8 +6,8 @@ Figures as of December 28, 2026, updated automatically after each session:
 
 - 2026 profit: +$144,933 toward a $100,000 goal (Canadian dollars, US-dollar rooms counted at 1.35), $46K ahead of pace
 - 162 days and 1,432.3 hours played, +$101 per hour
-- Tournaments logged in Canadian-dollar rooms: 1331, net +$26,639, ROI +19.5%, in the money 18.8% of buy-ins
-- Tournaments logged in US-dollar rooms: 526, net +US$54,272, ROI +104.6%, in the money 17.4% of buy-ins
+- Tournaments logged in Canadian-dollar rooms: 1333, net +$26,505, ROI +19.4%, in the money 18.8% of buy-ins
+- Tournaments logged in US-dollar rooms: 527, net +US$54,162, ROI +104.2%, in the money 17.3% of buy-ins
 
 ## Pages
 
