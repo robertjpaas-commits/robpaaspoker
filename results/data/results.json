@@ -22066,6 +22066,18 @@
   },
   {
     "date": "2026-12-27",
+    "name": "$265 The Sunday Party",
+    "type": "Standard",
+    "site": "PartyPoker",
+    "buyin": 265.0,
+    "rebuys": 0,
+    "totalInvested": 265.0,
+    "winnings": 0.0,
+    "profit": -265.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-27",
     "name": "$30 7-Max Prog Early Mystery",
     "type": "Mystery",
     "site": "PartyPoker",
@@ -22165,6 +22177,18 @@
     "name": "$55 Sunday Deepstack",
     "type": "Standard",
     "site": "888poker",
+    "buyin": 55.0,
+    "rebuys": 1,
+    "totalInvested": 110.0,
+    "winnings": 0.0,
+    "profit": -110.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-27",
+    "name": "$55 Sunday Mystery",
+    "type": "Mystery",
+    "site": "PartyPoker",
     "buyin": 55.0,
     "rebuys": 0,
     "totalInvested": 55.0,
