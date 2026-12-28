@@ -22234,6 +22234,18 @@
   },
   {
     "date": "2026-12-27",
+    "name": "$33 The Super Early Mystery",
+    "type": "Mystery",
+    "site": "PartyPoker",
+    "buyin": 33.0,
+    "rebuys": 1,
+    "totalInvested": 66.0,
+    "winnings": 0.0,
+    "profit": -66.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-27",
     "name": "$50 #15: Sunday Fifty Stack Winter Edition",
     "type": "Standard",
     "site": "GGPoker",
