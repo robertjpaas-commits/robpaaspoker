@@ -22102,6 +22102,18 @@
   },
   {
     "date": "2026-12-27",
+    "name": "$215 Sunday Big Shot",
+    "type": "Standard",
+    "site": "888poker",
+    "buyin": 215.0,
+    "rebuys": 0,
+    "totalInvested": 215.0,
+    "winnings": 0.0,
+    "profit": -215.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2026-12-27",
     "name": "$22 6-Max Mystery Bounty",
     "type": "Mystery",
     "site": "PartyPoker",
