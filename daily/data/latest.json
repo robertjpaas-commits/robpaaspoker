@@ -1,22 +1,22 @@
 {
-  "generated_at": "2026-12-28T02:45:22",
+  "generated_at": "2026-12-28T02:45:34",
   "session": {
     "date": "2026-12-27",
     "pretty": "Sunday, December 27",
     "url": "daily/2026-12-27.html",
-    "total": -10993.89,
-    "cad": -11139.76,
+    "total": -811.89,
+    "cad": -957.76,
     "usd": 108.05,
     "hours": 9.75,
     "sites": [
       {
-        "name": "PokerStars",
-        "value": -7993.8,
+        "name": "PartyPoker",
+        "value": -2574.34,
         "cur": "CAD"
       },
       {
-        "name": "PartyPoker",
-        "value": -2574.34,
+        "name": "PokerStars",
+        "value": 2188.2,
         "cur": "CAD"
       },
       {
