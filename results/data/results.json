@@ -22552,8 +22552,8 @@
     "buyin": 0.0,
     "rebuys": 1,
     "totalInvested": 0.0,
-    "winnings": 0.0,
-    "profit": 0.0,
+    "winnings": 10.0,
+    "profit": 10.0,
     "onlyBounty": false
   },
   {
