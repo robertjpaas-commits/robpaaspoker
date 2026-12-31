@@ -10,7 +10,7 @@ const MONTH_NAMES = [
 
 // This script runs two pages: 2026's Road to $100K (here) and 2027's Life Roll
 // (../liferoll/, whose <body data-src> names its file). A file with a `roll`
-// block is a roll: its "All sites" view is the money after expenses, from
+// block is a roll: its "All sites" view is the bankroll, from
 // roll.from up to the goal. Everything else, and every single site, is profit.
 let DATA = null;
 let currentSite = "ALL";
@@ -178,7 +178,7 @@ function renderHero({ animate = false } = {}) {
   const rollView = isRoll();
   if (DATA.roll) renderRollRow(rollView);
   document.getElementById("hero-label").textContent = rollView
-    ? `${DATA.roll.name} · ${shortK(DATA.roll.from)} to ${shortK(DATA.goal)} after expenses`
+    ? `${DATA.roll.name} · ${shortK(DATA.roll.from)} to ${shortK(DATA.goal)}`
     : `${isAll ? "All sites" : DATA.site_names[currentSite] || currentSite} · ${DATA.year} profit`;
 
   const heroEl = document.getElementById("hero-total");
@@ -251,9 +251,8 @@ function renderHero({ animate = false } = {}) {
     hours.toLocaleString("en-US", { maximumFractionDigits: 1 });
 }
 
-// The sum behind the roll, over the usual tiles: poker, less expenses, plus any
-// other money in, and how that sits against a straight line to the goal. Hidden on
-// a single site, which has no expenses of its own.
+// Over the usual tiles: the year's profit, and how the roll sits against a straight
+// line to the goal. Hidden on a single site.
 function renderRollRow(show) {
   const row = document.getElementById("roll-row");
   row.hidden = !show;
@@ -262,10 +261,8 @@ function renderRollRow(show) {
   const poker = days.reduce((sum, d) => sum + d.total, 0);
   const sign = (v) => (v > 0.5 ? "positive" : v < -0.5 ? "negative" : "");
   const tiles = [
-    ["Poker", fmtMoney(poker, { signed: poker > 0.5 }), sign(poker)],
-    ["Expenses", fmtMoney(-roll.spent || 0), ""],
+    ["Profit", fmtMoney(poker, { signed: poker > 0.5 }), sign(poker)],
   ];
-  if (roll.earned > 0.5) tiles.push(["Other income", fmtMoney(roll.earned, { signed: true }), "positive"]);
   if (roll.series.length) {
     const start = Date.UTC(year, 0, 1);
     const yearDays = Math.round((Date.UTC(year, 11, 31) - start) / 86400000) + 1;
