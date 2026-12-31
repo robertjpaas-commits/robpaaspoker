@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T16:48:09",
+  "generated_at": "2026-12-31T17:34:19",
   "year": 2027,
   "goal": 150000,
   "goal_rate": 1.35,
@@ -39,7 +39,7 @@
   "roll": {
     "name": "Life Roll",
     "from": 50000,
-    "now": 50008.65,
+    "now": 49999.65,
     "series": []
   },
   "days": []
