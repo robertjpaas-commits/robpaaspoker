@@ -10,7 +10,7 @@ const MONTH_NAMES = [
 
 // This script runs two pages: 2026's Road to $100K (here) and 2027's Life Roll
 // (../liferoll/, whose <body data-src> names its file). A file with a `roll`
-// block is a roll: its "All sites" view is the bankroll, from
+// block is a roll: its "All sites" view is the bankroll less expenses, from
 // roll.from up to the goal. Everything else, and every single site, is profit.
 let DATA = null;
 let currentSite = "ALL";
@@ -178,7 +178,7 @@ function renderHero({ animate = false } = {}) {
   const rollView = isRoll();
   if (DATA.roll) renderRollRow(rollView);
   document.getElementById("hero-label").textContent = rollView
-    ? `${DATA.roll.name} · ${shortK(DATA.roll.from)} to ${shortK(DATA.goal)}`
+    ? `${DATA.roll.name} · ${shortK(DATA.roll.from)} to ${shortK(DATA.goal)} after expenses`
     : `${isAll ? "All sites" : DATA.site_names[currentSite] || currentSite} · ${DATA.year} profit`;
 
   const heroEl = document.getElementById("hero-total");
