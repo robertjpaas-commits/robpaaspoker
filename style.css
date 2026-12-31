@@ -571,7 +571,9 @@ section + section {
   text-decoration: none;
 }
 
-.hero-link:hover { color: var(--gold-light); text-decoration: underline; }
+.hero-links { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 24px; }
+.hero-links .hero-link-past { color: var(--ink-subtle); }
+.hero-link:hover, .hero-links .hero-link-past:hover { color: var(--gold-light); text-decoration: underline; }
 
 /* ---------- last session ---------- */
 

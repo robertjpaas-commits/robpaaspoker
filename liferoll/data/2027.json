@@ -1,0 +1,48 @@
+{
+  "generated_at": "2026-12-31T14:00:10",
+  "year": 2027,
+  "goal": 150000,
+  "goal_rate": 1.35,
+  "sites": [
+    "GG",
+    "PS",
+    "PP",
+    "888",
+    "Coin",
+    "WPT",
+    "ACR",
+    "Live",
+    "LiveUSD"
+  ],
+  "site_names": {
+    "GG": "GGPoker",
+    "PS": "PokerStars",
+    "PP": "PartyPoker",
+    "888": "888poker",
+    "Coin": "CoinPoker",
+    "WPT": "WPT Gold",
+    "ACR": "ACR",
+    "Live": "Live",
+    "LiveUSD": "Live (USD)"
+  },
+  "currency": {
+    "GG": "CAD",
+    "PS": "CAD",
+    "PP": "CAD",
+    "888": "CAD",
+    "Coin": "USD",
+    "WPT": "USD",
+    "ACR": "USD",
+    "Live": "CAD",
+    "LiveUSD": "USD"
+  },
+  "roll": {
+    "name": "Life Roll",
+    "from": 50000,
+    "now": 50000,
+    "spent": 0.0,
+    "earned": 0.0,
+    "series": []
+  },
+  "days": []
+}

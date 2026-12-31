@@ -8,6 +8,10 @@ const MONTH_NAMES = [
   "July", "August", "September", "October", "November", "December",
 ];
 
+// This script runs two pages: 2026's Road to $100K (here) and 2027's Life Roll
+// (../liferoll/, whose <body data-src> names its file). A file with a `roll`
+// block is a roll: its "All sites" view is the money after expenses, from
+// roll.from up to the goal. Everything else, and every single site, is profit.
 let DATA = null;
 let currentSite = "ALL";
 let currentMode = "cumulative";
@@ -35,6 +39,9 @@ function fmtMoney(value, { signed = false, compact = false, cur = curOf(currentS
   }
   return `${sign}${cur === "USD" ? "US$" : "$"}${body}`;
 }
+
+const isRoll = () => Boolean(DATA.roll) && currentSite === "ALL";
+const shortK = (v) => "$" + v / 1000 + "K";
 
 function dayValue(day) {
   return currentSite === "ALL" ? day.total : day.sites[currentSite] || 0;
@@ -90,6 +97,7 @@ function fullYearLabels(year) {
 // step and then adds one more step of headroom, so the line always has room above it.
 // Not used for All Sites — that axis is pinned to the $100K goal on purpose.
 function paddedAxis(values) {
+  if (!values.length) return { min: 0, max: 1000 };   // January, before the first session
   const lo = Math.min(0, ...values);
   const hi = Math.max(0, ...values);
   const span = (hi - lo) || 1;
@@ -167,12 +175,24 @@ function renderHero({ animate = false } = {}) {
 
   // One figure, no "USD at 1.35" and no CAD / USD split under it (2026-11-19,
   // by request: that detail is for the day pages).
-  document.getElementById("hero-label").textContent =
-    `${isAll ? "All sites" : DATA.site_names[currentSite] || currentSite} · ${DATA.year} profit`;
+  const rollView = isRoll();
+  if (DATA.roll) renderRollRow(rollView);
+  document.getElementById("hero-label").textContent = rollView
+    ? `${DATA.roll.name} · ${shortK(DATA.roll.from)} to ${shortK(DATA.goal)} after expenses`
+    : `${isAll ? "All sites" : DATA.site_names[currentSite] || currentSite} · ${DATA.year} profit`;
 
   const heroEl = document.getElementById("hero-total");
-  heroEl.className = "hero-figure " + (total >= 0 ? "positive" : "negative");
-  if (animate) {
+  heroEl.className = "hero-figure " + (rollView ? "" : total >= 0 ? "positive" : "negative");
+  if (rollView) {
+    const { from, now } = DATA.roll;
+    const show = (up) => fmtMoney(from + up);
+    if (animate) {
+      animateCountUp(heroEl, now - from, 3200, show);
+    } else {
+      cancelCountUp();
+      heroEl.textContent = show(now - from);
+    }
+  } else if (animate) {
     animateCountUp(heroEl, total, 3200, (v) => fmtMoney(v, { signed: true }));
   } else {
     cancelCountUp();
@@ -209,8 +229,8 @@ function renderHero({ animate = false } = {}) {
 
   const avg = activeDays.length ? activeTotal / activeDays.length : 0;
   const avgEl = document.getElementById("stat-avg");
-  avgEl.textContent = fmtMoney(avg, { signed: true });
-  avgEl.className = "stat-value " + (avg >= 0 ? "positive" : "negative");
+  avgEl.textContent = activeDays.length ? fmtMoney(avg, { signed: true }) : "—";
+  avgEl.className = "stat-value " + (!activeDays.length ? "" : avg >= 0 ? "positive" : "negative");
 
   const bestEl = document.getElementById("stat-best");
   if (activeDays.length) {
@@ -226,9 +246,38 @@ function renderHero({ animate = false } = {}) {
   const hourlyRate = hours > 0 ? total / hours : null;
   const hourlyEl = document.getElementById("stat-hourly");
   hourlyEl.textContent = hourlyRate === null ? "—" : fmtMoney(hourlyRate, { signed: true }) + "/hr";
-  hourlyEl.className = "stat-value " + (hourlyRate !== null && hourlyRate < 0 ? "negative" : "positive");
+  hourlyEl.className = "stat-value " + (hourlyRate === null ? "" : hourlyRate < 0 ? "negative" : "positive");
   document.getElementById("stat-hours").textContent =
     hours.toLocaleString("en-US", { maximumFractionDigits: 1 });
+}
+
+// The sum behind the roll, over the usual tiles: poker, less expenses, plus any
+// other money in, and how that sits against a straight line to the goal. Hidden on
+// a single site, which has no expenses of its own.
+function renderRollRow(show) {
+  const row = document.getElementById("roll-row");
+  row.hidden = !show;
+  if (!show) return;
+  const { roll, goal, year, days } = DATA;
+  const poker = days.reduce((sum, d) => sum + d.total, 0);
+  const sign = (v) => (v > 0.5 ? "positive" : v < -0.5 ? "negative" : "");
+  const tiles = [
+    ["Poker", fmtMoney(poker, { signed: poker > 0.5 }), sign(poker)],
+    ["Expenses", fmtMoney(-roll.spent || 0), ""],
+  ];
+  if (roll.earned > 0.5) tiles.push(["Other income", fmtMoney(roll.earned, { signed: true }), "positive"]);
+  if (roll.series.length) {
+    const start = Date.UTC(year, 0, 1);
+    const yearDays = Math.round((Date.UTC(year, 11, 31) - start) / 86400000) + 1;
+    const day = Math.round((Date.parse(roll.series.at(-1)[0] + "T00:00:00Z") - start) / 86400000) + 1;
+    const ahead = roll.now - (roll.from + (goal - roll.from) * (day / yearDays));
+    tiles.push([ahead >= 0 ? "Ahead of pace" : "Behind pace", fmtMoney(Math.abs(ahead)), ahead >= 0 ? "positive" : "negative"]);
+    tiles.push(["Day", `${day} / ${yearDays}`, ""]);
+  } else {
+    tiles.push(["Starts", "January 1", ""]);
+  }
+  row.innerHTML = tiles.map(([label, value, cls]) =>
+    `<div class="stat"><div class="stat-label">${label}</div><div class="stat-value ${cls}">${value}</div></div>`).join("");
 }
 
 /* ---------------- site filter ---------------- */
@@ -416,6 +465,23 @@ const goalLinePlugin = {
   },
 };
 
+// The roll's even pace: from its start on Jan 1 to the goal on Dec 31. The home
+// page's curve has the same line.
+const paceLinePlugin = {
+  id: "paceLine",
+  beforeDatasetsDraw({ ctx, chartArea, scales }) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.setLineDash([3, 5]);
+    ctx.strokeStyle = "#4a4a44";
+    ctx.lineWidth = 1;
+    ctx.moveTo(chartArea.left, scales.y.getPixelForValue(DATA.roll.from));
+    ctx.lineTo(chartArea.right, scales.y.getPixelForValue(DATA.goal));
+    ctx.stroke();
+    ctx.restore();
+  },
+};
+
 // Draws a gold spade at the last real (non-null) point of the cumulative line —
 // a little flourish marking "you are here". No-op for the daily bar chart.
 //
@@ -511,8 +577,16 @@ function renderChart() {
     // Real tracked days accumulate; untracked gap days within the tracked range
     // carry the running total flat (nothing happened); days beyond the last
     // recorded date are null so the line simply stops there.
-    let running = 0;
+    const rollView = isRoll();
+    let running = rollView ? DATA.roll.from : 0;
+    const rollOn = rollView ? new Map(DATA.roll.series) : null;
+    const rollEnd = rollView ? (DATA.roll.series.at(-1) || [labels[0]])[0] : null;
     const cumulative = labels.map((date) => {
+      if (rollView) {
+        if (date > rollEnd) return null;
+        running = rollOn.get(date) ?? running;
+        return running;
+      }
       const entry = dayMap.get(date);
       if (entry) {
         running += dayValue(entry);
@@ -536,14 +610,16 @@ function renderChart() {
           pointHoverBackgroundColor: GOLD,
           pointHoverBorderColor: "#0d0d0d",
           pointHoverBorderWidth: 2,
-          fill: true,
+          fill: rollView ? { value: DATA.roll.from } : true,
           backgroundColor: "rgba(201,168,76,0.10)",
           tension: 0.15,
           spanGaps: false,
         }],
       },
       // The goal line is meaningless on one site's own curve.
-      plugins: isAll
+      plugins: rollView
+        ? [paceLinePlugin, goalLinePlugin, spadeEndpointPlugin]
+        : isAll
         ? [lineGlowPlugin, goalLinePlugin, spadeEndpointPlugin]
         : [lineGlowPlugin, spadeEndpointPlugin],
       options: {
@@ -556,7 +632,9 @@ function renderChart() {
             ...tooltipBase,
             callbacks: {
               ...tooltipBase.callbacks,
-              label: (item) => "Cumulative: " + fmtMoney(item.parsed.y, { signed: true }),
+              label: (item) => rollView
+                ? `${DATA.roll.name}: ` + fmtMoney(item.parsed.y)
+                : "Cumulative: " + fmtMoney(item.parsed.y, { signed: true }),
             },
             filter: (item) => item.parsed.y !== null,
           },
@@ -568,7 +646,14 @@ function renderChart() {
           // open a dead -$20,000 band under a curve that barely dips below zero.
           // Single site: let Chart.js fit the site's own range, or a site that made
           // $2,000 would be a flat line along the bottom of a $100,000 axis.
-          y: isAll
+          y: rollView
+            ? {
+                ...commonScales.y,
+                ticks: { ...commonScales.y.ticks, stepSize: 25000 },
+                min: Math.floor(Math.min(DATA.roll.from, ...realCumulative) / 25000) * 25000,
+                max: Math.max(DATA.goal, ...realCumulative),
+              }
+            : isAll
             ? {
                 ...commonScales.y,
                 min: Math.min(0, Math.floor(Math.min(...realCumulative) / 5000) * 5000),
@@ -609,7 +694,7 @@ function renderChart() {
             filter: (item) => item.parsed.y !== null,
           },
         },
-        scales: commonScales,
+        scales: DATA.days.length ? commonScales : { ...commonScales, y: { ...commonScales.y, ...paddedAxis([]) } },
       },
     });
   } else {
@@ -681,7 +766,7 @@ function bindGraphToggle() {
 /* ---------------- boot ---------------- */
 
 async function init() {
-  const res = await fetch("data/2026.json", { cache: "no-store" });
+  const res = await fetch(document.body.dataset.src || "data/2026.json", { cache: "no-store" });
   DATA = await res.json();
 
   renderHero({ animate: true });

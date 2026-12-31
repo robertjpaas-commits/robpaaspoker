@@ -233,6 +233,15 @@ body {
 .stat-value.positive { color: var(--positive); }
 .stat-value.negative { color: var(--negative); }
 
+/* The Life Roll's sum (renderRollRow), over the usual tiles. Its count varies. */
+.roll-row { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+.roll-row[hidden] { display: none; }
+
+/* The other year's page, under the calendar. */
+.other-year { text-align: center; margin: 28px 0 0; font-size: 14px; font-weight: 600; }
+.other-year a { color: var(--gold); text-decoration: none; }
+.other-year a:hover { color: var(--gold-light); text-decoration: underline; }
+
 /* ---------- filter row ---------- */
 
 .filter-row {
