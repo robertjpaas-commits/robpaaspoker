@@ -571,9 +571,23 @@ section + section {
   text-decoration: none;
 }
 
-.hero-links { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 24px; }
-.hero-links .hero-link-past { color: var(--ink-subtle); }
-.hero-link:hover, .hero-links .hero-link-past:hover { color: var(--gold-light); text-decoration: underline; }
+.hero-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 24px; }
+.hero-link:hover { color: var(--gold-light); text-decoration: underline; }
+
+/* Last year's page is a small button, not a text link (2027-01-01, by request). */
+.hero-links .hero-link-past {
+  padding: 12px 20px;
+  background: var(--surface-2);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 4px;
+  color: var(--ink);
+  font-size: 15px;
+}
+.hero-links .hero-link-past span { margin-left: 6px; color: var(--gold); }
+.hero-links .hero-link-past:hover { border-color: var(--gold-dim); color: var(--ink); text-decoration: none; }
+@media (max-width: 520px) {
+  .hero-links .hero-link-past { width: 100%; text-align: center; }
+}
 
 /* ---------- last session ---------- */
 
