@@ -4,9 +4,9 @@
 
 Figures as of January 2, 2027, updated automatically after each session:
 
-- 2027 Life Roll: bankroll less expenses, $60K to $160K (Canadian dollars, US-dollar rooms counted at 1.35). So far it stands at $63,749, $3.5K ahead of pace: +$3,749 in results over 0 days and 0 hours played.
+- 2027 Life Roll: bankroll less expenses, $60K to $160K (Canadian dollars, US-dollar rooms counted at 1.35). So far it stands at $63,749, $3.5K ahead of pace: +$3,749 in results over 1 days and 7.7 hours played.
 - 2026 Road to $100K, finished: +$147,130 in poker profit toward a $100,000 goal, over 162 days and 1,430 hours, +$103 per hour
-- Tournaments logged in Canadian-dollar rooms: 1369, net +$30,441, ROI +21.9%, in the money 19.1% of buy-ins
+- Tournaments logged in Canadian-dollar rooms: 1370, net +$30,198, ROI +21.7%, in the money 19% of buy-ins
 - Tournaments logged in US-dollar rooms: 539, net +US$56,066, ROI +104.1%, in the money 17.3% of buy-ins
 
 ## Pages
@@ -19,6 +19,7 @@ Figures as of January 2, 2027, updated automatically after each session:
 
 ## Recent sessions
 
+- [January 1, 2027](https://robpaaspoker.com/daily/2027-01-01.html): +$3,749 in 7.7 hours
 - [December 27, 2026](https://robpaaspoker.com/daily/2026-12-27.html): +$2,197 in 9.8 hours
 - [December 20, 2026](https://robpaaspoker.com/daily/2026-12-20.html): -$1,523 in 12 hours
 - [December 13, 2026](https://robpaaspoker.com/daily/2026-12-13.html): +$32,474 in 6.2 hours
@@ -28,7 +29,6 @@ Figures as of January 2, 2027, updated automatically after each session:
 - [November 30, 2026](https://robpaaspoker.com/daily/2026-11-30.html): +$2,554 in 7 hours
 - [November 29, 2026](https://robpaaspoker.com/daily/2026-11-29.html): +$1,474 in 4.8 hours
 - [November 25, 2026](https://robpaaspoker.com/daily/2026-11-25.html): +$378 in 6.3 hours
-- [November 23, 2026](https://robpaaspoker.com/daily/2026-11-23.html): +$2,016 in 8.8 hours
 
 ## Elsewhere
 

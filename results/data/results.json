@@ -22610,10 +22610,10 @@
     "type": "Standard",
     "site": "PokerStars",
     "buyin": 100.0,
-    "rebuys": 0,
-    "totalInvested": 100.0,
+    "rebuys": 1,
+    "totalInvested": 200.0,
     "winnings": 489.13,
-    "profit": 389.13,
+    "profit": 289.13,
     "onlyBounty": false
   },
   {
@@ -22670,10 +22670,10 @@
     "type": "Standard",
     "site": "PartyPoker",
     "buyin": 11.0,
-    "rebuys": 0,
-    "totalInvested": 11.0,
+    "rebuys": 1,
+    "totalInvested": 22.0,
     "winnings": 100.0,
-    "profit": 89.0,
+    "profit": 78.0,
     "onlyBounty": false
   },
   {
@@ -22682,10 +22682,10 @@
     "type": "Standard",
     "site": "PartyPoker",
     "buyin": 11.0,
-    "rebuys": 0,
-    "totalInvested": 11.0,
+    "rebuys": 1,
+    "totalInvested": 22.0,
     "winnings": 0.0,
-    "profit": -11.0,
+    "profit": -22.0,
     "onlyBounty": false
   },
   {
@@ -22766,10 +22766,10 @@
     "type": "Mystery",
     "site": "888poker",
     "buyin": 16.5,
-    "rebuys": 2,
-    "totalInvested": 49.5,
+    "rebuys": 3,
+    "totalInvested": 66.0,
     "winnings": 56.13,
-    "profit": 6.63,
+    "profit": -9.87,
     "onlyBounty": false
   },
   {
@@ -22778,10 +22778,10 @@
     "type": "PKO",
     "site": "PokerStars",
     "buyin": 20.0,
-    "rebuys": 0,
-    "totalInvested": 20.0,
-    "winnings": 61.93,
-    "profit": 41.93,
+    "rebuys": 1,
+    "totalInvested": 40.0,
+    "winnings": 96.06,
+    "profit": 56.06,
     "onlyBounty": false
   },
   {
@@ -22790,10 +22790,10 @@
     "type": "Standard",
     "site": "PokerStars",
     "buyin": 20.0,
-    "rebuys": 1,
-    "totalInvested": 40.0,
+    "rebuys": 2,
+    "totalInvested": 60.0,
     "winnings": 326.51,
-    "profit": 286.51,
+    "profit": 266.51,
     "onlyBounty": false
   },
   {
@@ -22804,8 +22804,8 @@
     "buyin": 20.0,
     "rebuys": 0,
     "totalInvested": 20.0,
-    "winnings": 0.0,
-    "profit": -20.0,
+    "winnings": 7.1,
+    "profit": -12.9,
     "onlyBounty": false
   },
   {
@@ -22818,6 +22818,18 @@
     "totalInvested": 436.0,
     "winnings": 3420.0,
     "profit": 2984.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2027-01-01",
+    "name": "$22 $1,500 Mystery Bounty",
+    "type": "Mystery",
+    "site": "888poker",
+    "buyin": 22.0,
+    "rebuys": 0,
+    "totalInvested": 22.0,
+    "winnings": 0.0,
+    "profit": -22.0,
     "onlyBounty": false
   },
   {
@@ -22888,8 +22900,8 @@
     "buyin": 22.0,
     "rebuys": 0,
     "totalInvested": 22.0,
-    "winnings": 28.5,
-    "profit": 6.5,
+    "winnings": 0.0,
+    "profit": -22.0,
     "onlyBounty": false
   },
   {
@@ -23102,10 +23114,10 @@
     "type": "Mystery",
     "site": "PartyPoker",
     "buyin": 55.0,
-    "rebuys": 1,
-    "totalInvested": 110.0,
+    "rebuys": 2,
+    "totalInvested": 165.0,
     "winnings": 0.0,
-    "profit": -110.0,
+    "profit": -165.0,
     "onlyBounty": false
   },
   {
