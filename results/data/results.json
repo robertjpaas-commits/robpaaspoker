@@ -22714,6 +22714,18 @@
   },
   {
     "date": "2027-01-01",
+    "name": "$20 Mystery Express",
+    "type": "Mystery",
+    "site": "PokerStars",
+    "buyin": 20.0,
+    "rebuys": 0,
+    "totalInvested": 20.0,
+    "winnings": 0.0,
+    "profit": -20.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2027-01-01",
     "name": "$22 6-Max Mystery Bounty",
     "type": "Mystery",
     "site": "PartyPoker",
@@ -22846,6 +22858,18 @@
   },
   {
     "date": "2027-01-01",
+    "name": "$33 Chip 6-Max PKO",
+    "type": "PKO",
+    "site": "WPT Gold",
+    "buyin": 33.0,
+    "rebuys": 0,
+    "totalInvested": 33.0,
+    "winnings": 0.0,
+    "profit": -33.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2027-01-01",
     "name": "$33 Chip Daily Mystery Bounty",
     "type": "Mystery",
     "site": "WPT Gold",
@@ -22876,9 +22900,9 @@
     "buyin": 52.5,
     "rebuys": 0,
     "totalInvested": 52.5,
-    "winnings": 0.0,
-    "profit": -52.5,
-    "onlyBounty": false
+    "winnings": 84.37,
+    "profit": 31.87,
+    "onlyBounty": true
   },
   {
     "date": "2027-01-01",
