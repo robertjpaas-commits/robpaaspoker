@@ -6,7 +6,7 @@ Figures as of January 2, 2027, updated automatically after each session:
 
 - 2027 Life Roll: bankroll less expenses, $60K to $160K (Canadian dollars, US-dollar rooms counted at 1.35). So far it stands at $60,000, $274 behind pace: +$0 in results over 0 days and 0 hours played.
 - 2026 Road to $100K, finished: +$147,130 in poker profit toward a $100,000 goal, over 162 days and 1,430 hours, +$103 per hour
-- Tournaments logged in Canadian-dollar rooms: 1369, net +$29,936, ROI +21.5%, in the money 18.9% of buy-ins
+- Tournaments logged in Canadian-dollar rooms: 1369, net +$30,058, ROI +21.6%, in the money 19% of buy-ins
 - Tournaments logged in US-dollar rooms: 539, net +US$52,646, ROI +97.7%, in the money 17.1% of buy-ins
 
 ## Pages
