@@ -22714,6 +22714,18 @@
   },
   {
     "date": "2027-01-01",
+    "name": "$22 The Super Turbo Prog Mystery",
+    "type": "Mystery",
+    "site": "PartyPoker",
+    "buyin": 22.0,
+    "rebuys": 0,
+    "totalInvested": 22.0,
+    "winnings": 0.0,
+    "profit": -22.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2027-01-01",
     "name": "$25 Big Starter",
     "type": "Standard",
     "site": "PokerStars",
