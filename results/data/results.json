@@ -22886,10 +22886,10 @@
     "type": "Standard",
     "site": "PartyPoker",
     "buyin": 22.0,
-    "rebuys": 0,
-    "totalInvested": 22.0,
+    "rebuys": 1,
+    "totalInvested": 44.0,
     "winnings": 94.12,
-    "profit": 72.12,
+    "profit": 50.12,
     "onlyBounty": false
   },
   {
