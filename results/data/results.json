@@ -22714,6 +22714,18 @@
   },
   {
     "date": "2027-01-01",
+    "name": "$30 Mini Friday Mystery",
+    "type": "Mystery",
+    "site": "PokerStars",
+    "buyin": 30.0,
+    "rebuys": 0,
+    "totalInvested": 30.0,
+    "winnings": 0.0,
+    "profit": -30.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2027-01-01",
     "name": "$31.50 Bounty Hunters Deepstack",
     "type": "PKO",
     "site": "GGPoker",
@@ -22722,6 +22734,30 @@
     "totalInvested": 31.5,
     "winnings": 7.5,
     "profit": -24.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2027-01-01",
+    "name": "$33 Chip Daily Mystery Bounty",
+    "type": "Mystery",
+    "site": "WPT Gold",
+    "buyin": 33.0,
+    "rebuys": 0,
+    "totalInvested": 33.0,
+    "winnings": 0.0,
+    "profit": -33.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2027-01-01",
+    "name": "$52.50 Bounty Hunters Special",
+    "type": "PKO",
+    "site": "GGPoker",
+    "buyin": 52.5,
+    "rebuys": 0,
+    "totalInvested": 52.5,
+    "winnings": 0.0,
+    "profit": -52.5,
     "onlyBounty": false
   },
   {
