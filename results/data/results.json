@@ -22570,6 +22570,18 @@
   },
   {
     "date": "2027-01-01",
+    "name": "$10 Daily Turbo",
+    "type": "Standard",
+    "site": "GGPoker",
+    "buyin": 10.0,
+    "rebuys": 0,
+    "totalInvested": 10.0,
+    "winnings": 0.0,
+    "profit": -10.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2027-01-01",
     "name": "$10.50 Bounty Hunters Hyper",
     "type": "PKO",
     "site": "GGPoker",
