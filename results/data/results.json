@@ -22666,6 +22666,30 @@
   },
   {
     "date": "2027-01-01",
+    "name": "$110 Chip Nightly Saver",
+    "type": "Standard",
+    "site": "WPT Gold",
+    "buyin": 110.0,
+    "rebuys": 0,
+    "totalInvested": 110.0,
+    "winnings": 0.0,
+    "profit": -110.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2027-01-01",
+    "name": "$16.50 Mystery Bounty",
+    "type": "Mystery",
+    "site": "888poker",
+    "buyin": 16.5,
+    "rebuys": 0,
+    "totalInvested": 16.5,
+    "winnings": 0.0,
+    "profit": -16.5,
+    "onlyBounty": false
+  },
+  {
+    "date": "2027-01-01",
     "name": "$20 Bounty Builder",
     "type": "PKO",
     "site": "PokerStars",
@@ -22738,6 +22762,18 @@
   },
   {
     "date": "2027-01-01",
+    "name": "$25 Friday Heater [Bounty Turbo]",
+    "type": "PKO",
+    "site": "GGPoker",
+    "buyin": 25.0,
+    "rebuys": 0,
+    "totalInvested": 25.0,
+    "winnings": 0.0,
+    "profit": -25.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2027-01-01",
     "name": "$25 Mini Friday Night Fight",
     "type": "Bounty",
     "site": "GGPoker",
@@ -22782,6 +22818,18 @@
     "totalInvested": 31.5,
     "winnings": 7.5,
     "profit": -24.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2027-01-01",
+    "name": "$33 7-Max PKO",
+    "type": "PKO",
+    "site": "PartyPoker",
+    "buyin": 33.0,
+    "rebuys": 0,
+    "totalInvested": 33.0,
+    "winnings": 0.0,
+    "profit": -33.0,
     "onlyBounty": false
   },
   {
