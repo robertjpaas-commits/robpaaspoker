@@ -22732,8 +22732,20 @@
     "buyin": 20.0,
     "rebuys": 0,
     "totalInvested": 20.0,
+    "winnings": 61.93,
+    "profit": 41.93,
+    "onlyBounty": false
+  },
+  {
+    "date": "2027-01-01",
+    "name": "$20 Moonlight Express",
+    "type": "Standard",
+    "site": "PokerStars",
+    "buyin": 20.0,
+    "rebuys": 1,
+    "totalInvested": 40.0,
     "winnings": 0.0,
-    "profit": -20.0,
+    "profit": -40.0,
     "onlyBounty": false
   },
   {
@@ -22746,6 +22758,18 @@
     "totalInvested": 20.0,
     "winnings": 0.0,
     "profit": -20.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2027-01-01",
+    "name": "$22 6-Max Hyper",
+    "type": "Standard",
+    "site": "PartyPoker",
+    "buyin": 22.0,
+    "rebuys": 0,
+    "totalInvested": 22.0,
+    "winnings": 0.0,
+    "profit": -22.0,
     "onlyBounty": false
   },
   {
