@@ -22846,6 +22846,18 @@
   },
   {
     "date": "2027-01-01",
+    "name": "$50 Winter Tick Tock BOOM [Levels Decrease]",
+    "type": "Standard",
+    "site": "GGPoker",
+    "buyin": 50.0,
+    "rebuys": 0,
+    "totalInvested": 50.0,
+    "winnings": 0.0,
+    "profit": -50.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2027-01-01",
     "name": "$52.50 Bounty Hunters Special",
     "type": "PKO",
     "site": "GGPoker",
