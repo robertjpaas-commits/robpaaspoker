@@ -22630,6 +22630,18 @@
   },
   {
     "date": "2027-01-01",
+    "name": "$11 6-Max Shortstack Hyper",
+    "type": "Standard",
+    "site": "PartyPoker",
+    "buyin": 11.0,
+    "rebuys": 0,
+    "totalInvested": 11.0,
+    "winnings": 0.0,
+    "profit": -11.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2027-01-01",
     "name": "$110 Chip Afternoon Classic",
     "type": "Standard",
     "site": "WPT Gold",
@@ -22670,10 +22682,10 @@
     "type": "Standard",
     "site": "WPT Gold",
     "buyin": 110.0,
-    "rebuys": 0,
-    "totalInvested": 110.0,
+    "rebuys": 1,
+    "totalInvested": 220.0,
     "winnings": 0.0,
-    "profit": -110.0,
+    "profit": -220.0,
     "onlyBounty": false
   },
   {
@@ -22682,10 +22694,10 @@
     "type": "Mystery",
     "site": "888poker",
     "buyin": 16.5,
-    "rebuys": 0,
-    "totalInvested": 16.5,
+    "rebuys": 1,
+    "totalInvested": 33.0,
     "winnings": 0.0,
-    "profit": -16.5,
+    "profit": -33.0,
     "onlyBounty": false
   },
   {
@@ -22780,9 +22792,9 @@
     "buyin": 25.0,
     "rebuys": 0,
     "totalInvested": 25.0,
-    "winnings": 0.0,
-    "profit": -25.0,
-    "onlyBounty": false
+    "winnings": 15.0,
+    "profit": -10.0,
+    "onlyBounty": true
   },
   {
     "date": "2027-01-01",
