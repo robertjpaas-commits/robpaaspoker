@@ -22570,6 +22570,18 @@
   },
   {
     "date": "2027-01-01",
+    "name": "$100 Nightly Stars",
+    "type": "Standard",
+    "site": "PokerStars",
+    "buyin": 100.0,
+    "rebuys": 0,
+    "totalInvested": 100.0,
+    "winnings": 0.0,
+    "profit": -100.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2027-01-01",
     "name": "$105 Bounty King Frozen Throne",
     "type": "PKO",
     "site": "GGPoker",
@@ -22624,9 +22636,9 @@
     "buyin": 110.0,
     "rebuys": 0,
     "totalInvested": 110.0,
-    "winnings": 0.0,
-    "profit": -110.0,
-    "onlyBounty": false
+    "winnings": 75.0,
+    "profit": -35.0,
+    "onlyBounty": true
   },
   {
     "date": "2027-01-01",
@@ -22730,10 +22742,10 @@
     "type": "Mystery",
     "site": "PokerStars",
     "buyin": 30.0,
-    "rebuys": 1,
-    "totalInvested": 60.0,
+    "rebuys": 2,
+    "totalInvested": 90.0,
     "winnings": 0.0,
-    "profit": -60.0,
+    "profit": -90.0,
     "onlyBounty": false
   },
   {
