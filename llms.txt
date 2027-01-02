@@ -2,12 +2,12 @@
 
 > Rob Paas is a professional online tournament poker player and Twitch streamer based in London, Ontario, Canada. robpaaspoker.com tracks his 2027 challenge, the "Life Roll" ($60K to $160K after expenses), day by day, and every tournament he has logged.
 
-Figures as of January 1, 2027, updated automatically after each session:
+Figures as of January 2, 2027, updated automatically after each session:
 
 - 2027 Life Roll: bankroll less expenses, $60K to $160K (Canadian dollars, US-dollar rooms counted at 1.35). So far it stands at $60,000, $274 behind pace: +$0 in results over 0 days and 0 hours played.
 - 2026 Road to $100K, finished: +$147,130 in poker profit toward a $100,000 goal, over 162 days and 1,430 hours, +$103 per hour
-- Tournaments logged in Canadian-dollar rooms: 1361, net +$29,566, ROI +21.3%, in the money 18.8% of buy-ins
-- Tournaments logged in US-dollar rooms: 535, net +US$53,536, ROI +101.1%, in the money 17.3% of buy-ins
+- Tournaments logged in Canadian-dollar rooms: 1363, net +$29,555, ROI +21.3%, in the money 18.9% of buy-ins
+- Tournaments logged in US-dollar rooms: 535, net +US$53,393, ROI +100.5%, in the money 17.3% of buy-ins
 
 ## Pages
 

@@ -22570,6 +22570,18 @@
   },
   {
     "date": "2027-01-01",
+    "name": "$10.50 Bounty Hunters Hyper",
+    "type": "PKO",
+    "site": "GGPoker",
+    "buyin": 10.5,
+    "rebuys": 0,
+    "totalInvested": 10.5,
+    "winnings": 0.0,
+    "profit": -10.5,
+    "onlyBounty": false
+  },
+  {
+    "date": "2027-01-01",
     "name": "$100 Nightly Stars",
     "type": "Standard",
     "site": "PokerStars",
@@ -22636,8 +22648,8 @@
     "buyin": 11.0,
     "rebuys": 0,
     "totalInvested": 11.0,
-    "winnings": 0.0,
-    "profit": -11.0,
+    "winnings": 100.0,
+    "profit": 89.0,
     "onlyBounty": false
   },
   {
@@ -22682,10 +22694,10 @@
     "type": "Standard",
     "site": "WPT Gold",
     "buyin": 110.0,
-    "rebuys": 1,
-    "totalInvested": 220.0,
+    "rebuys": 2,
+    "totalInvested": 330.0,
     "winnings": 0.0,
-    "profit": -220.0,
+    "profit": -330.0,
     "onlyBounty": false
   },
   {
@@ -22694,10 +22706,10 @@
     "type": "Mystery",
     "site": "888poker",
     "buyin": 16.5,
-    "rebuys": 1,
-    "totalInvested": 33.0,
+    "rebuys": 2,
+    "totalInvested": 49.5,
     "winnings": 0.0,
-    "profit": -33.0,
+    "profit": -49.5,
     "onlyBounty": false
   },
   {
@@ -22862,10 +22874,10 @@
     "type": "PKO",
     "site": "WPT Gold",
     "buyin": 33.0,
-    "rebuys": 0,
-    "totalInvested": 33.0,
+    "rebuys": 1,
+    "totalInvested": 66.0,
     "winnings": 0.0,
-    "profit": -33.0,
+    "profit": -66.0,
     "onlyBounty": false
   },
   {
@@ -22986,6 +22998,18 @@
     "totalInvested": 231.0,
     "winnings": 0.0,
     "profit": -231.0,
+    "onlyBounty": false
+  },
+  {
+    "date": "2027-01-01",
+    "name": "$84 Midnight Magic [Bounty Hyper]",
+    "type": "PKO",
+    "site": "GGPoker",
+    "buyin": 84.0,
+    "rebuys": 0,
+    "totalInvested": 84.0,
+    "winnings": 0.0,
+    "profit": -84.0,
     "onlyBounty": false
   }
 ]
