@@ -22588,9 +22588,9 @@
     "buyin": 105.0,
     "rebuys": 0,
     "totalInvested": 105.0,
-    "winnings": 0.0,
-    "profit": -105.0,
-    "onlyBounty": false
+    "winnings": 75.0,
+    "profit": -30.0,
+    "onlyBounty": true
   },
   {
     "date": "2027-01-01",
